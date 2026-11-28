@@ -2,12 +2,12 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#f5f0e2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="description" content="草稿纸上的校园 3v3 / 5v5 MOBA：学生 vs 老师，18 名英雄，推掉对方核心，决定今天到底放不放学。" />
+  <meta name="description" content="草稿纸上的校园 3v3 / 5v5 MOBA：学生 vs 老师，20 名英雄，推掉对方核心，决定今天到底放不放学。" />
   <meta property="og:title" content="铃响之前 · 校园 3v3 / 5v5" />
-  <meta property="og:description" content="草稿纸手绘风的校园 3v3 单机 MOBA。18 名英雄，3v3 AI 对战，零素材、零联网。" />
+  <meta property="og:description" content="草稿纸手绘风的校园 3v3 单机 MOBA。20 名英雄，3v3 AI 对战，零素材、零联网。" />
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%94%3C/text%3E%3C/svg%3E" />
   <title>铃响之前 · 校园 3v3 / 5v5</title>
@@ -785,6 +785,7 @@ body.mobile #touch-controls { display: block; }
   box-shadow: 0 2px 0 rgba(46, 42, 36, .12);
 }
 .touch-btn:active { transform: translateY(1px); box-shadow: none; }
+.touch-btn.active { background: var(--ink); color: var(--paper-2); border-color: var(--ink); }
 .touch-btn:disabled { opacity: .35; }
 
 #rotate-hint {
@@ -2211,6 +2212,297 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
 .title-mode-row .title-item { width: 100%; justify-content: space-between; }
 @media (max-width: 420px) { .title-mode-row { grid-template-columns: 1fr; } }
 
+/* 联机 1v1 */
+.online-sheet { width: min(430px, 92vw); }
+.online-or { text-align: center; font-size: 9px; color: var(--muted); margin: 7px 0; letter-spacing: .1em; }
+.online-join-row { display: flex; gap: 6px; }
+.online-join-row input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .2em; font-weight: 800; }
+.online-code-wrap { display: flex; align-items: baseline; justify-content: center; gap: 9px; margin: 10px 0 4px; }
+.online-code-wrap span { font-size: 9px; color: var(--muted); }
+.online-code-wrap b { font-family: ui-monospace, monospace; font-size: 30px; letter-spacing: .18em; color: var(--red-deep); }
+.online-status { text-align: center; font-size: 10px; color: var(--ink-soft); min-height: 18px; margin: 5px 0 8px; }
+.online-tip { text-align: center; margin-top: 8px; }
+.online-mode #btn-shop, .online-mode #touch-pause { display: none !important; }
+.online-mode #hint { display: none !important; }
+
+/* 联机战斗 HUD */
+#online-hud {
+  position: fixed; left: 12px; top: 64px; z-index: 19; width: 178px;
+  border: 1.2px solid rgba(46,42,36,.38); border-radius: 8px;
+  background: rgba(255,250,240,.93); padding: 7px 9px;
+  box-shadow: 3px 3px 0 rgba(46,42,36,.08); pointer-events: none;
+  font-size: 9px; color: var(--ink-soft);
+}
+#online-hud.hidden { display: none !important; }
+.oh-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed var(--line); padding-bottom: 4px; margin-bottom: 5px; }
+.oh-head b { font-family: var(--serif); font-size: 12px; color: var(--ink); letter-spacing: .04em; }
+.oh-head span { font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: .1em; color: var(--red-deep); }
+.oh-grid { display: grid; grid-template-columns: 28px 1fr 28px 1fr; gap: 2px 5px; align-items: baseline; }
+.oh-grid span { color: var(--muted); }
+.oh-grid b { color: var(--ink); font-family: ui-monospace, monospace; font-weight: 700; font-size: 9px; }
+.oh-grid b.bad { color: var(--red-deep); }
+.oh-grid b.good { color: var(--teal-deep); }
+body.mobile #online-hud { top: calc(env(safe-area-inset-top, 0px) + 52px); left: 8px; width: 150px; font-size: 8px; }
+
+.online-pick-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 5px 0 4px; font-size: 9px; color: var(--muted); }
+.online-pick-head b { color: var(--ink); font-size: 10px; }
+.online-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 6px; }
+.online-pick {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 5px 6px; border: 1px solid var(--line); border-radius: 5px;
+  background: var(--paper); color: var(--ink); cursor: pointer; text-align: left;
+  font-family: inherit;
+}
+.online-pick b { font-size: 10px; }
+.online-pick span { font-size: 8px; color: var(--muted); }
+.online-pick.active { border-color: var(--teal-deep); background: rgba(63,175,155,.12); box-shadow: inset 0 0 0 1px rgba(63,175,155,.25); }
+.online-pick:hover { border-color: var(--gold-deep); }
+.online-sheet { max-height: 88dvh; overflow: auto; }
+
+/* 正式版公告 */
+.release-notice {
+  display: inline-flex; align-items: center; gap: 7px;
+  margin: 10px auto 0; padding: 5px 12px;
+  border: 1.4px solid rgba(217,79,61,.55); border-radius: 99px;
+  background: rgba(255,250,240,.88); color: var(--red-deep);
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  box-shadow: 2px 2px 0 rgba(46,42,36,.08);
+  transform: rotate(-.6deg);
+}
+.release-notice b { font-family: var(--serif); font-size: 15px; letter-spacing: .06em; }
+.rn-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--red);
+  box-shadow: 0 0 0 3px rgba(217,79,61,.13);
+  animation: rnPulse 2s ease-in-out infinite;
+}
+@keyframes rnPulse {
+  0%, 100% { transform: scale(.85); opacity: .7; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+@media (max-width: 700px) {
+  .release-notice { font-size: 10px; padding: 4px 10px; }
+  .release-notice b { font-size: 13px; }
+}
+
+/* ===================== 标题页层级 v2 ===================== */
+.title-v2 {
+  width: min(1180px, 94vw) !important;
+  gap: 0 !important;
+  padding: 28px 0 18px;
+}
+.title-topbar { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.brand-mini { font-size: 8px; letter-spacing: .14em; color: rgba(255,248,232,.6); font-weight: 900; line-height: 1.6; }
+.brand-mini b { display: block; font-size: 10px; letter-spacing: .22em; color: #fff8e8; }
+.release-badge {
+  display: inline-flex; align-items: center; gap: 6px; border: 1.2px solid rgba(217,79,61,.55);
+  border-radius: 99px; background: rgba(255,250,240,.9); color: var(--red-deep);
+  padding: 4px 10px; font-size: 9px; font-weight: 800; cursor: pointer; transform: rotate(-.5deg);
+  box-shadow: 2px 2px 0 rgba(0,0,0,.18);
+}
+.title-v2 .title-hero { text-align: center; margin: 22px 0 20px; }
+.title-v2 .logo { font-size: 88px; letter-spacing: 10px; }
+.title-v2 .title-mark { color: rgba(255,248,232,.65); border-color: rgba(255,248,232,.25); }
+.title-v2 .tagline { color: rgba(255,248,232,.72); }
+.title-v2-menu {
+  display: block !important; width: 100% !important; margin: 0 !important;
+  animation: none !important;
+}
+.title-main { width: 100%; }
+.title-v2 .section-label { font-family: var(--serif); font-size: 18px; color: #fff8e8; letter-spacing: .08em; display: flex; align-items: baseline; gap: 7px; margin: 0 0 7px; }
+.title-v2 .section-label em { font-style: normal; font-size: 8px; color: var(--gold); letter-spacing: .16em; }
+.title-v2 .mode-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 9px; }
+.title-v2 .mode-card {
+  position: relative; text-align: left; border: 1.4px solid rgba(46,42,36,.7); border-radius: 10px;
+  background: var(--paper-2); padding: 12px 14px; min-height: 118px; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  box-shadow: 4px 4px 0 rgba(0,0,0,.22); transition: transform .12s, box-shadow .12s;
+}
+.title-v2 .mode-card:hover { transform: translate(-1px,-1px); box-shadow: 6px 6px 0 rgba(0,0,0,.24); }
+.title-v2 .mode-card:active { transform: translate(1px,1px); box-shadow: 2px 2px 0 rgba(0,0,0,.2); }
+.title-v2 .mode-card:after { content:''; position:absolute; right:-26px; bottom:-36px; width:120px; height:120px; border-radius:50%; background:rgba(63,175,155,.10); }
+.title-v2 .mode-teal { border-top: 5px solid var(--teal); }
+.title-v2 .mode-red { border-top: 5px solid var(--red); }
+.title-v2 .mode-gold { border-top: 5px solid var(--gold); }
+.title-v2 .mode-card h3 { font-family: var(--serif); font-size: 25px; margin: 0; letter-spacing: 1.5px; color: var(--ink); }
+.title-v2 .mode-card p { font-size: 9px; line-height: 1.55; color: var(--ink-soft); margin: 4px 0 0; }
+.title-v2 .mode-icon { font-size: 16px; line-height: 1; margin-bottom: 4px; color: var(--ink-soft); }
+.title-v2 .mode-arrow { position: absolute; right: 11px; top: 10px; font-size: 15px; color: var(--muted); }
+.title-v2 .mode-meta { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 7px; }
+.title-v2 .mode-meta span { font-size: 7px; border: 1px solid var(--line); border-radius: 99px; padding: 1px 5px; color: var(--muted); }
+.title-other { margin-top: 14px; }
+.title-v2 .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.mode-chip { border: 1px solid rgba(255,248,232,.35); border-radius: 99px; background: rgba(255,250,240,.08); color: rgba(255,248,232,.85); padding: 5px 11px; font-size: 10px; font-weight: 700; cursor: pointer; }
+.mode-chip:hover { background: rgba(255,250,240,.16); border-color: var(--gold); color: #fff8e8; }
+.title-v2 .title-bottom { width: 100%; margin-top: 18px; padding-top: 10px; border-top: 1px dashed rgba(255,248,232,.2); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.title-tools { display: flex; gap: 4px; flex-wrap: wrap; }
+.title-tool { border: 0; background: none; color: rgba(255,248,232,.55); font-size: 9px; cursor: pointer; padding: 4px 6px; }
+.title-tool:hover { color: #fff8e8; text-decoration: underline; text-underline-offset: 3px; }
+.title-ver { font-size: 8px; color: rgba(255,248,232,.4); letter-spacing: .08em; }
+@media (max-width: 900px) {
+  .title-v2 .mode-grid { grid-template-columns: 1fr; }
+  .title-v2 .mode-card { min-height: 84px; padding: 9px 12px; }
+  .title-v2 .mode-card h3 { font-size: 21px; }
+  .title-v2 .mode-card p { font-size: 9px; }
+  .title-v2 .logo { font-size: 54px; letter-spacing: 6px; }
+  .title-v2 .title-hero { margin: 12px 0 14px; }
+  .title-v2 .mode-icon { display: none; }
+  .title-v2 .mode-meta { display: none; }
+  .title-v2 .title-bottom { margin-top: 12px; }
+}
+@media (max-width: 520px) {
+  .title-v2 .logo { font-size: 43px; letter-spacing: 5px; }
+  .brand-mini { font-size: 7px; }
+  .release-badge { font-size: 8px; padding: 3px 7px; }
+}
+
+/* 联机 HUD 折叠 */
+#online-hud .oh-head {
+  width: 100%; border: 0; background: transparent; padding: 0 0 4px; margin: 0 0 5px;
+  border-bottom: 1px dashed var(--line); display: flex; align-items: baseline; justify-content: space-between;
+  cursor: pointer; font-family: inherit;
+}
+#online-hud .oh-head i { font-style: normal; font-size: 10px; color: var(--muted); margin-left: 4px; transition: transform .15s; }
+#online-hud.folded .oh-head { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+#online-hud.folded .oh-grid { display: none; }
+#online-hud.folded .oh-head i { transform: rotate(-90deg); }
+
+
+/* 标题页遮罩：压住背景演示局，保证主层级可读 */
+#screen-title::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 36%, rgba(24,21,17,.76), rgba(24,21,17,.9));
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+#screen-title .title-content { z-index: 2; }
+
+/* ===================== 弹窗统一 / 结算卡片 ===================== */
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 9px; margin-bottom: 10px; border-bottom: 1.4px solid var(--ink); text-align: left; }
+.sheet-head h3 { margin: 0; }
+.sheet-head p, .settings-head p, .shop-head p { margin: 4px 0 0; font-size: 9px; line-height: 1.5; color: var(--muted); }
+.settings-head { align-items: flex-start; padding-bottom: 9px; border-bottom: 1.4px solid var(--ink); margin-bottom: 8px; }
+.shop-head { align-items: flex-start; padding-bottom: 9px; border-bottom: 1.4px solid var(--ink); margin-bottom: 8px; }
+.shop-head > div:first-child { min-width: 0; }
+.shop-head h3 { margin-bottom: 0; }
+#modal-pause .sheet { text-align: left; width: min(420px, 92vw); }
+#modal-pause .pause-buttons { gap: 7px; }
+#modal-pause .pause-buttons .btn { width: 100%; text-align: center; }
+#modal-settings .settings-sheet, #modal-shop .shop-sheet { text-align: left; }
+#modal-settings .settings-head h3, #modal-shop .shop-head h3 { font-family: var(--serif); font-size: 24px; letter-spacing: 2px; }
+
+/* 结算卡片 */
+.result-screen { padding: 20px; }
+.result-card {
+  position: relative; width: min(760px, 94vw); max-height: 92dvh; overflow: auto;
+  background: var(--paper-2); border: 1.6px solid var(--ink); border-radius: 14px;
+  box-shadow: 8px 8px 0 rgba(46,42,36,.16); padding: 18px 24px 20px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.result-card-top { width: 100%; display: flex; justify-content: space-between; gap: 10px; font-size: 8px; letter-spacing: .16em; color: var(--muted); font-weight: 800; border-bottom: 1px dashed var(--line); padding-bottom: 7px; margin-bottom: 8px; }
+.result-card .result-stamp { position: absolute; right: 24px; top: 28px; font-size: 34px; padding: 6px 16px; letter-spacing: 5px; }
+.result-card #result-title { font-size: 46px; margin: 16px 0 2px; }
+.result-card #result-sub { font-size: 11px; text-align: center; }
+.result-card #result-mvp, .result-card .result-teams, .result-card .result-stats { width: 100%; max-width: 620px; }
+.result-card .result-stats { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 7px; margin: 10px 0; }
+.result-card .result-teams { gap: 7px; }
+.result-card .result-actions { width: 100%; max-width: 420px; justify-content: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.result-card .result-actions .btn { flex: 1; text-align: center; }
+@media (max-width: 700px) {
+  .result-card { padding: 14px; }
+  .result-card .result-stamp { right: 14px; top: 24px; font-size: 22px; padding: 4px 10px; letter-spacing: 3px; }
+  .result-card #result-title { font-size: 34px; margin-top: 22px; }
+  .result-card .result-stats { grid-template-columns: repeat(2, 1fr); }
+  .result-card-top { font-size: 7px; }
+  .shop-head { flex-wrap: wrap; }
+  .shop-head .shop-gold { margin-left: auto; }
+}
+
+/* ===================== 3v3 房间 ===================== */
+.room-sheet { width: min(760px, 94vw); max-height: 90dvh; overflow: auto; }
+.room-players { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0; }
+.room-slot { display: grid; grid-template-columns: 18px 1fr 38px 54px; gap: 5px; align-items: center; border: 1px solid var(--line); border-radius: 5px; padding: 5px 6px; font-size: 8px; background: var(--paper); }
+.room-slot > span { color: var(--muted); font-family: ui-monospace, monospace; }
+.room-slot b { font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-slot em { font-style: normal; font-size: 7px; color: var(--muted); }
+.room-slot strong { font-size: 8px; font-family: var(--serif); font-weight: 800; text-align: right; }
+.room-slot.student { border-left: 3px solid var(--teal); }
+.room-slot.teacher { border-left: 3px solid var(--red); }
+.room-slot.me { background: rgba(63,175,155,.09); border-color: var(--teal-deep); }
+.room-slot.empty { opacity: .55; border-style: dashed; }
+.room-choice { display: flex; gap: 6px; align-items: center; margin: 7px 0; }
+.room-team { display: flex; gap: 4px; }
+.room-team button { border: 1px solid var(--line); border-radius: 5px; padding: 5px 10px; background: var(--paper); font-size: 9px; cursor: pointer; }
+.room-team button.active { background: var(--ink); color: var(--paper-2); border-color: var(--ink); }
+.room-choice select { flex: 1; min-width: 0; }
+.room-duel { margin-top: 6px; width: 100%; font-size: 8px; }
+@media (max-width: 600px) { .room-players { grid-template-columns: 1fr; } }
+
+/* 联机退出 */
+.oh-exit { position: absolute; top: 5px; right: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--red); border-radius: 5px; padding: 3px 7px; font-size: 8px; font-weight: 800; cursor: pointer; }
+.oh-exit:hover { background: var(--red); color: #fff; border-color: var(--red); }
+#online-hud { position: relative; }
+.room-exit { margin-top: 4px; width: 100%; font-size: 8px; color: var(--red); }
+.room-duel-entry { margin-top: 8px; width: 100%; font-size: 9px; }
+
+/* 标题页：单机 / 联机 双入口 */
+.title-gate { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.title-gate-btn {
+  display: flex; align-items: baseline; justify-content: center; gap: 8px;
+  border: 1.4px solid rgba(255,248,232,.35); border-radius: 9px;
+  background: rgba(255,250,240,.06); color: rgba(255,248,232,.72);
+  padding: 10px 12px; cursor: pointer; transition: .15s;
+}
+.title-gate-btn span { font-family: var(--serif); font-size: 21px; font-weight: 900; letter-spacing: 4px; }
+.title-gate-btn small { font-size: 7px; letter-spacing: .22em; opacity: .6; }
+.title-gate-btn:hover { background: rgba(255,250,240,.13); border-color: rgba(255,248,232,.6); }
+.title-gate-btn.active { background: var(--paper-2); color: var(--ink); border-color: var(--paper-2); box-shadow: 3px 3px 0 rgba(0,0,0,.22); }
+.title-v2 .mode-grid.two { grid-template-columns: 1fr 1fr; }
+.title-v2 .mode-blue { border-top: 5px solid #6a8fb5; }
+.title-panel .title-other { margin-top: 12px; }
+@media (max-width: 900px) {
+  .title-v2 .mode-grid.two { grid-template-columns: 1fr; }
+  .title-gate-btn { padding: 7px 9px; }
+  .title-gate-btn span { font-size: 18px; letter-spacing: 2px; }
+}
+
+/* 精简联机信息：不显示帧号/RTT/链路等技术指标 */
+.oh-simple { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding-right: 30px; }
+.oh-simple b { font-family: var(--serif); font-size: 11px; color: var(--ink); letter-spacing: .04em; }
+.oh-simple span { font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .1em; color: var(--red-deep); }
+.oh-exit { pointer-events: auto; }
+.title-v2 .mode-grid.one { grid-template-columns: 1fr; }
+
+/* 移动端防误缩放：游戏区禁用浏览器手势，菜单仍可上下滚动 */
+html, body { touch-action: none; }
+#app, #game, #hud, #touch-controls, #minimap-wrap, #hero-panel { touch-action: none; }
+.screen, .modal, .sheet { touch-action: pan-y; }
+button, .tskill, .touch-btn, input, select { -webkit-touch-callout: none; }
+@media (max-width: 900px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+/* 移动端 HUD 纵向避让：英雄状态 → 联机状态 → 战报 */
+body.mobile #online-hud { top: calc(env(safe-area-inset-top, 0px) + 166px); }
+body.mobile #killfeed { top: calc(env(safe-area-inset-top, 0px) + 214px); }
+body.mobile.landscape #online-hud { top: calc(env(safe-area-inset-top, 0px) + 148px); }
+body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192px); }
+
+/* 移动端操作栏：右对齐整行，避免第 4/5 个按钮被挤出屏幕 */
+#touch-actions {
+  left: calc(env(safe-area-inset-left, 0px) + 8px);
+  justify-content: flex-end;
+}
+@media (max-width: 620px) {
+  body.mobile #killfeed {
+    display: flex;
+    max-height: 128px;
+    overflow: hidden;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2227,6 +2519,10 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     </div>
 
     <div id="bell-hud"><span class="b-icon">🔔</span><span id="bell-text">--:--</span></div>
+    <div id="online-hud" class="hidden">
+      <div class="oh-simple"><b id="oh-role">联机对局</b><span id="oh-code">----</span></div>
+      <button class="oh-exit" id="oh-exit" type="button">退出</button>
+    </div>
     <div id="story-hud" class="hidden"><span id="story-objective"></span></div>
     <div id="quick-badge" class="hidden">快速模式 · 2× 经济</div>
     <div id="five-badge" class="hidden">5v5 团战</div>
@@ -2288,6 +2584,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       <div id="touch-actions">
         <button id="touch-pause" class="touch-btn">暂停</button>
         <button id="touch-shop" class="touch-btn">商店</button>
+        <button id="touch-ranges" class="touch-btn active" aria-pressed="true">范围</button>
         <button id="touch-recall" class="touch-btn">回城</button>
         <button id="touch-item" class="touch-btn" disabled>药</button>
       </div>
@@ -2310,33 +2607,71 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   <div id="tooltip" class="tooltip hidden"></div>
 
   <div id="screen-title" class="screen title-screen">
-    <div class="title-content">
-      <div class="title-mark">2D · 3v3 / 5v5 · 草稿纸战场</div>
-      <h1 class="logo">铃响之前</h1>
-      <p class="tagline">最后一节自习课，草稿纸活了过来。</p>
-
-      <button id="btn-enter" class="enter-battle">进入草稿纸战场</button>
-
-      <div id="title-menu" class="title-menu hidden">
-        <section class="title-group">
-          <div class="title-group-label">开始游戏</div>
-          <div class="title-mode-row">
-            <button id="btn-start" class="title-item primary">3v3 MOBA</button>
-            <button id="btn-five" class="title-item">5v5 团战</button>
-          </div>
-          <button id="btn-quick" class="title-item">快速模式</button>
-          <button id="btn-duel" class="title-item">单挑</button>
-          <button id="btn-story" class="title-item">剧情</button>
-          <button id="btn-tutorial" class="title-item">新手指导</button>
-        </section>
-        <section class="title-group secondary">
-          <div class="title-group-label">设置及其他</div>
-          <button id="btn-settings" class="title-item">设置</button>
-          <button id="btn-help" class="title-item">帮助</button>
-        </section>
+    <div class="title-content title-v2">
+      <div class="title-hero">
+        <div class="title-mark">3v3 / 5v5 · 草稿纸战场</div>
+        <h1 class="logo">铃响之前</h1>
+        <p class="tagline">最后一节自习课，草稿纸活了过来。</p>
       </div>
 
-      <div class="title-foot">v0.17.0 · 原创校园类 MOBA · 单机 3v3 / 5v5 · 无需联网 · <button id="btn-changelog" class="title-link">更新日志</button></div>
+      <div id="title-menu" class="title-menu title-v2-menu">
+        <section class="title-main">
+          <div class="title-gate">
+            <button id="title-gate-single" class="title-gate-btn active"><span>单机</span><small>SOLO</small></button>
+            <button id="title-gate-online" class="title-gate-btn"><span>联机</span><small>ONLINE</small></button>
+          </div>
+
+          <div id="title-panel-single" class="title-panel">
+            <div class="section-label">单机模式 <em>SOLO</em></div>
+            <div class="mode-grid two">
+              <button id="btn-start" class="mode-card mode-teal">
+                <span class="mode-arrow">→</span>
+                <div><div class="mode-icon">✎</div><h3>3v3 MOBA</h3><p>推掉核心，决定今天到底放不放学。标准三路对局。</p></div>
+                <div class="mode-meta"><span>你 + 2 AI</span><span>三路</span><span>完整局</span></div>
+              </button>
+              <button id="btn-five" class="mode-card mode-red">
+                <span class="mode-arrow">→</span>
+                <div><div class="mode-icon">5×5</div><h3>5v5 团战</h3><p>每边 5 名英雄，10 人同屏。更挤、更乱、更像课间。</p></div>
+                <div class="mode-meta"><span>你 + 4 AI</span><span>10 人</span></div>
+              </button>
+            </div>
+            <div class="title-other">
+              <div class="section-label">其他玩法 <em>MORE</em></div>
+              <div class="chip-row">
+                <button id="btn-quick" class="mode-chip">快速模式</button>
+                <button id="btn-duel" class="mode-chip">单挑</button>
+                <button id="btn-story" class="mode-chip">剧情</button>
+                <button id="btn-tutorial" class="mode-chip">新手指导</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="title-panel-online" class="title-panel hidden">
+            <div class="section-label">联机模式 <em>ONLINE</em></div>
+            <div class="mode-grid two">
+              <button id="btn-online" class="mode-card mode-gold">
+                <span class="mode-arrow">→</span>
+                <div><div class="mode-icon">⌁</div><h3>联机 3v3</h3><p>2–6 名真人，自由选边，空位 AI 补满到 3v3。</p></div>
+                <div class="mode-meta"><span>2–6 人</span><span>AI 补位</span></div>
+              </button>
+              <button id="btn-online-duel" class="mode-card mode-blue">
+                <span class="mode-arrow">→</span>
+                <div><div class="mode-icon">1v1</div><h3>联机 1v1</h3><p>单挑房，双方各选一名英雄，独立小擂台。</p></div>
+                <div class="mode-meta"><span>2 人</span><span>单挑擂台</span></div>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div class="title-bottom">
+          <div class="title-tools">
+            <button id="btn-settings" class="title-tool">设置</button>
+            <button id="btn-help" class="title-tool">帮助</button>
+            <button id="btn-changelog" class="title-tool">更新日志</button>
+          </div>
+          <div class="title-ver">v1.0.0-1</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2398,23 +2733,26 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   </div>
 
   <!-- ===================== 结算 ===================== -->
-  <div id="screen-result" class="screen hidden">
-    <div class="result-stamp" id="result-stamp">放学</div>
-    <h2 id="result-title">胜利</h2>
-    <p id="result-sub" class="sub"></p>
-    <div id="result-mvp" class="result-mvp"></div>
-    <div id="result-teams" class="result-teams"></div>
-    <div class="result-stats" id="result-stats"></div>
-    <div class="menu-buttons">
-      <button id="btn-again" class="btn primary">再来一局</button>
-      <button id="btn-home" class="btn">返回主菜单</button>
+  <div id="screen-result" class="screen hidden result-screen">
+    <div class="result-card">
+      <div class="result-card-top"><span>对局结算</span><span>SYM · 草稿纸战场</span></div>
+      <div class="result-stamp" id="result-stamp">放学</div>
+      <h2 id="result-title">胜利</h2>
+      <p id="result-sub" class="sub"></p>
+      <div id="result-mvp" class="result-mvp"></div>
+      <div id="result-teams" class="result-teams"></div>
+      <div class="result-stats" id="result-stats"></div>
+      <div class="menu-buttons result-actions">
+        <button id="btn-again" class="btn primary">再来一局</button>
+        <button id="btn-home" class="btn">返回主菜单</button>
+      </div>
     </div>
   </div>
 
   <!-- ===================== 暂停 ===================== -->
   <div id="modal-pause" class="modal hidden">
     <div class="sheet">
-      <h3>暂停</h3>
+      <div class="sheet-head"><div><h3>对局暂停</h3><p>草稿纸先摊在这里。继续后从暂停处恢复。</p></div></div>
       <div class="pause-buttons">
         <button id="btn-resume" class="btn primary">继续游戏</button>
         <button id="btn-restart" class="btn">重新开局</button>
@@ -2433,11 +2771,10 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   <div id="modal-shop" class="modal hidden">
     <div class="sheet wide shop-sheet">
       <div class="shop-head">
-        <h3>小卖部</h3>
+        <div><h3>小卖部</h3><p>随时可买，最多 6 件；卖出返还 60%。商店打开时对局暂停。</p></div>
         <div class="shop-gold">零花钱 <b id="shop-gold">0</b></div>
         <button id="btn-shop-close" class="btn ghost">关闭 (P)</button>
       </div>
-      <p class="tiny">随时可买，最多 6 件；卖出返还 60%。商店打开时对局暂停。</p>
       <div id="shop-tabs" class="shop-tabs"></div>
       <div id="shop-recommend" class="shop-recommend"></div>
       <div id="shop-grid" class="shop-grid"></div>
@@ -2480,7 +2817,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
                 <li><kbd>B</kbd> 回城（4 秒引导，受击打断）</li>
                 <li><kbd>P</kbd> 小卖部，<kbd>Tab</kbd> 记分板，<kbd>Esc</kbd> 暂停</li>
                 <li><kbd>Alt</kbd> 显示全部塔范围；默认只显示附近/正在锁你的塔</li>
-                <li>手机：左下摇杆，右下 J/K/L/U 自动瞄准；暂停页可调镜头</li>
+                <li>手机：左下摇杆，右下 J/K/L/U 自动瞄准；「范围」按钮切换全部塔范围；暂停页可调镜头</li>
                 <li>手机：暂停页「自定义手机按键」，或点技能上方的「布局」，可拖动摇杆/技能/动作按钮</li>
                 <li><kbd>Esc</kbd> → 暂停页可开「护眼模式」：暖纸色、降低网格和迷雾对比</li>
               </ul>
@@ -2527,13 +2864,13 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
             <div class="guide-card"><h4>下课铃</h4><p>开局 90 秒后第一次响，之后每 90 秒交替。下课铃让全队获得短时移速加成，适合抱团推进或撤退。</p></div>
             <div class="guide-card"><h4>上课铃 / 随堂测验</h4><p>上课铃在中央旗杆开启随堂测验。站进圈里 3 秒完成占领，全队获得 60 秒伤害 +15%；对面也能抢，先清人再站。</p></div>
           </div>
-          <div class="guide-tip">铃声 HUD 在顶部中间。倒计时剩 10 秒会变金色，别在铃响前把技能全交掉。</div>
+          <div class="guide-tip">铃声提示在顶部中间。倒计时剩 10 秒会变金色，别在铃响前把技能全交掉。</div>
         </section>
 
         <section class="guide-panel" data-guide-panel="shop">
           <div class="guide-cols">
             <div class="guide-card"><h4>怎么买</h4><ul><li><kbd>P</kbd> 打开小卖部，打开时对局暂停</li><li>最多 6 件装备，随时可买；卖出返还 60%</li><li>补刀、击杀、推塔都会来零花钱</li><li>推荐出装按当前英雄定位自动给出</li></ul></div>
-            <div class="guide-card"><h4>主动装备</h4><ul><li>创可贴：立刻回复 180 生命，90 秒 CD</li><li>红牛：+30% 移速 2 秒，60 秒 CD</li><li>按 <kbd>1</kbd>–<kbd>6</kbd> 使用对应装备主动</li><li>手机：技能上方的「药」按钮使用第一件主动</li></ul></div>
+            <div class="guide-card"><h4>主动装备</h4><ul><li>创可贴：立刻回复 180 生命，90 秒 CD</li><li>蓝药：立刻回复 180 法力，90 秒 CD</li><li>红牛：+30% 移速 2 秒，60 秒 CD</li><li>按 <kbd>1</kbd>–<kbd>6</kbd> 使用对应装备主动</li><li>手机：技能上方的「药」按钮使用第一件主动</li></ul></div>
           </div>
           <div class="guide-tip">不知道买什么就点商店顶部的「推荐出装」，按顺序买，不会错太远。</div>
         </section>
@@ -2589,7 +2926,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   <div id="modal-settings" class="modal hidden">
     <div class="sheet settings-sheet">
       <div class="settings-head">
-        <h3>设置</h3>
+        <div><h3>设置</h3><p>画面、声音、操作、玩法分层管理。</p></div>
         <button id="btn-settings-close" class="btn ghost">关闭</button>
       </div>
       <label class="toggle"><input id="set-eye" type="checkbox" /> 护眼模式 <span class="tiny">暖色纸面 / 降低网格</span></label>
@@ -2634,7 +2971,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v0.17.0</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.0.0-1</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -3213,6 +3550,16 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       active: { name: "\u8D34\u4E00\u4E0B", cd: 90, desc: "\u7ACB\u523B\u56DE\u590D 180 \u751F\u547D", kind: "heal", amount: 180 }
     },
     {
+      id: "bluepotion",
+      name: "\u84DD\u836F",
+      short: "\u84DD",
+      price: 350,
+      color: "#4a90d9",
+      desc: "\u4E3B\u52A8\uFF1A\u7ACB\u523B\u56DE\u590D 180 \u6CD5\u529B\uFF0890 \u79D2\uFF09",
+      stats: {},
+      active: { name: "\u559D\u4E00\u53E3", cd: 90, desc: "\u7ACB\u523B\u56DE\u590D 180 \u6CD5\u529B", kind: "mana", amount: 180 }
+    },
+    {
       id: "redbull",
       name: "\u7EA2\u725B",
       short: "\u725B",
@@ -3239,6 +3586,24 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       color: "#4a90d9",
       desc: "+15% \u653B\u901F\u3001+5% \u79FB\u901F",
       stats: { atkSpeed: 0.15, speed: 0.05 }
+    },
+    {
+      id: "liji_scooter",
+      name: "\u6770\u7684\u7535\u74F6\u8F66",
+      short: "\u8F66",
+      price: 1e3,
+      color: "#d97a4a",
+      desc: "+8% \u79FB\u901F\u3001+120 \u751F\u547D\uFF1B\u6770\u4E13\u5C5E\uFF1AE \u8DDD\u79BB/\u4F24\u5BB3 +20%\uFF0CE \u51B7\u5374 -30%",
+      stats: { speed: 0.08, hp: 120 }
+    },
+    {
+      id: "chaoran_suit",
+      name: "\u8D85\u7136\u7684\u5957",
+      short: "\u5957",
+      price: 1e3,
+      color: "#8b6fd8",
+      desc: "+35 \u62A4\u7532\u3001+220 \u751F\u547D\uFF1B\u8D85\u7136\u4E13\u5C5E\uFF1AR \u65A9\u6740\u7EBF 45%\uFF0C\u4F24\u5BB3 \xD71.8\uFF0C\u51FB\u6740\u8FD4\u8FD8 30% \u51B7\u5374",
+      stats: { armor: 35, hp: 220 }
     },
     {
       id: "notebook",
@@ -3411,6 +3776,14 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     // 教师基地
   ];
   var WALKABLE = RAW_WALKABLE.map(scaleShape);
+  var RAW_DUEL_ARENA = { x: 1738, y: 1326, w: 620, h: 420 };
+  var DUEL_ARENA = {
+    x: S(RAW_DUEL_ARENA.x),
+    y: S(RAW_DUEL_ARENA.y),
+    w: S(RAW_DUEL_ARENA.w),
+    h: S(RAW_DUEL_ARENA.h)
+  };
+  var DUEL_WALKABLE = [{ kind: "rect", x: DUEL_ARENA.x, y: DUEL_ARENA.y, w: DUEL_ARENA.w, h: DUEL_ARENA.h }];
   var RAW_STORY_RACE = [
     rect(1900, 2450, 450, 300),
     // 教室
@@ -3440,6 +3813,10 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   var storyDoorOpen = false;
   function setStoryWalkable(on) {
     activeWalkable = on ? STORY_RACE_WALKABLE : WALKABLE;
+    storyDoorOpen = false;
+  }
+  function setArenaWalkable() {
+    activeWalkable = DUEL_WALKABLE;
     storyDoorOpen = false;
   }
   function setStoryDoorOpen(open) {
@@ -3735,6 +4112,9 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     for (const b of u.buffs) if (b.type === type) v = Math.max(v, b.value);
     return v;
   }
+  function hasItem(u, id) {
+    return u.kind === "hero" && !!u.itemIds?.includes(id);
+  }
   function itemMods(u) {
     const m = emptyMods();
     for (const id of u.itemIds ?? []) {
@@ -3797,6 +4177,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   function isTargetable(w, u) {
     if (u.dead) return false;
     if (u.carriedBy) return false;
+    if (u.guardianOf) return false;
     if (u.stealthUntil && u.stealthUntil > w.time) return false;
     return true;
   }
@@ -3933,6 +4314,17 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       if (opts.showText) floatText(w, { x: tgt.pos.x, y: tgt.pos.y - tgt.radius - 18 }, "\u65E0\u654C", "#cfc6ad", 18);
       return 0;
     }
+    if (tgt.heroId === "erjiu" && !opts.noPassive) {
+      const g = w.units.find((x) => x.guardianOf === tgt.id && !x.dead);
+      if (g) {
+        g.dead = true;
+        g.hp = 0;
+        g.deathAt = w.time;
+        burst(w, g.pos, "#C9A227", 14, "star");
+        floatText(w, { x: tgt.pos.x, y: tgt.pos.y - tgt.radius - 24 }, `${g.name}\u6321\u4E0B`, "#C9A227", 14);
+        return 0;
+      }
+    }
     if (tgt.carriedBy && !opts.noRedirect) {
       const carrier = w.units.find((x) => x.id === tgt.carriedBy);
       if (carrier && !carrier.dead) {
@@ -3956,6 +4348,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     amount *= 1 - clamp(buffVal(tgt, "dr"), 0, 0.8);
     if (tgt.heroId === "fan" && tgt.team === "neutral") amount *= 0.4;
     if (src) amount *= 1 + buffVal(src, "dmgamp");
+    if (src?.heroId === "erjiu" && w.units.some((g) => g.guardianOf === src.id && !g.dead)) amount *= 1.2;
     if (src?.heroId === "chaoran" && tgt.hp / tgt.maxHp < 0.5) amount *= 1.15;
     if (tgt.heroId === "huohua" && tgt.carrying) amount *= 0.9;
     if (tgt.kind === "minion" && src && src.team !== tgt.team) {
@@ -3966,6 +4359,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
         }
       }
     }
+    if (tgt.heroId === "ming" && amount >= tgt.hp + Math.max(0, tgt.shield)) amount *= 0.8;
     if (!opts.ignoreShield && tgt.shield > 0) {
       const absorbed = Math.min(tgt.shield, amount);
       tgt.shield -= absorbed;
@@ -4051,12 +4445,136 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     t.hp = Math.min(t.maxHp, t.hp + amount);
     const real = t.hp - before;
     if (show && real > 0) floatText(w, { x: t.pos.x, y: t.pos.y - t.radius - 12 }, `+${Math.round(real)}`, "#5ec46a", 16);
+    if (real > 4 && t.heroId !== "huohua") {
+      const h = w.units.find((u) => u.heroId === "huohua" && !u.dead && u.id !== t.id && dist(u.pos, t.pos) < 420);
+      if (h) {
+        const cap = h.maxHp * 0.1;
+        const steal = Math.min(real * 0.35, h.maxHp * 0.03, Math.max(0, cap - h.shield));
+        if (steal > 0.5) {
+          h.shield = Math.min(cap, h.shield + steal);
+          h.shieldUntil = Math.max(h.shieldUntil ?? 0, w.time + 3);
+          floatText(w, { x: h.pos.x, y: h.pos.y - h.radius - 20 }, `\u5077 ${Math.round(steal)}`, "#7fc9e8", 12);
+        }
+      }
+    }
   }
   function addShield(w, _src, t, amount, dur) {
     if (t.dead) return;
     t.shield = Math.max(t.shield, amount);
     t.shieldUntil = Math.max(t.shieldUntil ?? 0, w.time + dur);
     floatText(w, { x: t.pos.x, y: t.pos.y - t.radius - 12 }, `\u62A4\u76FE ${Math.round(amount)}`, "#7fc9e8", 14);
+  }
+  function summonGrunt(w, src, team, pos, duration = 12) {
+    const st = MINION_STATS.melee;
+    const scale2 = 1 + Math.floor(w.time / 180) * 0.08;
+    const u = {
+      id: w.nextId++,
+      team,
+      kind: "minion",
+      name: "\u4F59\u524D\u5C3B",
+      pos: { ...pos },
+      vel: { x: 0, y: 0 },
+      facing: { x: 0, y: team === "student" ? -1 : 1 },
+      radius: 18,
+      hp: st.hp * scale2 * 3,
+      maxHp: st.hp * scale2 * 3,
+      mp: 0,
+      maxMp: 0,
+      level: 1,
+      xp: 0,
+      gold: 0,
+      kills: 0,
+      deaths: 0,
+      assists: 0,
+      base: { ...st, hp: st.hp * scale2 * 3, ad: st.ad * scale2 * 1.5 },
+      atkCd: 0,
+      attackAnim: 0,
+      hitFlash: 0,
+      dead: false,
+      respawnAt: 0,
+      deathAt: 0,
+      buffs: [],
+      shield: 0,
+      shieldUntil: 0,
+      damageDealt: 0,
+      laneIdx: 1,
+      route: "mid",
+      minionKind: "melee",
+      targetId: null,
+      ai: true,
+      spawnPos: { ...pos }
+    };
+    w.units.push(u);
+    w.events.push({ type: "spawn", text: `${src?.name ?? "\u706B\u534E"} \u53EC\u5524\u4E86\u4F59\u524D\u5C3B` });
+    for (const t of enemiesIn(w, team, pos, 280, false)) addBuff(w, u, t, "taunt", 0.8, 0);
+    burst(w, pos, "#3FAF9B", 20, "star");
+    let exploded = false;
+    const explode = () => {
+      if (exploded) return;
+      exploded = true;
+      for (const t of enemiesIn(w, team, u.pos, 300, false)) damage(w, src, t, t.maxHp * 0.08, "magic", { skill: true });
+      burst(w, u.pos, "#D94F3D", 26, "chalk");
+    };
+    const until = w.time + duration;
+    const check = () => {
+      if (u.dead) {
+        explode();
+        return;
+      }
+      if (w.time < until) after(w, 0.25, check);
+    };
+    after(w, 0.25, check);
+    after(w, duration, () => {
+      if (!u.dead) killUnit(w, src, u);
+    });
+    return u;
+  }
+  function summonGuardian(w, owner, name, slot) {
+    const a = Math.PI / 2 * slot + Math.PI / 4;
+    const pos = { x: owner.pos.x + Math.cos(a) * 78, y: owner.pos.y + Math.sin(a) * 78 };
+    const st = MINION_STATS.melee;
+    const u = {
+      id: w.nextId++,
+      team: owner.team,
+      kind: "minion",
+      name,
+      pos,
+      vel: { x: 0, y: 0 },
+      facing: { x: 0, y: 1 },
+      radius: 15,
+      hp: 1,
+      maxHp: 1,
+      mp: 0,
+      maxMp: 0,
+      level: 1,
+      xp: 0,
+      gold: 0,
+      kills: 0,
+      deaths: 0,
+      assists: 0,
+      base: { ...st, hp: 1, ad: 0, speed: 0 },
+      atkCd: 0,
+      attackAnim: 0,
+      hitFlash: 0,
+      dead: false,
+      respawnAt: 0,
+      deathAt: 0,
+      buffs: [],
+      shield: 0,
+      shieldUntil: 0,
+      damageDealt: 0,
+      laneIdx: 1,
+      route: "mid",
+      minionKind: "melee",
+      targetId: null,
+      ai: false,
+      invulnerable: true,
+      spawnPos: { ...pos },
+      guardianOf: owner.id,
+      guardianSlot: slot
+    };
+    w.units.push(u);
+    return u;
   }
   function killUnit(w, killer, t) {
     if (t.dead || w.state !== "playing") return;
@@ -4224,23 +4742,6 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     u.abilities.r.rank = rRank;
     u.abilities.t.rank = rRank;
   }
-  function startCarry(w, carrier, target) {
-    if (carrier.dead || target.dead) return false;
-    if (carrier.carrying || carrier.carriedBy || target.carriedBy || target.carrying) return false;
-    if (target.team !== carrier.team) return false;
-    carrier.carrying = target.id;
-    carrier.carryUntil = w.time + 8;
-    target.carriedBy = carrier.id;
-    target.channel = null;
-    target.dash = null;
-    target.recallUntil = void 0;
-    target.targetId = null;
-    target.moveTo = void 0;
-    addBuff(w, carrier, carrier, "carryHaste", 8, 0.15);
-    burst(w, carrier.pos, "#3FAF9B", 12, "dot");
-    floatText(w, { x: carrier.pos.x, y: carrier.pos.y - carrier.radius - 30 }, "\u80CC\u4E0A\u4E86\uFF01", "#3FAF9B", 16);
-    return true;
-  }
   function releaseCarry(w, carrier) {
     const id = carrier.carrying;
     if (!id) return;
@@ -4333,6 +4834,10 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     if ((u.itemCds[slot] ?? 0) > w.time) return false;
     if (def.active.kind === "heal") {
       heal(w, u, u, def.active.amount ?? 150);
+    } else if (def.active.kind === "mana") {
+      const before = u.mp;
+      u.mp = Math.min(u.maxMp, u.mp + (def.active.amount ?? 150));
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 14 }, `+${Math.round(u.mp - before)} \u84DD`, "#6f9fd8", 15);
     } else if (def.active.kind === "haste") {
       addBuff(w, u, u, "haste", def.active.duration ?? 2, def.active.value ?? 0.3);
     }
@@ -4381,12 +4886,15 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       if (!tgt || dist(u.pos, tgt.pos) > def.range + tgt.radius + 8) return false;
     }
     u.mp -= manaCost;
-    st.cdUntil = w.time + def.cooldown * (1 - cdrOf(u));
+    let cd = def.cooldown;
+    if (def.id === "liji_e" && hasItem(u, "liji_scooter")) cd *= 0.7;
+    st.cdUntil = w.time + cd * (1 - cdrOf(u));
     u.recallUntil = void 0;
     u.channel = null;
     u.lastCastAt = w.time;
     u.revealedUntil = w.time + 1.2;
     def.cast({ world: w, caster: u, aim: { ...aim }, target: tgt, rank: st.rank });
+    if (u.heroId === "erjiu") u.nextAttack = { mult: 2.2, until: w.time + 6 };
     castFx(w, u, slot);
     w.events.push({ type: "cast", unitId: u.id, team: u.team, x: u.pos.x, y: u.pos.y });
     for (const other of w.units) {
@@ -4431,6 +4939,16 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   }
   function tryRecall(w, u) {
     if (u.dead || u.channel || u.recallUntil) return;
+    if (hasBuff(u, "ming_run")) {
+      removeBuff(u, "ming_run");
+      u.pos = { ...u.spawnPos ?? SPAWN[u.team === "student" ? "student" : "teacher"] };
+      u.recallUntil = void 0;
+      heal(w, u, u, u.maxHp * 0.2);
+      addBuff(w, u, u, "haste", 3, 0.2);
+      burst(w, u.pos, "#C9A227", 18, "star");
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 28 }, "\u8DD1\u8DEF\u4E86\uFF01", "#C9A227", 17);
+      return;
+    }
     u.recallUntil = w.time + 4;
     u.recallFrom = { ...u.pos };
     floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 30 }, "\u56DE\u57CE\u4E2D\u2026", "#6f9fd8", 16);
@@ -5359,9 +5877,11 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       dash(w, u, norm(sub(t.pos, u.pos)), d, 2e3, void 0, {
         onEnd: () => {
           if (t.dead) return;
+          const suit = hasItem(u, "chaoran_suit");
           let dmg = 200 + 60 * (rank - 1) + 1 * adOf(u);
-          if (t.hp / t.maxHp < 0.35) dmg *= 1.5;
+          if (t.hp / t.maxHp < (suit ? 0.45 : 0.35)) dmg *= suit ? 1.8 : 1.5;
           damage(w, u, t, dmg, "physical", { skill: true });
+          if (suit && t.dead && u.abilities) u.abilities.r.cdUntil = Math.max(0, u.abilities.r.cdUntil - u.abilities.r.def.cooldown * 0.3);
           burst(w, t.pos, "#D94F3D", 22, "star");
           w.floats.push({ pos: { x: t.pos.x, y: t.pos.y - t.radius - 30 }, text: "\u5C31\u4E00\u4E0B", color: "#D94F3D", size: 18, until: w.time + 0.8, vy: -26 });
         }
@@ -5483,11 +6003,13 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     ai: { use: "enemy", range: 420 },
     cast(ctx2) {
       const { world: w, caster: u, aim, rank } = ctx2;
-      const dmg = 80 + 25 * (rank - 1) + 0.5 * adOf(u);
-      dash(w, u, norm(sub(aim, u.pos)), 450, 1600, (w2, caster, t) => {
+      const scooter = hasItem(u, "liji_scooter");
+      const dmg = (80 + 25 * (rank - 1) + 0.5 * adOf(u)) * (scooter ? 1.2 : 1);
+      dash(w, u, norm(sub(aim, u.pos)), scooter ? 540 : 450, 1600, (w2, caster, t) => {
         damage(w2, caster, t, dmg, "physical", { skill: true });
         const dir = norm(sub(t.pos, caster.pos));
-        for (let i = 0; i < 10; i++) {
+        const steps = scooter ? 12 : 10;
+        for (let i = 0; i < steps; i++) {
           const step2 = 25;
           t.pos = add(t.pos, scale(dir, step2));
         }
@@ -6124,85 +6646,289 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   };
   var huohuaJ = {
     id: "huohua_j",
-    name: "\u80CC\u9505",
+    name: "\u54AF\u53FD\u54AF\u53FD",
     slot: "q",
-    targeting: "ally",
-    range: 300,
-    cooldown: 10,
-    mana: 40,
-    desc: "\u80CC\u8D77 300 \u5185\u4E00\u540D\u961F\u53CB 8 \u79D2\uFF1A\u706B\u534E\u4E0D\u80FD\u653B\u51FB/\u653E\u6280\u80FD\uFF0C\u961F\u53CB\u53EA\u80FD\u666E\u653B\uFF0C70% \u4F24\u5BB3\u8F6C\u79FB\u7ED9\u706B\u534E\uFF1B\u518D\u6309\u4E00\u6B21\u653E\u4E0B\u3002",
-    ai: { use: "ally", range: 300 },
+    targeting: "unit",
+    range: 260,
+    cooldown: 11,
+    mana: 50,
+    desc: "\u9501\u4F4F\u4E00\u540D\u654C\u4EBA 1.5 \u79D2\uFF1A\u53CC\u65B9\u65E0\u6CD5\u79FB\u52A8\uFF0C\u706B\u534E\u51CF\u4F24 40%\uFF0C\u6BCF 0.3 \u79D2\u9020\u6210\u4F24\u5BB3\u3002",
+    ai: { use: "enemy", range: 250 },
     cast(ctx2) {
       const { world: w, caster: u, target: t } = ctx2;
-      if (u.carrying) {
-        releaseCarry(w, u);
-        return;
-      }
-      if (t) startCarry(w, u, t);
+      if (!t) return;
+      addBuff(w, u, u, "root", 1.5, 0);
+      addBuff(w, u, t, "root", 1.4, 0);
+      addBuff(w, u, u, "dr", 1.6, 0.4);
+      u.channel = {
+        abilityId: "huohua_q",
+        start: w.time,
+        end: w.time + 1.5,
+        breakOnDamage: false,
+        data: { targetId: t.id, lastTick: w.time }
+      };
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 26 }, "\u54AF\u53FD\u54AF\u53FD\uFF01", "#3FAF9B", 15);
+    },
+    onChannel(w, u, ch) {
+      if (w.time - (ch.data.lastTick ?? 0) < 0.3) return;
+      ch.data.lastTick = w.time;
+      const t = w.units.find((x) => x.id === ch.data.targetId);
+      if (!t || t.dead) return;
+      const rank = u.abilities?.q.rank ?? 1;
+      damage(w, u, t, 18 + 8 * (rank - 1) + 0.2 * powerOf(u), "magic", { skill: true, showText: false });
     }
   };
   var huohuaK = {
     id: "huohua_k",
-    name: "\u5E05\u4E00\u4E0B",
+    name: "\u62A2\u7BEE\u677F",
     slot: "e",
-    targeting: "self",
-    range: 500,
-    cooldown: 16,
+    targeting: "dir",
+    range: 450,
+    cooldown: 9,
     mana: 50,
-    desc: "500 \u5185\u654C\u4EBA\u88AB\u5632\u8BBD 1.2 \u79D2\uFF0C\u4F18\u5148\u653B\u51FB\u706B\u534E\u3002",
-    ai: { use: "self", range: 500 },
+    desc: "\u5411\u6307\u5B9A\u65B9\u5411\u51B2\u950B\uFF1A\u65A9\u6740\u7B2C\u4E00\u4E2A\u78B0\u5230\u7684\u5C0F\u5175\u5E76\u8FD4\u8FD8 30% \u51B7\u5374\uFF1B\u649E\u5230\u7B2C\u4E00\u4E2A\u654C\u4EBA\u5219\u505C\u4E0B\uFF0C\u9020\u6210\u4F24\u5BB3\u5E76\u7729\u6655 0.5 \u79D2\u3002",
+    ai: { use: "enemy", range: 430 },
     cast(ctx2) {
-      const { world: w, caster: u } = ctx2;
-      for (const t of enemiesIn(w, u.team, u.pos, 500, false)) {
-        addBuff(w, u, t, "taunt", 1.2, 0);
-      }
-      burst(w, u.pos, "#3FAF9B", 18, "star");
-      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 30 }, "\u770B\u6211\uFF01", "#3FAF9B", 18);
+      const { world: w, caster: u, aim } = ctx2;
+      const dir = norm(sub(aim, u.pos));
+      let executed = false;
+      let hitHero = false;
+      const dmg = 70 + 25 * ((u.abilities?.e.rank ?? 1) - 1) + 0.5 * (u.base.ad + (u.growth?.ad ?? 0) * (u.level - 1));
+      dash(w, u, dir, 450, 1600, (w2, c, t) => {
+        if (hitHero) return;
+        if (t.kind === "minion" && !executed) {
+          executed = true;
+          killUnit(w2, c, t);
+          if (c.abilities) c.abilities.e.cdUntil = Math.max(0, c.abilities.e.cdUntil - 3);
+          burst(w2, t.pos, "#C9A227", 14, "star");
+          return;
+        }
+        if (t.structure) return;
+        hitHero = true;
+        damage(w2, c, t, dmg, "physical", { skill: true });
+        stun(w2, c, t, 0.5);
+        if (c.dash) c.dash.remaining = 0;
+        burst(w2, t.pos, "#3FAF9B", 18, "star");
+      });
     }
   };
   var huohuaR = {
     id: "huohua_r",
-    name: "\u76F4\u7EBF\u51B2\u649E",
+    name: "\u5199\u4E0D\u5B8C\u4E86",
     slot: "r",
-    targeting: "dir",
-    range: 450,
-    cooldown: 12,
-    mana: 55,
-    desc: "\u76F4\u7EBF\u51B2\u649E 450\uFF1A\u649E\u5230\u7684\u7B2C\u4E00\u4E2A\u654C\u4EBA\u7729\u6655 1 \u79D2\u5E76\u53D7\u5230\u4F24\u5BB3\u3002",
-    ai: { use: "enemy", range: 430 },
+    targeting: "unit",
+    range: 500,
+    cooldown: 30,
+    mana: 70,
+    desc: "\u9501\u5B9A\u76EE\u6807\u8DF3\u5230\u5176\u8EAB\u65C1\uFF0C\u9020\u6210\u4E94\u6BB5\u4F24\u5BB3\uFF1B\u6700\u540E\u4E00\u6BB5\u66F4\u91CD\u3002\u5BF9\u9632\u5FA1\u5854\u4F24\u5BB3\u4E3A 2 \u500D\u3002",
+    ai: { use: "enemy", range: 480 },
     cast(ctx2) {
-      const { world: w, caster: u, aim, rank } = ctx2;
-      const dmg = 70 + 25 * (rank - 1) + 0.5 * adOf(u);
-      dash(w, u, norm(sub(aim, u.pos)), 450, 1600, (w2, c, t) => {
-        damage(w2, c, t, dmg, "physical", { skill: true });
-        stun(w2, c, t, 1);
-        burst(w2, t.pos, "#3FAF9B", 14, "star");
-      });
+      const { world: w, caster: u, target: t } = ctx2;
+      if (!t) return;
+      const dir = norm(sub(t.pos, u.pos));
+      const dest = { x: t.pos.x - dir.x * (t.radius + u.radius + 16), y: t.pos.y - dir.y * (t.radius + u.radius + 16) };
+      if (isWalkable(dest.x, dest.y, u.radius * 0.5)) {
+        u.pos = dest;
+        u.facing = { x: dir.x, y: dir.y };
+      }
+      const rank = u.abilities?.r.rank ?? 1;
+      const base = 38 + 16 * (rank - 1) + 0.3 * (u.base.ad + (u.growth?.ad ?? 0) * (u.level - 1));
+      for (let i = 0; i < 5; i++) {
+        if (t.dead) break;
+        let dmg = base * (i === 4 ? 1.7 : 1);
+        if (t.structure) dmg *= 2;
+        damage(w, u, t, dmg, "physical", { skill: true, showText: i === 4 });
+      }
+      addBuff(w, u, u, "dr", 1, 0.2);
+      burst(w, t.pos, "#3FAF9B", 24, "chalk");
+      burst(w, u.pos, "#3FAF9B", 12, "star");
     }
   };
   var huohuaT = {
     id: "huohua_t",
-    name: "\u88C5\u6B7B",
+    name: "?!\u5E05\u5E05!?",
+    slot: "t",
+    targeting: "point",
+    range: 350,
+    cooldown: 35,
+    mana: 80,
+    desc: "\u53EC\u5524\u4F59\u524D\u5C3B\uFF1A3 \u500D\u5C0F\u5175\u751F\u547D\u30011.5 \u500D\u5C0F\u5175\u653B\u51FB\uFF1B\u767B\u573A\u5632\u8BBD 0.8 \u79D2\uFF0C\u6B7B\u4EA1\u65F6\u7206\u70B8\u3002\u6301\u7EED 12 \u79D2\u3002",
+    ai: { use: "point", range: 320, minEnemies: 1 },
+    cast(ctx2) {
+      const { world: w, caster: u, aim } = ctx2;
+      const d = dist(u.pos, aim);
+      const pos = d > 350 ? { x: u.pos.x + (aim.x - u.pos.x) / d * 350, y: u.pos.y + (aim.y - u.pos.y) / d * 350 } : { ...aim };
+      if (!isWalkable(pos.x, pos.y, 20)) return;
+      const grunt = summonGrunt(w, u, u.team, pos, 12);
+      floatText(w, { x: grunt.pos.x, y: grunt.pos.y - 30 }, "?!\u5E05\u5E05!?", "#C9A227", 16);
+    }
+  };
+  var mingQ = {
+    id: "ming_q",
+    name: "\u5077\u7A83",
+    slot: "q",
+    targeting: "unit",
+    range: 320,
+    cooldown: 10,
+    mana: 50,
+    desc: "\u7A83\u53D6\u5BF9\u624B\u7B2C\u4E00\u4E2A\u6280\u80FD\u5E76\u7ACB\u5373\u91CA\u653E\uFF1B\u5BF9\u624B\u7684 Q \u8FDB\u5165 5 \u79D2\u51B7\u5374\u3002",
+    ai: { use: "enemy", range: 300 },
+    cast(ctx2) {
+      const { world: w, caster: u, target: t } = ctx2;
+      if (!t || t.kind !== "hero" || !t.heroId) return;
+      const stolen = HEROES[t.heroId]?.abilities.q;
+      if (!stolen) return;
+      const rank = t.abilities?.q.rank ?? 1;
+      const stolenTarget = stolen.targeting === "ally" ? u : t;
+      stolen.cast({ world: w, caster: u, aim: { x: t.pos.x, y: t.pos.y }, target: stolenTarget, rank });
+      if (t.abilities) t.abilities.q.cdUntil = Math.max(t.abilities.q.cdUntil, w.time + 5);
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 28 }, `\u5077\u5230\u4E86\uFF1A${stolen.name}`, "#8b6fd8", 15);
+      burst(w, t.pos, "#8b6fd8", 12, "star");
+    }
+  };
+  var mingE = {
+    id: "ming_e",
+    name: "\u5636\u543C",
+    slot: "e",
+    targeting: "dir",
+    range: 450,
+    cooldown: 9,
+    mana: 50,
+    desc: "\u6B63\u524D\u65B9 45\xB0 \u9525\u5F62\u5636\u543C\uFF1A\u9020\u6210\u4F24\u5BB3\u3001\u51CF\u901F 35% \u5E76\u77ED\u6682\u6C89\u9ED8\u3002",
+    ai: { use: "enemy", range: 430 },
+    cast(ctx2) {
+      const { world: w, caster: u, aim, rank } = ctx2;
+      const dmg = 70 + 25 * (rank - 1) + 0.45 * powerOf(u);
+      coneBurst(w, u, aim, 450, Math.PI / 4, (t) => {
+        damage(w, u, t, dmg, "magic", { skill: true });
+        slow(w, u, t, 0.35, 1.2);
+        silence(w, u, t, 0.4);
+      });
+      burst(w, add(u.pos, scale(norm(sub(aim, u.pos)), 110)), "#8b6fd8", 12, "dot");
+    }
+  };
+  var mingR = {
+    id: "ming_r",
+    name: "\u5B66\u672F\u4E0D\u4E25\u8C28",
+    slot: "r",
+    targeting: "self",
+    range: 0,
+    cooldown: 16,
+    mana: 60,
+    desc: "\u5F62\u6210\u62A4\u76FE\uFF0C3 \u79D2\u5185\u51CF\u4F24 40%\uFF1B\u5728\u654C\u65B9\u5854\u3001\u6C34\u6676\u6216\u968F\u5802\u6D4B\u9A8C\u8303\u56F4\u5185\u51CF\u4F24 60%\u3002",
+    ai: { use: "self", range: 400, hpBelow: 0.75 },
+    cast(ctx2) {
+      const { world: w, caster: u, rank } = ctx2;
+      const nearDanger = w.units.some((s) => s.structure && s.team !== u.team && dist(u.pos, s.pos) < (s.kind === "core" ? 560 : 760)) || dist(u.pos, EXAM_POS) < EXAM_RADIUS;
+      addShield(w, u, u, 160 + 40 * (rank - 1) + 0.6 * powerOf(u), 3);
+      addBuff(w, u, u, "dr", 3, nearDanger ? 0.6 : 0.4);
+      burst(w, u.pos, nearDanger ? "#D94F3D" : "#3FAF9B", 20, "ring");
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 26 }, nearDanger ? "\u5B66\u672F\u4E0D\u4E25\u8C28\xB7\u5F3A\u5316" : "\u5B66\u672F\u4E0D\u4E25\u8C28", "#3FAF9B", 15);
+    }
+  };
+  var mingT = {
+    id: "ming_t",
+    name: "\u8DD1\u8DEF\u4E86",
     slot: "t",
     targeting: "self",
     range: 0,
     cooldown: 45,
-    mana: 60,
-    desc: "\u5B9A\u8EAB 2 \u79D2\u88C5\u6B7B\uFF0C\u7ED3\u675F\u65F6\u56DE\u590D 25% \u6700\u5927\u751F\u547D\uFF1B\u88AB\u6253\u65AD\u53EA\u56DE 10%\u3002",
-    ai: { use: "self", range: 400 },
+    mana: 70,
+    desc: "5 \u79D2\u5185\u6309 B \u77AC\u95F4\u56DE\u57CE\uFF1B\u56DE\u57CE\u65F6\u56DE\u590D 20% \u6700\u5927\u751F\u547D\uFF0C\u5E76\u83B7\u5F97 20% \u79FB\u901F\uFF0C\u6301\u7EED 3 \u79D2\u3002",
+    ai: { use: "self", range: 400, hpBelow: 0.3 },
     cast(ctx2) {
       const { world: w, caster: u } = ctx2;
-      addBuff(w, u, u, "root", 2, 0);
-      u.channel = { abilityId: "huohua_t", start: w.time, end: w.time + 2, breakOnDamage: true, data: {} };
-      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 30 }, "\u88C5\u6B7B\u2026", "#c9a227", 16);
-    },
-    finishChannel(w, u) {
-      heal(w, u, u, u.maxHp * 0.25);
-      burst(w, u.pos, "#c9a227", 16, "dot");
-    },
-    interruptChannel(w, u) {
-      heal(w, u, u, u.maxHp * 0.1);
-      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 28 }, "\u88AB\u53D1\u73B0\u4E86", "#9c9484", 15);
+      addBuff(w, u, u, "ming_run", 5, 0);
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 28 }, "\u8DD1\u8DEF\u7A97\u53E3 5 \u79D2", "#C9A227", 16);
+      burst(w, u.pos, "#C9A227", 16, "star");
+    }
+  };
+  var erjiuQ = {
+    id: "erjiu_q",
+    name: "\u4FDD\u6E29\u676F",
+    slot: "q",
+    targeting: "self",
+    range: 0,
+    cooldown: 8,
+    mana: 50,
+    desc: "\u4FDD\u6E29\u676F\u7838\u5730\uFF1A\u5BF9\u5468\u56F4\u654C\u4EBA\u9020\u6210 10 + 150% \u653B\u51FB\u529B\u7269\u7406\u4F24\u5BB3\u3002",
+    ai: { use: "self", range: 300, minEnemies: 1 },
+    cast(ctx2) {
+      const { world: w, caster: u } = ctx2;
+      const dmg = 10 + 1.5 * adOf(u);
+      for (const t of enemiesIn(w, u.team, u.pos, 280, false)) damage(w, u, t, dmg, "physical", { skill: true });
+      burst(w, u.pos, "#C9A227", 18, "ring");
+    }
+  };
+  var erjiuE = {
+    id: "erjiu_e",
+    name: "\u5438\u5F15\u529B\u5927",
+    slot: "e",
+    targeting: "self",
+    range: 0,
+    cooldown: 11,
+    mana: 60,
+    desc: "\u628A\u5468\u56F4\u654C\u4EBA\u5438\u5411\u81EA\u5DF1\uFF0C\u9020\u6210\u4F24\u5BB3\u5E76\u83B7\u5F97\u62A4\u7532\u3002",
+    ai: { use: "self", range: 420, minEnemies: 1 },
+    cast(ctx2) {
+      const { world: w, caster: u, rank } = ctx2;
+      const dmg = 30 + 10 * (rank - 1) + 0.5 * powerOf(u);
+      for (const t of enemiesIn(w, u.team, u.pos, 420, false)) {
+        pull(w, u, t, 160);
+        damage(w, u, t, dmg, "magic", { skill: true });
+      }
+      addBuff(w, u, u, "armor", 6, 30 + 10 * rank);
+      burst(w, u.pos, "#8b6fd8", 20, "ring");
+    }
+  };
+  var erjiuR = {
+    id: "erjiu_r",
+    name: "\u5976\u5976\u7684",
+    slot: "r",
+    targeting: "self",
+    range: 0,
+    cooldown: 20,
+    mana: 80,
+    desc: "\u51FB\u98DE\u5468\u56F4\u654C\u4EBA\u5E76\u9020\u6210\u4F24\u5BB3\uFF0C\u81EA\u8EAB\u83B7\u5F97 400 \u62A4\u76FE\u3002",
+    ai: { use: "self", range: 400, minEnemies: 1 },
+    cast(ctx2) {
+      const { world: w, caster: u, rank } = ctx2;
+      for (const t of enemiesIn(w, u.team, u.pos, 420, false)) {
+        damage(w, u, t, 80 + 24 * (rank - 1) + 0.5 * powerOf(u), "magic", { skill: true });
+        knockback(w, u, t, 160);
+        stun(w, u, t, 0.8);
+      }
+      addShield(w, u, u, 400 + 40 * (rank - 1), 4);
+      burst(w, u.pos, "#C9A227", 24, "ring");
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 28 }, "\u5976\u5976\u7684\uFF01", "#C9A227", 17);
+    }
+  };
+  var erjiuT = {
+    id: "erjiu_t",
+    name: "\u56DB\u5C0F\u53EA",
+    slot: "t",
+    targeting: "self",
+    range: 0,
+    cooldown: 45,
+    mana: 100,
+    desc: "\u53EC\u5524\u67D3\u67D3\u3001\u58A8\u58A8\u3001\u5B8B\u5B9D\u3001\u6817\u5B50\u56F4\u5728\u56DB\u5468\uFF1A\u6BCF\u53EA\u9020\u6210 60% \u666E\u653B\u4F24\u5BB3\uFF0C\u5E76\u5404\u62B5\u6321\u4E00\u6B21\u4F24\u5BB3\uFF0C\u6301\u7EED 12 \u79D2\u3002",
+    ai: { use: "self", range: 300, hpBelow: 0.6 },
+    cast(ctx2) {
+      const { world: w, caster: u } = ctx2;
+      for (const old of w.units) if (old.guardianOf === u.id && !old.dead) {
+        old.dead = true;
+        old.hp = 0;
+      }
+      const names = ["\u67D3\u67D3", "\u58A8\u58A8", "\u5B8B\u5B9D", "\u6817\u5B50"];
+      const guards = names.map((name, i) => summonGuardian(w, u, name, i));
+      after(w, 12, () => {
+        for (const g of guards) if (!g.dead) {
+          g.dead = true;
+          g.hp = 0;
+        }
+      });
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 28 }, "\u56DB\u5C0F\u53EA\uFF0C\u6551\u9A7E\uFF01", "#C9A227", 16);
+      burst(w, u.pos, "#C9A227", 20, "star");
     }
   };
   var jiaoJ = {
@@ -6533,7 +7259,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   };
   var messiQ = {
     id: "messi_q",
-    name: "\u6885\u897F\u5927\u8098\u5B50",
+    name: "\u5927\u8098\u5B50",
     slot: "q",
     targeting: "unit",
     range: 200,
@@ -6552,7 +7278,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   };
   var messiE = {
     id: "messi_e",
-    name: "\u6885\u897F\u98DE\u8E22",
+    name: "\u98DE\u8E22",
     slot: "e",
     targeting: "unit",
     range: 420,
@@ -6578,7 +7304,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   };
   var messiR = {
     id: "messi_r",
-    name: "\u6885\u897F\u7684\u96F7\u9706\u6B4C\u58F0",
+    name: "\u96F7\u9706\u6B4C\u58F0",
     slot: "r",
     targeting: "self",
     range: 500,
@@ -6600,7 +7326,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   };
   var messiT = {
     id: "messi_t",
-    name: "\u6885\u897F\u7684\u5934\u76AE\u96EA",
+    name: "\u5934\u76AE\u96EA",
     slot: "t",
     targeting: "point",
     range: 450,
@@ -6780,7 +7506,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     },
     {
       id: "liji",
-      name: "\u674E\u6770",
+      name: "\u6770",
       title: "\u70DF \xB7 \u7F5A\u8DD1",
       team: "teacher",
       role: "fighter",
@@ -6884,6 +7610,28 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       art: { body: { h: 34, w: 32 }, head: "bald", skin: "#d9ab7d", outfit: "#D94F3D", accent: "#a93627", hair: "#2a2420", prop: "cup" }
     },
     {
+      id: "ming",
+      name: "\u5C0F\u660E",
+      title: "\u8DD1\u8DEF\u6D41",
+      team: "student",
+      role: "support",
+      roleLabel: "\u8F85\u52A9 / \u8DD1\u8DEF",
+      difficulty: 2,
+      blurb: "\u6253\u4E0D\u8FC7\u5C31\u8DD1\uFF0C\u8DD1\u4E4B\u524D\u8FD8\u8981\u5077\u4F60\u4E00\u4E2A\u6280\u80FD\u3002",
+      quote: "\u8001\u5E08\u6765\u4E86\uFF0C\u6211\u5148\u8DD1\u3002",
+      stats: stats(900, 360, 58, 24, 26, 330, 180, 0.62),
+      growth: { ...GROWTH, hp: 90 },
+      radius: 26,
+      abilities: {
+        passive: { name: "\u547D\u5927", desc: "\u53D7\u5230\u81F4\u547D\u4F24\u5BB3\u65F6\uFF0C\u672C\u6B21\u4F24\u5BB3\u964D\u4F4E 20%\u3002" },
+        q: mingQ,
+        e: mingE,
+        r: mingR,
+        t: mingT
+      },
+      art: { body: { h: 31, w: 29 }, head: "short", skin: "#e8b98f", outfit: "#3FAF9B", accent: "#247a6c", hair: "#2b2119", prop: "notebook" }
+    },
+    {
       id: "huohua",
       name: "\u706B\u534E",
       title: "\u80CC\u9505\u4FA0",
@@ -6891,13 +7639,13 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       role: "support",
       roleLabel: "\u8F85\u52A9 / \u5766\u514B",
       difficulty: 2,
-      blurb: "\u80CC\u8D77\u961F\u53CB\u5C31\u8DD1\uFF0C\u4F24\u5BB3\u6211\u6765\u625B\u3002\u53EA\u8981\u6211\u4E0D\u5012\uFF0C\u4F60\u5C31\u80FD\u4E00\u76F4\u8F93\u51FA\u3002",
-      quote: "\u4E0A\u6765\uFF0C\u6211\u80CC\u4F60\u3002",
+      blurb: "\u8C01\u56DE\u8840\u6211\u5077\u4E00\u53E3\u3002\u625B\u5F97\u4F4F\u3001\u63A7\u5F97\u4E45\uFF0C\u53EC\u5524\u4E00\u4E2A\u4F59\u524D\u5C3B\u7EE7\u7EED\u6076\u5FC3\u4F60\u3002",
+      quote: "\u7ED9\u6211\u6765\u70B9\uFF0C\u5C31\u4E00\u53E3\u3002",
       stats: stats(980, 350, 60, 30, 26, 320, 170, 0.65),
       growth: { ...GROWTH, hp: 95 },
       radius: 30,
       abilities: {
-        passive: { name: "\u80CC\u9505", desc: "\u80CC\u8D1F\u671F\u95F4\u53D7\u5230\u4F24\u5BB3 -10%\uFF1B\u88AB\u80CC\u8005\u53D7\u5230\u7684 70% \u4F24\u5BB3\u8F6C\u79FB\u7ED9\u706B\u534E\u3002" },
+        passive: { name: "\u7ED9\u6211\u6765\u70B9", desc: "420 \u5185\u6709\u4EBA\u56DE\u590D\u751F\u547D\u65F6\uFF0C\u5077\u53D6 35% \u8F6C\u4E3A\u81EA\u8EAB\u62A4\u76FE\uFF08\u6BCF\u79D2\u6700\u591A 3% \u6700\u5927\u751F\u547D\uFF0C\u62A4\u76FE\u4E0A\u9650 10%\uFF09\u3002\u81EA\u8EAB\u4F4E\u4E8E 40% \u751F\u547D\u65F6\u6BCF\u79D2\u56DE\u590D 1%\u3002" },
         q: huohuaJ,
         e: huohuaK,
         r: huohuaR,
@@ -6947,6 +7695,28 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
         t: dajiumaT
       },
       art: { body: { h: 33, w: 36 }, head: "bun", skin: "#e8c19a", outfit: "#D94F3D", accent: "#a93627", hair: "#2a2420", prop: "thermos" }
+    },
+    {
+      id: "erjiu",
+      name: "\u4E8C\u8205\u5988",
+      title: "\u94B1",
+      team: "teacher",
+      role: "support",
+      roleLabel: "\u8F85\u52A9 / \u5766\u514B",
+      difficulty: 1,
+      blurb: "\u56DB\u4E2A\u5C0F\u8DDF\u73ED\u56F4\u5728\u8EAB\u8FB9\uFF0C\u8C01\u52A8\u5979\u4E00\u4E0B\uFF0C\u8C01\u5C31\u5F97\u5148\u8FC7\u56DB\u5C0F\u53EA\u8FD9\u4E00\u5173\u3002",
+      quote: "\u94B1\u80FD\u89E3\u51B3\u7684\u95EE\u9898\uFF0C\u90FD\u4E0D\u662F\u95EE\u9898\u3002",
+      stats: stats(1020, 400, 52, 24, 24, 325, 175, 0.6),
+      growth: { ...GROWTH, hp: 100 },
+      radius: 30,
+      abilities: {
+        passive: { name: "\u6551\u9A7E", desc: "\u6BCF\u6B21\u65BD\u653E\u6280\u80FD\u540E\uFF0C\u4E0B\u4E00\u6B21\u666E\u653B\u9020\u6210 220% \u4F24\u5BB3\u3002" },
+        q: erjiuQ,
+        e: erjiuE,
+        r: erjiuR,
+        t: erjiuT
+      },
+      art: { body: { h: 37, w: 38 }, head: "bun", skin: "#e8c19a", outfit: "#D94F3D", accent: "#a93627", hair: "#2a2420", prop: "thermos" }
     },
     {
       id: "fan",
@@ -7050,16 +7820,16 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       no: "01",
       title: "\u5360\u8BFE",
       tag: "2v2 \xB7 \u6559\u5BA4\u4E89\u593A",
-      desc: "\u4F60\u968F\u4FBF\u6311\u4E00\u4E2A\u5B66\u751F\uFF0C\u53EB\u4E0A\u674E\u6770\uFF0C\u53BB\u628A\u7EA2\u80A0\u548C\u9999\u98D8\u98D8\u5360\u7740\u7684\u6559\u5BA4\u62A2\u56DE\u6765\u3002\u5148\u62FF 5 \u4E2A\u4EBA\u5934\u3002",
+      desc: "\u4F60\u968F\u4FBF\u6311\u4E00\u4E2A\u5B66\u751F\uFF0C\u53EB\u4E0A\u6770\uFF0C\u53BB\u628A\u7EA2\u80A0\u548C\u9999\u98D8\u98D8\u5360\u7740\u7684\u6559\u5BA4\u62A2\u56DE\u6765\u3002\u5148\u62FF 5 \u4E2A\u4EBA\u5934\u3002",
       mode: "duel",
       heroPool: students,
       allyIds: ["liji"],
       enemyIds: ["wuhongchang", "xiangpiaopiao"],
       killTarget: 5,
-      intro: "\u5360\u8BFE\uFF1A\u4F60 + \u674E\u6770 vs \u7EA2\u80A0 + \u9999\u98D8\u98D8\uFF0C\u5148\u62FF 5 \u6740",
+      intro: "\u5360\u8BFE\uFF1A\u4F60 + \u6770 vs \u7EA2\u80A0 + \u9999\u98D8\u98D8\uFF0C\u5148\u62FF 5 \u6740",
       winTitle: "\u5360\u8BFE\u6210\u529F",
       loseTitle: "\u88AB\u8D76\u51FA\u6559\u5BA4",
-      winSub: "\u674E\u6770\u628A\u95E8\u4E00\u5173\uFF1A\u8FD9\u8282\u8BFE\uFF0C\u6211\u4EEC\u4E0A\u3002",
+      winSub: "\u6770\u628A\u95E8\u4E00\u5173\uFF1A\u8FD9\u8282\u8BFE\uFF0C\u6211\u4EEC\u4E0A\u3002",
       loseSub: "\u7EA2\u80A0\u638F\u51FA\u4FDD\u6E29\u676F\uFF1A\u90FD\u7ED9\u6211\u56DE\u5EA7\u4F4D\u3002"
     },
     {
@@ -7221,6 +7991,551 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     return map[code] ?? code;
   }
 
+  // src/online.ts
+  var ICE_SERVERS = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" },
+    { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+  ];
+  function peerOptions(id) {
+    return {
+      ...id ? { id } : {},
+      debug: 0,
+      config: { iceServers: ICE_SERVERS }
+    };
+  }
+  function attachPeerResilience(peer, closed) {
+    let timer = 0;
+    peer.on("disconnected", () => {
+      if (closed()) return;
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timer = 0;
+        if (closed()) return;
+        try {
+          peer.reconnect();
+        } catch {
+        }
+      }, 600);
+    });
+  }
+  function watchIce(conn, onDead) {
+    const pc = conn?.peerConnection;
+    if (!pc?.addEventListener) return;
+    let dead = false;
+    let timer = 0;
+    const check = () => {
+      if (dead) return;
+      const s = pc.iceConnectionState;
+      if (s === "connected" || s === "completed") {
+        if (timer) {
+          window.clearTimeout(timer);
+          timer = 0;
+        }
+        return;
+      }
+      if (s === "failed") {
+        dead = true;
+        onDead("\u76F4\u8FDE\u5931\u8D25");
+        return;
+      }
+      if (s === "disconnected" && !timer) {
+        timer = window.setTimeout(() => {
+          timer = 0;
+          const now = pc.iceConnectionState;
+          if (now !== "connected" && now !== "completed") {
+            dead = true;
+            onDead("\u76F4\u8FDE\u65AD\u5F00");
+          }
+        }, 4e3);
+      }
+    };
+    pc.addEventListener("iceconnectionstatechange", check);
+    pc.addEventListener("connectionstatechange", check);
+    check();
+  }
+  function loadPeer() {
+    const w = window;
+    if (w.Peer) return Promise.resolve(w.Peer);
+    return new Promise((resolve, reject) => {
+      const existing = document.getElementById("peerjs-lib");
+      if (existing) {
+        existing.addEventListener("load", () => resolve(window.Peer));
+        existing.addEventListener("error", () => reject(new Error("\u8054\u673A\u529F\u80FD\u52A0\u8F7D\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC")));
+        return;
+      }
+      const s = document.createElement("script");
+      s.id = "peerjs-lib";
+      s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+      s.async = true;
+      const timer = window.setTimeout(() => reject(new Error("\u8054\u673A\u529F\u80FD\u52A0\u8F7D\u8D85\u65F6\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC")), 12e3);
+      s.onload = () => {
+        window.clearTimeout(timer);
+        resolve(window.Peer);
+      };
+      s.onerror = () => {
+        window.clearTimeout(timer);
+        reject(new Error("\u8054\u673A\u529F\u80FD\u52A0\u8F7D\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC"));
+      };
+      document.head.appendChild(s);
+    });
+  }
+  function randomCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let s = "";
+    for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+  var OnlineDuel = class {
+    constructor(role, cb) {
+      this.cb = cb;
+      __publicField(this, "role");
+      __publicField(this, "code", "");
+      __publicField(this, "peer", null);
+      __publicField(this, "conn", null);
+      __publicField(this, "closed", false);
+      this.role = role;
+    }
+    async create() {
+      const Peer = await loadPeer();
+      if (this.closed) throw new Error("\u5DF2\u5173\u95ED");
+      this.code = randomCode();
+      this.cb.onStatus("\u6B63\u5728\u521B\u5EFA\u623F\u95F4\u2026");
+      return new Promise((resolve, reject) => {
+        this.peer = new Peer(`lxd-${this.code}`, peerOptions(`lxd-${this.code}`));
+        attachPeerResilience(this.peer, () => this.closed);
+        const timer = window.setTimeout(() => reject(new Error("\u521B\u5EFA\u623F\u95F4\u8D85\u65F6")), 15e3);
+        this.peer.on("open", () => {
+          window.clearTimeout(timer);
+          this.cb.onStatus(`\u623F\u95F4 ${this.code} \u5DF2\u521B\u5EFA\uFF0C\u7B49\u5F85\u5BF9\u624B\u2026`);
+          resolve(this.code);
+        });
+        this.peer.on("connection", (conn) => {
+          if (this.conn?.open) {
+            conn.close();
+            return;
+          }
+          this.attach(conn);
+        });
+        this.peer.on("error", (err) => {
+          const msg = String(err?.type ?? err?.message ?? err);
+          if (msg.includes("unavailable-id")) {
+            this.cb.onError("\u623F\u95F4\u7801\u88AB\u5360\u7528\uFF0C\u8BF7\u91CD\u8BD5");
+            reject(new Error("\u623F\u95F4\u7801\u88AB\u5360\u7528"));
+          } else {
+            this.cb.onError("\u8054\u673A\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u91CD\u8BD5");
+            reject(err);
+          }
+        });
+      });
+    }
+    async join(code) {
+      const Peer = await loadPeer();
+      if (this.closed) throw new Error("\u5DF2\u5173\u95ED");
+      this.code = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+      if (this.code.length !== 4) throw new Error("\u623F\u95F4\u7801\u5E94\u4E3A 4 \u4F4D");
+      this.cb.onStatus("\u6B63\u5728\u8FDE\u63A5\u623F\u95F4\u2026");
+      return new Promise((resolve, reject) => {
+        this.peer = new Peer(void 0, peerOptions());
+        attachPeerResilience(this.peer, () => this.closed);
+        const timer = window.setTimeout(() => reject(new Error("\u8FDE\u63A5\u623F\u95F4\u8D85\u65F6")), 18e3);
+        this.peer.on("open", () => {
+          this.conn = this.peer.connect(`lxd-${this.code}`, { reliable: true });
+          this.attach(this.conn);
+          this.conn.on("open", () => {
+            window.clearTimeout(timer);
+            resolve();
+          });
+        });
+        this.peer.on("error", (err) => {
+          window.clearTimeout(timer);
+          const msg = String(err?.type ?? err?.message ?? err);
+          if (msg.includes("peer-unavailable")) {
+            this.cb.onError("\u627E\u4E0D\u5230\u8FD9\u4E2A\u623F\u95F4\uFF0C\u786E\u8BA4\u623F\u4E3B\u5DF2\u521B\u5EFA");
+            reject(new Error("\u627E\u4E0D\u5230\u623F\u95F4"));
+          } else {
+            this.cb.onError("\u8054\u673A\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u91CD\u8BD5");
+            reject(err);
+          }
+        });
+      });
+    }
+    attach(conn) {
+      this.conn = conn;
+      watchIce(conn, (reason) => {
+        try {
+          conn.close();
+        } catch {
+        }
+        if (!this.closed) this.cb.onClosed(reason);
+      });
+      conn.on("open", () => {
+        if (this.closed) return;
+        this.cb.onConnected();
+      });
+      conn.on("data", (data) => {
+        if (!this.closed) this.cb.onData(data);
+      });
+      conn.on("close", () => {
+        if (this.conn === conn) this.conn = null;
+        if (!this.closed) this.cb.onClosed("\u8FDE\u63A5\u5DF2\u65AD\u5F00");
+      });
+      conn.on("error", () => {
+        this.cb.onError("\u8FDE\u63A5\u5F02\u5E38\uFF0C\u6B63\u5728\u5C1D\u8BD5\u6062\u590D");
+      });
+    }
+    async connectionInfo() {
+      const pc = this.conn?.peerConnection;
+      if (!pc?.getStats) return { relay: false, local: "", remote: "" };
+      try {
+        const stats2 = await pc.getStats();
+        let relay = false, local = "", remote = "";
+        const candidates = /* @__PURE__ */ new Map();
+        stats2.forEach((r) => {
+          if (r.type === "local-candidate" || r.type === "remote-candidate") candidates.set(r.id, r);
+        });
+        stats2.forEach((r) => {
+          if (r.type !== "candidate-pair" || r.state !== "succeeded") return;
+          const lc = candidates.get(r.localCandidateId);
+          const rc = candidates.get(r.remoteCandidateId);
+          if (lc?.candidateType === "relay" || rc?.candidateType === "relay") relay = true;
+          local = lc?.candidateType ?? "";
+          remote = rc?.candidateType ?? "";
+        });
+        return { relay, local, remote };
+      } catch {
+        return { relay: false, local: "", remote: "" };
+      }
+    }
+    send(data) {
+      try {
+        if (this.conn?.open) this.conn.send(data);
+      } catch {
+      }
+    }
+    close() {
+      this.closed = true;
+      try {
+        this.conn?.close();
+      } catch {
+      }
+      try {
+        this.peer?.destroy();
+      } catch {
+      }
+      this.conn = null;
+      this.peer = null;
+    }
+  };
+
+  // src/online3.ts
+  function code4() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let s = "";
+    for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+  function loadPeer2() {
+    const w = window;
+    if (w.Peer) return Promise.resolve(w.Peer);
+    return new Promise((resolve, reject) => {
+      const existing = document.getElementById("peerjs-lib");
+      if (existing) {
+        existing.addEventListener("load", () => resolve(window.Peer));
+        existing.addEventListener("error", () => reject(new Error("\u8054\u673A\u529F\u80FD\u52A0\u8F7D\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC")));
+        return;
+      }
+      const s = document.createElement("script");
+      s.id = "peerjs-lib";
+      s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+      s.async = true;
+      const timer = window.setTimeout(() => reject(new Error("\u8054\u673A\u529F\u80FD\u52A0\u8F7D\u8D85\u65F6\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC")), 12e3);
+      s.onload = () => {
+        window.clearTimeout(timer);
+        resolve(window.Peer);
+      };
+      s.onerror = () => {
+        window.clearTimeout(timer);
+        reject(new Error("\u8054\u673A\u529F\u80FD\u52A0\u8F7D\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC"));
+      };
+      document.head.appendChild(s);
+    });
+  }
+  var peerConfig = {
+    debug: 0,
+    config: {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun.cloudflare.com:3478" },
+        { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+        { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+      ]
+    }
+  };
+  function attachPeerResilience2(peer, closed) {
+    let timer = 0;
+    peer.on("disconnected", () => {
+      if (closed()) return;
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timer = 0;
+        if (closed()) return;
+        try {
+          peer.reconnect();
+        } catch {
+        }
+      }, 600);
+    });
+  }
+  function watchIce2(conn, onDead) {
+    const pc = conn?.peerConnection;
+    if (!pc?.addEventListener) return;
+    let dead = false;
+    let timer = 0;
+    const check = () => {
+      if (dead) return;
+      const s = pc.iceConnectionState;
+      if (s === "connected" || s === "completed") {
+        if (timer) {
+          window.clearTimeout(timer);
+          timer = 0;
+        }
+        return;
+      }
+      if (s === "failed") {
+        dead = true;
+        onDead("\u76F4\u8FDE\u5931\u8D25");
+        return;
+      }
+      if (s === "disconnected" && !timer) {
+        timer = window.setTimeout(() => {
+          timer = 0;
+          const now = pc.iceConnectionState;
+          if (now !== "connected" && now !== "completed") {
+            dead = true;
+            onDead("\u76F4\u8FDE\u65AD\u5F00");
+          }
+        }, 4e3);
+      }
+    };
+    pc.addEventListener("iceconnectionstatechange", check);
+    pc.addEventListener("connectionstatechange", check);
+    check();
+  }
+  var OnlineRoom = class {
+    constructor(role, cb, name = "\u73A9\u5BB6", presetId = "") {
+      this.cb = cb;
+      this.name = name;
+      __publicField(this, "role");
+      __publicField(this, "code", "");
+      __publicField(this, "localId", "");
+      __publicField(this, "players", []);
+      __publicField(this, "peer", null);
+      __publicField(this, "conns", /* @__PURE__ */ new Map());
+      __publicField(this, "hostConn", null);
+      __publicField(this, "closed", false);
+      this.role = role;
+      this.localId = role === "host" ? "host" : presetId || `p${Math.random().toString(36).slice(2, 8)}`;
+    }
+    async create() {
+      const Peer = await loadPeer2();
+      this.code = code4();
+      this.players = [{ id: "host", name: this.name, team: "student", hero: "messi", host: true, connected: true }];
+      this.cb.onLobby(this.players);
+      return new Promise((resolve, reject) => {
+        this.peer = new Peer(`lx3-${this.code}`, peerConfig);
+        attachPeerResilience2(this.peer, () => this.closed);
+        const timer = window.setTimeout(() => reject(new Error("\u521B\u5EFA\u623F\u95F4\u8D85\u65F6")), 15e3);
+        this.peer.on("open", () => {
+          window.clearTimeout(timer);
+          this.cb.onStatus(`\u623F\u95F4 ${this.code} \u5DF2\u521B\u5EFA\uFF0C\u7B49\u5F85\u73A9\u5BB6\u2026`);
+          resolve(this.code);
+        });
+        this.peer.on("connection", (conn) => this.attachHost(conn));
+        this.peer.on("error", (err) => {
+          window.clearTimeout(timer);
+          const msg = String(err?.type ?? err?.message ?? err);
+          this.cb.onError(msg.includes("unavailable-id") ? "\u623F\u95F4\u7801\u88AB\u5360\u7528\uFF0C\u8BF7\u91CD\u8BD5" : "\u8054\u673A\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u91CD\u8BD5");
+          reject(err);
+        });
+      });
+    }
+    async join(code) {
+      const Peer = await loadPeer2();
+      this.code = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+      if (this.code.length !== 4) throw new Error("\u623F\u95F4\u7801\u5E94\u4E3A 4 \u4F4D");
+      return new Promise((resolve, reject) => {
+        this.peer = new Peer(void 0, peerConfig);
+        attachPeerResilience2(this.peer, () => this.closed);
+        const timer = window.setTimeout(() => reject(new Error("\u8FDE\u63A5\u623F\u95F4\u8D85\u65F6")), 18e3);
+        this.peer.on("open", () => {
+          this.hostConn = this.peer.connect(`lx3-${this.code}`, { reliable: true });
+          watchIce2(this.hostConn, (reason) => {
+            try {
+              this.hostConn?.close();
+            } catch {
+            }
+            if (!this.closed) this.cb.onClosed(reason);
+          });
+          this.hostConn.on("open", () => {
+            window.clearTimeout(timer);
+            this.hostConn.send({ t: "join", id: this.localId, name: this.name });
+            resolve();
+          });
+          this.hostConn.on("data", (data) => this.cb.onData(data));
+          this.hostConn.on("close", () => {
+            if (!this.closed) this.cb.onClosed("\u4E0E\u623F\u4E3B\u7684\u8FDE\u63A5\u5DF2\u65AD\u5F00");
+          });
+        });
+        this.peer.on("error", (err) => {
+          window.clearTimeout(timer);
+          const msg = String(err?.type ?? err?.message ?? err);
+          this.cb.onError(msg.includes("peer-unavailable") ? "\u627E\u4E0D\u5230\u8FD9\u4E2A\u623F\u95F4" : "\u8054\u673A\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u91CD\u8BD5");
+          reject(err);
+        });
+      });
+    }
+    attachHost(conn) {
+      watchIce2(conn, (reason) => {
+        try {
+          conn.close();
+        } catch {
+        }
+        if (!this.closed && this.cb) this.cb.onStatus(`${reason}\uFF0C\u7B49\u5F85\u91CD\u8FDE\u2026`);
+      });
+      conn.on("data", (data) => {
+        if (data?.t === "join") {
+          if (this.players.length >= 6) {
+            try {
+              conn.close();
+            } catch {
+            }
+            return;
+          }
+          const id = String(data.id ?? "").slice(0, 20) || `p${this.conns.size + 1}`;
+          this.conns.set(id, conn);
+          const existing = this.players.find((p) => p.id === id);
+          if (existing) {
+            existing.connected = true;
+            existing.name = String(data.name ?? existing.name).slice(0, 12);
+          } else {
+            this.players.push({ id, name: String(data.name ?? "\u73A9\u5BB6").slice(0, 12), team: "student", hero: "laokao", host: false, connected: true });
+          }
+          this.broadcastLobby();
+          this.cb.onConnected();
+        } else if (data?.t === "choose") {
+          const pid = [...this.conns.entries()].find(([, c]) => c === conn)?.[0];
+          if (pid) {
+            if (data.team === "student" || data.team === "teacher") this.setTeam(pid, data.team);
+            if (typeof data.hero === "string") this.setHero(pid, data.hero);
+          }
+        } else {
+          this.cb.onData(data);
+        }
+      });
+      conn.on("close", () => {
+        let lost = "";
+        for (const [id, c] of this.conns) if (c === conn) {
+          lost = id;
+          this.conns.delete(id);
+        }
+        const p = this.players.find((x) => x.id === lost);
+        if (p && !p.host) p.connected = false;
+        this.broadcastLobby();
+      });
+    }
+    setTeam(id, team) {
+      if (this.role !== "host") return;
+      const p = this.players.find((x) => x.id === id);
+      if (!p) return;
+      if (this.players.filter((x) => x.team === team).length >= 3 && p.team !== team) return;
+      p.team = team;
+      const used = new Set(this.players.filter((x) => x.team === team && x.id !== id).map((x) => x.hero));
+      const pool = team === "student" ? ["messi", "laokao", "zhaoze", "dazhuang", "atai", "chaoran", "nianqingren", "huohua", "ming", "jiao"] : ["shitang", "wuhongchang", "liji", "xiangpiaopiao", "chengyaojin", "wangdi", "zhonggang", "dajiuma", "erjiu", "fan"];
+      if (!pool.includes(p.hero) || used.has(p.hero)) p.hero = this.autoHero(team, used);
+      this.broadcastLobby();
+    }
+    setHero(id, hero) {
+      if (this.role !== "host") return;
+      const p = this.players.find((x) => x.id === id);
+      if (!p) return;
+      const pool = p.team === "student" ? ["messi", "laokao", "zhaoze", "dazhuang", "atai", "chaoran", "nianqingren", "huohua", "ming", "jiao"] : ["shitang", "wuhongchang", "liji", "xiangpiaopiao", "chengyaojin", "wangdi", "zhonggang", "dajiuma", "erjiu", "fan"];
+      if (!pool.includes(hero)) return;
+      if (this.players.some((x) => x.team === p.team && x.id !== id && x.hero === hero)) return;
+      p.hero = hero;
+      this.broadcastLobby();
+    }
+    autoHero(team, used) {
+      const pool = team === "student" ? ["messi", "laokao", "zhaoze", "dazhuang", "atai", "chaoran", "nianqingren", "huohua", "ming", "jiao"] : ["shitang", "wuhongchang", "liji", "xiangpiaopiao", "chengyaojin", "wangdi", "zhonggang", "dajiuma", "erjiu", "fan"];
+      return pool.find((h) => !used.has(h)) ?? pool[0];
+    }
+    start() {
+      if (this.role !== "host" || this.players.length < 2) return null;
+      if (this.players.some((p) => p.team === "student") && this.players.some((p) => p.team === "teacher")) {
+      }
+      const seed = Math.floor(Math.random() * 1e9);
+      const config = {
+        seed,
+        humans: this.players.map((p) => ({ id: p.id, team: p.team, hero: p.hero })),
+        hostId: "host"
+      };
+      this.broadcast({ t: "start", config });
+      return config;
+    }
+    broadcastLobby() {
+      this.broadcast({ t: "lobby", players: this.players.map((p) => ({ ...p })) });
+      this.cb.onLobby(this.players);
+    }
+    broadcast(data) {
+      if (this.role !== "host") return;
+      for (const conn of this.conns.values()) {
+        try {
+          if (conn.open) conn.send(data);
+        } catch {
+        }
+      }
+    }
+    send(data) {
+      try {
+        if (this.role === "client") {
+          if (this.hostConn?.open) this.hostConn.send(data);
+        }
+      } catch {
+      }
+    }
+    sendTo(id, data) {
+      if (this.role !== "host") return;
+      const conn = this.conns.get(id);
+      try {
+        if (conn?.open) conn.send(data);
+      } catch {
+      }
+    }
+    abort() {
+      try {
+        this.hostConn?.close();
+      } catch {
+      }
+    }
+    close() {
+      this.closed = true;
+      try {
+        for (const c of this.conns.values()) c.close();
+      } catch {
+      }
+      try {
+        this.hostConn?.close();
+      } catch {
+      }
+      try {
+        this.peer?.destroy();
+      } catch {
+      }
+      this.conns.clear();
+    }
+  };
+
   // src/render.ts
   function createCamera() {
     return { x: WORLD_W / 2, y: WORLD_H / 2, zoom: 1.15 };
@@ -7237,10 +8552,18 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     cam.y = lerp(cam.y, ty, clamp(dt * 7, 0, 1));
     const halfW = cssW2 / 2 / cam.zoom;
     const halfH = cssH2 / 2 / cam.zoom;
-    if (halfW * 2 >= WORLD_W) cam.x = WORLD_W / 2;
-    else cam.x = clamp(cam.x, halfW, WORLD_W - halfW);
-    if (halfH * 2 >= WORLD_H) cam.y = WORLD_H / 2;
-    else cam.y = clamp(cam.y, halfH, WORLD_H - halfH);
+    const bounds = w.arena;
+    if (bounds) {
+      const minX = bounds.x + halfW, maxX = bounds.x + bounds.w - halfW;
+      const minY = bounds.y + halfH, maxY = bounds.y + bounds.h - halfH;
+      cam.x = minX > maxX ? bounds.x + bounds.w / 2 : clamp(cam.x, minX, maxX);
+      cam.y = minY > maxY ? bounds.y + bounds.h / 2 : clamp(cam.y, minY, maxY);
+    } else {
+      if (halfW * 2 >= WORLD_W) cam.x = WORLD_W / 2;
+      else cam.x = clamp(cam.x, halfW, WORLD_W - halfW);
+      if (halfH * 2 >= WORLD_H) cam.y = WORLD_H / 2;
+      else cam.y = clamp(cam.y, halfH, WORLD_H - halfH);
+    }
   }
   function screenToWorld(cam, sx, sy, cssW2, cssH2) {
     return {
@@ -7261,7 +8584,10 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     const halfW = cssW2 / 2 / cam.zoom + 80;
     const halfH = cssH2 / 2 / cam.zoom + 80;
     const view = { x1: cam.x - halfW, y1: cam.y - halfH, x2: cam.x + halfW, y2: cam.y + halfH };
-    if (w.story?.mode === "race") {
+    if (w.arena) {
+      drawDuelArena(ctx2, w, view);
+      drawStoryObjective(ctx2, w);
+    } else if (w.story?.mode === "race") {
       ctx2.fillStyle = "#e9e2cf";
       ctx2.fillRect(view.x1, view.y1, view.x2 - view.x1, view.y2 - view.y1);
       drawStoryRaceGround(ctx2, w, view);
@@ -7331,6 +8657,84 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     drawMouse(ctx2, w, cam, cssW2, cssH2);
     ctx2.restore();
     drawVignette(ctx2, cssW2, cssH2);
+  }
+  function drawDuelArena(ctx2, w, view) {
+    const a = w.arena;
+    ctx2.fillStyle = "#e9e2cf";
+    ctx2.fillRect(view.x1, view.y1, view.x2 - view.x1, view.y2 - view.y1);
+    ctx2.save();
+    ctx2.fillStyle = "#f6f1e3";
+    ctx2.fillRect(a.x, a.y, a.w, a.h);
+    ctx2.strokeStyle = "rgba(104,146,176,.13)";
+    ctx2.lineWidth = 1;
+    const step2 = 48;
+    ctx2.beginPath();
+    for (let x = a.x; x <= a.x + a.w; x += step2) {
+      ctx2.moveTo(x, a.y);
+      ctx2.lineTo(x, a.y + a.h);
+    }
+    for (let y = a.y; y <= a.y + a.h; y += step2) {
+      ctx2.moveTo(a.x, y);
+      ctx2.lineTo(a.x + a.w, y);
+    }
+    ctx2.stroke();
+    const cx = a.x + a.w / 2, cy = a.y + a.h / 2;
+    ctx2.strokeStyle = "rgba(46,42,36,.20)";
+    ctx2.lineWidth = 2;
+    ctx2.setLineDash([8, 9]);
+    ctx2.beginPath();
+    ctx2.arc(cx, cy, Math.min(a.w, a.h) * 0.18, 0, Math.PI * 2);
+    ctx2.stroke();
+    ctx2.beginPath();
+    ctx2.moveTo(a.x + 30, cy);
+    ctx2.lineTo(a.x + a.w - 30, cy);
+    ctx2.stroke();
+    ctx2.setLineDash([]);
+    ctx2.strokeStyle = "rgba(46,42,36,.62)";
+    ctx2.lineWidth = 3;
+    ctx2.strokeRect(a.x, a.y, a.w, a.h);
+    ctx2.strokeStyle = "rgba(217,79,61,.28)";
+    ctx2.lineWidth = 1.5;
+    ctx2.strokeRect(a.x + 9, a.y + 9, a.w - 18, a.h - 18);
+    const desk = (x, y) => {
+      ctx2.save();
+      ctx2.translate(x, y);
+      ctx2.fillStyle = "#b98252";
+      ctx2.strokeStyle = "#2e2a24";
+      ctx2.lineWidth = 1.4;
+      ctx2.beginPath();
+      ctx2.roundRect(-42, -10, 84, 12, 3);
+      ctx2.fill();
+      ctx2.stroke();
+      ctx2.beginPath();
+      ctx2.moveTo(-32, 2);
+      ctx2.lineTo(-38, 22);
+      ctx2.moveTo(32, 2);
+      ctx2.lineTo(38, 22);
+      ctx2.stroke();
+      ctx2.restore();
+    };
+    desk(a.x + 55, a.y + 40);
+    desk(a.x + a.w - 55, a.y + 40);
+    desk(a.x + 55, a.y + a.h - 40);
+    desk(a.x + a.w - 55, a.y + a.h - 40);
+    ctx2.fillStyle = "rgba(63,175,155,.12)";
+    ctx2.fillRect(a.x + 12, a.y + a.h * 0.68, a.w - 24, a.h * 0.28);
+    ctx2.fillStyle = "rgba(217,79,61,.10)";
+    ctx2.fillRect(a.x + 12, a.y + a.h * 0.04, a.w - 24, a.h * 0.28);
+    ctx2.fillStyle = "rgba(255,250,240,.86)";
+    ctx2.strokeStyle = "rgba(46,42,36,.25)";
+    ctx2.lineWidth = 1;
+    ctx2.beginPath();
+    ctx2.roundRect(cx - 52, cy - 12, 104, 24, 12);
+    ctx2.fill();
+    ctx2.stroke();
+    ctx2.fillStyle = "rgba(46,42,36,.55)";
+    ctx2.font = '900 9px "PingFang SC",sans-serif';
+    ctx2.textAlign = "center";
+    ctx2.textBaseline = "middle";
+    ctx2.fillText("\u5355\u6311\u64C2\u53F0", cx, cy);
+    ctx2.restore();
   }
   function drawPaper(ctx2, view, eyeCare2 = false) {
     const x1 = Math.max(0, view.x1), y1 = Math.max(0, view.y1);
@@ -7964,6 +9368,23 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       ctx2.fill();
     }
     drawBars(ctx2, u, isHero);
+    if (!isHero && (u.guardianOf != null || u.name === "\u4F59\u524D\u5C3B")) {
+      ctx2.save();
+      ctx2.font = '700 10px "PingFang SC", sans-serif';
+      const tw = ctx2.measureText(u.name).width;
+      const y = u.pos.y - (u.radius + 32);
+      ctx2.fillStyle = "rgba(245,240,226,.9)";
+      roundRect(ctx2, u.pos.x - tw / 2 - 5, y - 8, tw + 10, 15, 5);
+      ctx2.fill();
+      ctx2.strokeStyle = u.guardianOf != null ? "rgba(201,162,39,.65)" : "rgba(63,175,155,.55)";
+      ctx2.lineWidth = 1;
+      ctx2.stroke();
+      ctx2.textAlign = "center";
+      ctx2.textBaseline = "middle";
+      ctx2.fillStyle = "rgba(46,42,36,.92)";
+      ctx2.fillText(u.name, u.pos.x, y);
+      ctx2.restore();
+    }
     if (isHero) {
       ctx2.save();
       ctx2.font = '700 12px "PingFang SC", sans-serif';
@@ -9022,6 +10443,35 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     ctx2.clearRect(0, 0, W, H);
     ctx2.fillStyle = "#f3eedf";
     ctx2.fillRect(0, 0, W, H);
+    if (w.arena) {
+      const a = w.arena;
+      const ax = W / a.w, ay = H / a.h;
+      ctx2.fillStyle = "#e9e2cf";
+      ctx2.fillRect(0, 0, W, H);
+      ctx2.fillStyle = "#f6f1e3";
+      ctx2.fillRect((a.x - a.x) * ax + 6, 6, W - 12, H - 12);
+      ctx2.strokeStyle = "rgba(46,42,36,.55)";
+      ctx2.lineWidth = 2;
+      ctx2.strokeRect(6, 6, W - 12, H - 12);
+      ctx2.strokeStyle = "rgba(46,42,36,.18)";
+      ctx2.lineWidth = 1;
+      ctx2.beginPath();
+      ctx2.moveTo(W / 2, 6);
+      ctx2.lineTo(W / 2, H - 6);
+      ctx2.stroke();
+      for (const u of w.units) {
+        if (u.kind !== "hero" || u.dead) continue;
+        if (u.team !== w.playerTeam && !isVisibleToTeam(w, w.playerTeam, u)) continue;
+        ctx2.beginPath();
+        ctx2.arc((u.pos.x - a.x) * ax, (u.pos.y - a.y) * ay, u.id === w.playerId ? 4 : 3, 0, Math.PI * 2);
+        ctx2.fillStyle = u.team === "student" ? "#2f8f7d" : "#b33d2c";
+        ctx2.fill();
+      }
+      ctx2.strokeStyle = "rgba(46,42,36,.28)";
+      ctx2.lineWidth = 1;
+      ctx2.strokeRect((cam.x - viewW / 2 - a.x) * ax, (cam.y - viewH / 2 - a.y) * ay, viewW * ax, viewH * ay);
+      return;
+    }
     if (w.story?.mode === "race") {
       ctx2.fillStyle = "#e9e2cf";
       ctx2.fillRect(0, 0, W, H);
@@ -9257,8 +10707,14 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     const playerDef = HEROES[config.playerHeroId] ?? heroesOf(config.playerTeam)[0];
     const myRoster = heroesOf(config.playerTeam);
     const teamSize = config.teamSize === 5 ? 5 : 3;
-    const allyDefs = shuffle(myRoster.filter((h) => h.id !== playerDef.id), rng).slice(0, teamSize - 1);
-    const enemyDefs = shuffle(heroesOf(config.playerTeam === "student" ? "teacher" : "student"), rng).slice(0, teamSize);
+    const forcedAllyIds = Array.from(new Set(config.allyHeroIds ?? []));
+    const forcedAllies = forcedAllyIds.map((id) => myRoster.find((h) => h.id === id)).filter((h) => !!h && h.id !== playerDef.id);
+    const remainingAllies = shuffle(myRoster.filter((h) => h.id !== playerDef.id && !forcedAllies.some((f) => f.id === h.id)), rng);
+    const allyDefs = [...forcedAllies, ...remainingAllies].slice(0, teamSize - 1);
+    const enemyPool = heroesOf(config.playerTeam === "student" ? "teacher" : "student");
+    const forcedEnemyIds = Array.from(new Set(config.enemyHeroIds ?? []));
+    const forcedEnemies = forcedEnemyIds.map((id) => enemyPool.find((h) => h.id === id)).filter((h) => !!h);
+    const enemyDefs = [...forcedEnemies, ...shuffle(enemyPool.filter((h) => !forcedEnemies.some((f) => f.id === h.id)), rng)].slice(0, teamSize);
     const offsets = teamSize === 5 ? [
       { x: -180, y: 10 },
       { x: -96, y: 80 },
@@ -9310,7 +10766,8 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   }
   function createStoryWorld(w, config) {
     const story = config.story;
-    setStoryWalkable(story.mode === "race");
+    if (story.mode === "duel") setArenaWalkable();
+    else setStoryWalkable(story.mode === "race");
     const playerDef = HEROES[config.playerHeroId] ?? heroesOf("student")[0];
     const center = { x: 2048 * SCALE, y: 1536 * SCALE };
     const finish2 = story.finish;
@@ -9331,6 +10788,10 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       return u;
     };
     let playerPos = { x: center.x, y: center.y + 230 };
+    if (story.mode === "duel") {
+      w.arena = { ...DUEL_ARENA };
+      playerPos = { x: center.x, y: center.y + 180 };
+    }
     if (story.mode === "race") playerPos = { x: 2100 * SCALE, y: 2650 * SCALE };
     const player = mk(playerDef, "student", playerPos, true);
     w.playerId = player.id;
@@ -9339,13 +10800,13 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       allyIds.forEach((id, i) => {
         const def = HEROES[id];
         if (!def) return;
-        const u = mk(def, "student", { x: center.x - 140 + i * 280, y: center.y + 150 });
+        const u = mk(def, "student", { x: center.x - 150 + i * 300, y: center.y + 120 });
         u.route = i % 2 === 0 ? "left" : "right";
       });
       story.enemyIds.forEach((id, i) => {
         const def = HEROES[id];
         if (!def) return;
-        const u = mk(def, "teacher", { x: center.x - 140 + i * 280, y: center.y - 230 });
+        const u = mk(def, "teacher", { x: center.x - 150 + i * 300, y: center.y - 190 });
         u.route = i % 2 === 0 ? "mid" : "left";
       });
     } else {
@@ -9639,6 +11100,32 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     updateTimers(w);
     for (const u of w.units) {
       updateBuffs(w, u);
+      if (u.heroId === "huohua" && !u.dead && u.hp > 0 && u.hp / u.maxHp < 0.4) {
+        heal(w, null, u, u.maxHp * 0.01 * dt, false);
+      }
+      if (u.heroId === "erjiu" && !u.dead) {
+        const guards = w.units.filter((g) => g.guardianOf === u.id && !g.dead);
+        if (guards.length && w.time - (u.passiveCd?.guardianPulse ?? 0) >= 1) {
+          u.passiveCd = { ...u.passiveCd ?? {}, guardianPulse: w.time };
+          for (const g of guards) {
+            for (const t of w.units) {
+              if (t.dead || t.team === u.team || t.kind === "camp" || t.structure) continue;
+              if (dist(t.pos, g.pos) <= 280 + t.radius) damage(w, u, t, 0.6 * eff(w, u, "ad"), "physical", { skill: true, showText: false });
+            }
+          }
+        }
+      }
+      if (u.guardianOf) {
+        const owner = w.units.find((x) => x.id === u.guardianOf);
+        if (!owner || owner.dead) {
+          u.dead = true;
+          u.hp = 0;
+          continue;
+        }
+        const a = Math.PI / 2 * (u.guardianSlot ?? 0) + Math.PI / 4;
+        u.pos = { x: owner.pos.x + Math.cos(a) * 78, y: owner.pos.y + Math.sin(a) * 78 };
+        u.facing = { x: owner.pos.x - u.pos.x, y: owner.pos.y - u.pos.y };
+      }
       if (u.attackAnim > 0) u.attackAnim = Math.max(0, u.attackAnim - dt);
       if (u.hitFlash > 0) u.hitFlash = Math.max(0, u.hitFlash - dt);
     }
@@ -9646,6 +11133,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     updateExam(w, dt);
     if (w.story?.mode === "race") applyStoryCC(w);
     processQueue(w);
+    processNetCommands(w);
     updateChannels(w, dt);
     updateAuras(w, dt);
     thinkBots(w);
@@ -9763,6 +11251,21 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       else if (item.type === "recall") tryRecall(w, p);
     }
   }
+  function processNetCommands(w) {
+    for (const u of w.units) {
+      const cmds = u.netCommands ? [...u.netCommands] : [];
+      if (!cmds.length) continue;
+      u.netCommands = [];
+      for (const cmd of cmds) {
+        if (cmd.type === "cast") tryCast(w, u, cmd.slot, cmd.aim);
+        else if (cmd.type === "recall") tryRecall(w, u);
+        else if (cmd.type === "release") releaseChannel(w, u);
+        else if (cmd.type === "item") useItem(w, u, cmd.slot);
+        else if (cmd.type === "buy") buyItem(w, u, cmd.itemId);
+        else if (cmd.type === "sell") sellItem(w, u, cmd.slot);
+      }
+    }
+  }
   function updateChannels(w, dt) {
     for (const u of w.units) {
       const ch = u.channel;
@@ -9838,10 +11341,11 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     if (u.kind === "minion") {
       minionThink(w, u);
     }
-    if (u.isPlayer) {
-      dx = w.input.moveX;
-      dy = w.input.moveY;
-      const aim = { x: w.input.aimX - u.pos.x, y: w.input.aimY - u.pos.y };
+    const inp = u.isPlayer ? w.input : u.netInput;
+    if (inp) {
+      dx = inp.moveX;
+      dy = inp.moveY;
+      const aim = { x: inp.aimX - u.pos.x, y: inp.aimY - u.pos.y };
       if (len(aim) > 12) u.facing = norm(aim);
     } else if (u.moveTo) {
       const d = sub(u.moveTo, u.pos);
@@ -10521,20 +12025,171 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "0.19.0";
+  var CURRENT_VERSION = "1.0.0-1";
   var CHANGELOG = [
+    {
+      version: "1.0.0-1",
+      date: "2026.11.21",
+      title: "\u7248\u672C\u53F7 1.0.0",
+      tags: ["\u7248\u672C"],
+      latest: true,
+      items: [
+        "\u7248\u672C\u53F7\u66F4\u65B0\u4E3A v1.0.0-1\u3002",
+        "\u65B0\u589E\u5B66\u751F\u82F1\u96C4\u300C\u5C0F\u660E\u300D\uFF1A\u5077\u6280\u80FD\u3001\u9525\u5F62\u5636\u543C\u3001\u5B66\u672F\u62A4\u76FE\u30015 \u79D2\u8DD1\u8DEF\u56DE\u57CE\u3002",
+        "\u65B0\u589E\u6559\u5E08\u82F1\u96C4\u300C\u4E8C\u8205\u5988\u300D\uFF1A\u56DB\u5C0F\u53EA\u6551\u9A7E\u3001\u4FDD\u6E29\u676F\u3001\u5438\u5F15\u529B\u5927\u3001\u5976\u5976\u7684\u3002",
+        "\u5C0F\u5356\u90E8\u52A0\u56DE\u84DD\u836F\uFF1A\u4E3B\u52A8\u56DE\u590D 180 \u6CD5\u529B\uFF0C90 \u79D2\u51B7\u5374\u3002",
+        "\u706B\u534E\u53EC\u5524\u7269\u6539\u540D\u300C\u4F59\u524D\u5C3B\u300D\uFF0C\u5E76\u663E\u793A\u540D\u5B57\uFF1B\u4E8C\u8205\u5988\u56DB\u5C0F\u53EA\u4E5F\u663E\u793A\u5404\u81EA\u540D\u5B57\u3002",
+        "\u8054\u673A 1v1 / 3v3 \u652F\u6301\u5546\u5E97\uFF0C\u8D2D\u4E70\u3001\u51FA\u552E\u3001\u88C5\u5907\u4E3B\u52A8\u7531\u623F\u4E3B\u540C\u6B65\u3002",
+        "\u79FB\u52A8\u7AEF\u65B0\u589E\u300C\u8303\u56F4\u300D\u6309\u94AE\uFF0C\u9ED8\u8BA4\u663E\u793A\u5168\u90E8\u5854\u8303\u56F4\u3002",
+        "\u79FB\u52A8\u7AEF\u300C\u836F\u300D\u6309\u94AE\u6539\u4E3A\u5FAA\u73AF\u4F7F\u7528\u5168\u90E8\u4E3B\u52A8\u88C5\u5907\uFF0C\u652F\u6301\u591A\u4E2A\u521B\u53EF\u8D34\u548C\u84DD\u836F\u3002",
+        "\u65B0\u589E\u4E24\u4EF6 1000 \u91D1\u5E01\u82F1\u96C4\u4E13\u5C5E\u88C5\u5907\uFF1A\u6770\u7684\u7535\u74F6\u8F66\u3001\u8D85\u7136\u7684\u5957\uFF1B\u5176\u4ED6\u82F1\u96C4\u4E5F\u6709\u57FA\u7840\u5C5E\u6027\u3002"
+      ]
+    },
+    {
+      version: "0.28.0",
+      date: "2026.11.21",
+      title: "\u5355\u673A / \u8054\u673A\u53CC\u5165\u53E3",
+      tags: ["UI", "\u6807\u9898\u9875"],
+      items: [
+        "\u6807\u9898\u9875\u6539\u4E3A\u300C\u5355\u673A / \u8054\u673A\u300D\u4E24\u4E2A\u5165\u53E3\u6309\u94AE\u3002",
+        "\u5355\u673A\u9762\u677F\uFF1A3v3\u30015v5\u3001\u5FEB\u901F\u6A21\u5F0F\u3001\u5355\u6311\u3001\u5267\u60C5\u3001\u65B0\u624B\u6307\u5BFC\u3002",
+        "\u8054\u673A\u9762\u677F\uFF1A\u8054\u673A 3v3\u3001\u8054\u673A 1v1\u3002",
+        "\u8054\u673A 1v1 \u5728\u6807\u9898\u9875\u53EF\u76F4\u63A5\u8FDB\u5165\uFF0C\u4E0D\u518D\u9700\u8981\u5148\u521B\u5EFA 3v3 \u623F\u95F4\u3002"
+      ]
+    },
+    {
+      version: "0.27.0",
+      date: "2026.11.21",
+      title: "\u8FDE\u63A5\u7A33\u5B9A\u6027",
+      tags: ["\u8054\u673A", "\u7A33\u5B9A\u6027"],
+      items: [
+        "\u589E\u52A0\u4E24\u7EC4\u5907\u7528\u8FDE\u63A5\u8282\u70B9\uFF0C\u4F18\u5148\u5C1D\u8BD5\u76F4\u63A5\u8FDE\u63A5\u3002",
+        "\u76D1\u542C \u7F51\u7EDC \u5F02\u5E38\uFF1A4 \u79D2\u672A\u6062\u590D\u81EA\u52A8\u91CD\u8FDE\u3002",
+        "\u8054\u673A\u8FDE\u63A5\u65AD\u5F00\u540E\u81EA\u52A8\u6062\u590D\u3002",
+        "3v3 \u5BA2\u6237\u7AEF 5 \u79D2\u6536\u4E0D\u5230\u8FDB\u5EA6\u81EA\u52A8\u8BF7\u6C42\u91CD\u8FDE\u3002",
+        "1v1 \u8FDE\u63A5 5 \u79D2\u65E0\u54CD\u5E94\u65F6\u81EA\u52A8\u91CD\u8FDE\u3002",
+        "\u6CA1\u6709\u65B0\u589E\u79C1\u4EBA\u8FDE\u63A5\u670D\u52A1\uFF1B\u516C\u5171\u8FDE\u63A5\u670D\u52A1\u4ECD\u53EA\u4F5C\u515C\u5E95\u3002"
+      ]
+    },
+    {
+      version: "0.26.1",
+      date: "2026.11.21",
+      title: "\u9000\u51FA\u623F\u95F4",
+      tags: ["\u8054\u673A", "UI"],
+      items: [
+        "3v3 \u623F\u95F4\u5927\u5385\u589E\u52A0\u300C\u9000\u51FA\u623F\u95F4\u300D\u6309\u94AE\u3002",
+        "\u8054\u673A\u5BF9\u5C40 \u754C\u9762 \u589E\u52A0\u300C\u9000\u51FA\u300D\u6309\u94AE\uFF0C\u623F\u4E3B\u9000\u51FA\u524D\u786E\u8BA4\u5E76\u7ED3\u675F\u623F\u95F4\u3002",
+        "\u5BA2\u6237\u7AEF\u9000\u51FA\u540E\u623F\u4E3B\u81EA\u52A8 AI \u63A5\u7BA1\u539F\u82F1\u96C4\u3002"
+      ]
+    },
+    {
+      version: "0.26.0",
+      date: "2026.11.21",
+      title: "\u8054\u673A\u7A33\u5B9A\u6027",
+      tags: ["\u8054\u673A", "\u7A33\u5B9A\u6027"],
+      items: [
+        "3v3 \u771F\u4EBA\u6389\u7EBF\u540E\u7531 AI \u63A5\u7BA1\uFF0C\u4E0D\u518D\u505C\u5728\u539F\u5730\u3002",
+        "\u5BA2\u6237\u7AEF\u81EA\u52A8\u91CD\u8FDE\uFF08\u6700\u591A 36 \u6B21\uFF09\uFF0C\u623F\u4E3B\u56DE\u653E\u6389\u7EBF\u671F\u95F4\u7684\u8FDB\u5EA6\u3002",
+        "\u5BA2\u6237\u7AEF\u68C0\u6D4B\u4E22\u8FDB\u5EA6\u5E76\u4E3B\u52A8\u8BF7\u6C42\u8865\u9F50\u3002",
+        "\u623F\u4E3B 8 \u79D2\u6536\u4E0D\u5230\u8F93\u5165\u81EA\u52A8\u5224\u5B9A\u6389\u7EBF\u5E76 AI \u63A5\u7BA1\uFF1B\u6062\u590D\u8F93\u5165\u81EA\u52A8\u4EA4\u8FD8\u3002",
+        "\u91CD\u8FDE\u671F\u95F4\u4FDD\u7559\u539F\u961F\u4F0D\u3001\u82F1\u96C4\u548C\u73A9\u5BB6\u69FD\u4F4D\u3002"
+      ]
+    },
+    {
+      version: "0.25.0",
+      date: "2026.11.21",
+      title: "\u5355\u6311\u5C0F\u64C2\u53F0",
+      tags: ["\u5730\u56FE", "1v1"],
+      items: [
+        "\u5355\u6311\u4E0E\u8054\u673A 1v1 \u6539\u7528\u72EC\u7ACB\u5C0F\u578B\u64C2\u53F0\uFF0C\u4E0D\u518D\u590D\u7528\u4E09\u8DEF\u5168\u56FE\u3002",
+        "\u64C2\u53F0\u5E26\u72EC\u7ACB\u7EB8\u9762\u3001\u8FB9\u754C\u3001\u4E2D\u5FC3\u7C89\u7B14\u5706\u3001\u56DB\u89D2\u8BFE\u684C\u548C\u64C2\u53F0\u6807\u7B7E\u3002",
+        "\u4E13\u7528\u76F8\u673A\u7F29\u653E\u4E0E\u8FB9\u754C\u9650\u5236\uFF0C\u5C0F\u5730\u56FE\u6539\u4E3A\u64C2\u53F0\u89C6\u56FE\u3002",
+        "\u64C2\u53F0\u5185\u6CA1\u6709\u5854\u3001\u5175\u7EBF\u3001\u91CE\u533A\u548C\u6838\u5FC3\uFF0C\u53EA\u4FDD\u7559 1v1 \u51B3\u6597\u3002",
+        "3v3 \u548C\u4E09\u8DEF\u5730\u56FE\u4E0D\u53D7\u5F71\u54CD\u3002"
+      ]
+    },
+    {
+      version: "0.24.0",
+      date: "2026.11.21",
+      title: "\u8054\u673A 3v3",
+      tags: ["\u8054\u673A", "3v3"],
+      items: [
+        "\u8054\u673A\u5165\u53E3\u6539\u4E3A 3v3 \u623F\u95F4\uFF1A\u623F\u4E3B + 1\uFF5E5 \u4E2A\u5BA2\u6237\u7AEF\uFF0C2\uFF5E6 \u540D\u771F\u4EBA\u3002",
+        "\u81EA\u7531\u9009\u8FB9\uFF0C\u6BCF\u8FB9\u6700\u591A 3 \u4EBA\uFF1B\u7A7A\u4F4D\u7531 AI \u8865\u6EE1\u5230 3v3\u3002",
+        "\u623F\u4E3B\u6536\u96C6\u6240\u6709\u771F\u4EBA\u7684\u79FB\u52A8\u3001\u6280\u80FD\u3001\u56DE\u57CE\u548C\u88C5\u5907\u6307\u4EE4\uFF0C\u6309\u8FDB\u5EA6\u5E7F\u64AD\u3002",
+        "3v3 \u4F7F\u7528\u5B8C\u6574\u4E09\u8DEF\u5730\u56FE\u3001\u5175\u7EBF\u3001\u5854\u548C\u6838\u5FC3\uFF1B\u6240\u6709\u771F\u4EBA\u5404\u81EA\u672C\u5730\u89C6\u89D2\u3002",
+        "\u6BCF\u8FB9\u82F1\u96C4\u4E0D\u91CD\u590D\uFF1B\u623F\u4E3B\u81F3\u5C11 2 \u540D\u771F\u4EBA\u624D\u80FD\u5F00\u59CB\u3002",
+        "\u4FDD\u7559 1v1 \u5165\u53E3\uFF1A3v3 \u623F\u95F4\u5185\u53EF\u5207\u6362\u5230 1v1\u3002"
+      ]
+    },
+    {
+      version: "0.23.0",
+      date: "2026.11.21",
+      title: "UI \u5C42\u7EA7\u91CD\u6784",
+      tags: ["UI", "\u5C42\u7EA7"],
+      items: [
+        "\u6807\u9898\u9875\u91CD\u65B0\u6574\u7406\u4E3A\u4E3B\u6A21\u5F0F\u4E0E\u5176\u4ED6\u73A9\u6CD5\u4E24\u5C42\u3002",
+        "\u4E3B\u6A21\u5F0F\u524D\u7F6E\uFF1A3v3\u30015v5\u3001\u8054\u673A\uFF1B\u5FEB\u901F\u3001\u5355\u6311\u3001\u5267\u60C5\u3001\u65B0\u624B\u964D\u4E3A\u6B21\u7EA7\u5165\u53E3\u3002",
+        "\u516C\u544A\u6539\u4E3A\u53F3\u4E0A\u89D2\u5FBD\u7AE0\uFF0C\u4E0D\u518D\u5360\u7528\u6807\u9898\u4E2D\u592E\u3002",
+        "\u9009\u4EBA\u6D41\u7A0B\u4FDD\u7559\u539F\u6765\u7684\u300C\u9009\u8FB9 \u2192 \u9009\u82F1\u96C4\u300D\uFF0C\u4E0D\u6539\u6210\u5408\u5E76\u9875\u3002",
+        "\u8054\u673A \u754C\u9762 \u9ED8\u8BA4\u6298\u53E0\uFF0C\u70B9\u5F00\u663E\u793A\u623F\u95F4\u7801\u3001\u5EF6\u8FDF\u3001\u94FE\u8DEF\u3001\u8FDB\u5EA6\u3001\u540C\u6B65\u72B6\u6001\u3002",
+        "\u4FDD\u7559\u65E7\u9009\u8FB9/\u9009\u4EBA\u9875\u4F9B\u5267\u60C5\u548C\u5355\u6311\u4F7F\u7528\uFF0C\u907F\u514D\u5F71\u54CD\u7279\u6B8A\u6D41\u7A0B\u3002",
+        "\u6682\u505C\u3001\u8BBE\u7F6E\u3001\u5546\u5E97\u7EDF\u4E00\u6807\u9898/\u8BF4\u660E/\u5173\u95ED\u5C42\u7EA7\uFF1B\u7ED3\u7B97\u6539\u4E3A\u7EDF\u4E00\u7ED3\u7B97\u5361\u7247\u3002"
+      ]
+    },
+    {
+      version: "0.22.0",
+      date: "2026.11.20",
+      title: "\u8054\u673A\u9009\u82F1\u96C4",
+      tags: ["\u8054\u673A", "\u9009\u4EBA"],
+      items: [
+        "\u8054\u673A\u5927\u5385\u65B0\u589E\u82F1\u96C4\u9009\u62E9\uFF1A\u623F\u4E3B\u4ECE\u5B66\u751F 9 \u4EBA\u4E2D\u9009\uFF0C\u5BA2\u6237\u7AEF\u4ECE\u6559\u5E08 9 \u4EBA\u4E2D\u9009\u3002",
+        "\u53CC\u65B9\u9009\u62E9\u5B9E\u65F6\u540C\u6B65\uFF0C\u5E76\u663E\u793A\u5BF9\u624B\u5DF2\u9009\u82F1\u96C4\u3002",
+        "\u5F00\u59CB\u5BF9\u5C40\u65F6\u628A\u53CC\u65B9\u82F1\u96C4\u4E00\u8D77\u5199\u5165\u5F00\u5C40\u6D88\u606F\uFF0C\u4E24\u8FB9\u521B\u5EFA\u5B8C\u5168\u76F8\u540C\u7684\u4E16\u754C\u3002",
+        "\u8054\u673A \u754C\u9762 \u548C\u91CD\u8FDE\u903B\u8F91\u4FDD\u6301\u6709\u6548\uFF1B\u9009\u4EBA\u4E0D\u4F1A\u5F71\u54CD 1v1 \u540C\u6B65\u3002",
+        "\u8054\u673A\u4E0D\u518D\u56FA\u5B9A\u300C\u6885\u897F vs \u98DF\u5802\u8001\u5934\u300D\u3002",
+        "\u6807\u9898\u9875\u65B0\u589E\u6B63\u5F0F\u7248\u516C\u544A\uFF08\u65E5\u671F\u5F85\u5B9A\uFF09\u3002"
+      ]
+    },
+    {
+      version: "0.21.0",
+      date: "2026.11.20",
+      title: "\u8054\u673A\u7A33\u5B9A\u6027\u4E0E\u6218\u6597 \u754C\u9762",
+      tags: ["\u8054\u673A", "\u7A33\u5B9A\u6027"],
+      items: [
+        "\u6218\u6597\u9875\u5DE6\u4E0A\u89D2\u65B0\u589E\u8054\u673A \u754C\u9762\uFF1A\u623F\u4E3B/\u5BA2\u6237\u7AEF\u3001\u623F\u95F4\u7801\u3001\u5EF6\u8FDF\u3001\u8FDE\u63A5\u65B9\u5F0F\u3001\u8FDB\u5EA6\u3001\u540C\u6B65\u72B6\u6001\u3002",
+        "\u8054\u673A \u914D\u7F6E \u7F51\u7EDC\u8FDE\u63A5 \u515C\u5E95\uFF0C\u754C\u9762 \u4F1A\u663E\u793A\u5F53\u524D\u662F\u5F53\u524D\u8FDE\u63A5\u65B9\u5F0F\u3002",
+        "\u6389\u7EBF\u540E\u81EA\u52A8\u91CD\u8FDE\uFF1A\u5BA2\u6237\u7AEF\u6700\u591A\u5C1D\u8BD5\u7EA6 60 \u79D2\u3002",
+        "\u6389\u7EBF\u671F\u95F4\u4E3B\u673A\u7AEF AI \u4E34\u65F6\u63A5\u7BA1\uFF0C\u63A5\u7BA1\u8F93\u5165\u548C\u5386\u53F2\u8FDB\u5EA6\u4E00\u8D77\u8BB0\u5F55\uFF0C\u91CD\u8FDE\u540E\u5BA2\u6237\u7AEF\u53EF\u56DE\u653E\u8FFD\u4E0A\u3002",
+        "\u91CD\u8FDE\u65F6\u6309\u6700\u540E\u8FDB\u5EA6\u56DE\u653E\u7F3A\u5931 \u8FDB\u5EA6\uFF0C\u4E0D\u76F4\u63A5\u8DF3\u72B6\u6001\u3002",
+        "\u53CC\u65B9\u6BCF\u8FDB\u5EA6\u8BA1\u7B97\u72B6\u6001\u54C8\u5E0C\uFF0C\u754C\u9762 \u663E\u793A\u300C\u540C\u6B65 / \u4E0D\u540C\u6B65\u300D\u3002",
+        "\u65B0\u589E 1 \u79D2\u5E94\u7528\u5C42 Ping\uFF0C\u754C\u9762 \u663E\u793A\u5B9E\u65F6 \u5EF6\u8FDF\u3002"
+      ]
+    },
+    {
+      version: "0.20.0",
+      date: "2026.11.20",
+      title: "\u8054\u673A 1v1",
+      tags: ["\u8054\u673A", "1v1"],
+      items: [
+        "\u6807\u9898\u9875\u65B0\u589E\u300C\u8054\u673A 1v1\u300D\uFF1A\u8054\u673A \u623F\u95F4\u7801\uFF0C\u623F\u4E3B\u521B\u5EFA\u3001\u53E6\u4E00\u65B9\u52A0\u5165\u3002",
+        "\u771F\u5B9E\u82F1\u96C4\u5BF9\u5C40\uFF1A\u623F\u4E3B\u63A7\u5236\u6885\u897F\uFF0C\u5BA2\u6237\u7AEF\u63A7\u5236\u98DF\u5802\u8001\u5934\uFF0C\u53CC\u65B9\u5404\u81EA\u672C\u5730\u89C6\u89D2\u3002",
+        "\u4E3B\u673A\u5B9A\u5E8F\u8F93\u5165\u540C\u6B65\uFF1A\u79FB\u52A8\u3001\u666E\u653B\u3001\u6280\u80FD\u3001\u56DE\u57CE\u3001\u5F15\u5BFC\u6280\u80FD\u91CA\u653E\u90FD\u540C\u6B65\u3002",
+        "\u53CC\u65B9\u65F6\u949F\u540C\u6B65\uFF0C\u652F\u6301\u771F\u5B9E\u7684\u4F24\u5BB3\u3001\u51B7\u5374\u3001\u590D\u6D3B\u548C 5 \u6740\u7ED3\u7B97\u3002",
+        "\u8054\u673A\u5BF9\u5C40\u7981\u7528\u5546\u5E97\u3001\u6682\u505C\u548C\u5929\u8D4B\uFF0C\u907F\u514D\u4E2D\u9014\u6539\u53D8\u6A21\u62DF\u72B6\u6001\u3002",
+        "\u8054\u673A\u6A21\u5F0F\u6309\u9700\u4ECE \u8D44\u6E90 \u52A0\u8F7D \u8054\u673A\uFF1B\u79BB\u7EBF\u5355\u673A\u73A9\u6CD5\u4E0D\u53D7\u5F71\u54CD\u3002"
+      ]
+    },
     {
       version: "0.19.0",
       date: "2026.11.19",
       title: "\u6CFC\u58A8\u5F0F\u6280\u80FD\u7279\u6548",
       tags: ["\u7F8E\u672F", "\u7279\u6548"],
-      latest: true,
       items: [
         "\u547D\u4E2D\u53CD\u9988\u6539\u4E3A\u6CFC\u58A8\uFF1A\u4E0D\u89C4\u5219\u58A8\u56E2\u3001\u98DE\u6E85\u58A8\u70B9\u3001\u5E72\u7B14\u98DE\u767D\uFF0C\u6309\u7269\u7406/\u9B54\u6CD5/\u771F\u5B9E\u4F24\u5BB3\u4F7F\u7528\u4E0D\u540C\u58A8\u8272\u3002",
         "\u65BD\u6CD5\u6539\u4E3A\u811A\u4E0B\u843D\u58A8 + \u653E\u5C04\u58A8\u70B9\uFF0C\u5E76\u4FDD\u7559\u6DE1\u58A8\u5706\u73AF\u3002",
         "\u8FD1\u6218\u666E\u653B\u6539\u4E3A\u4E09\u7B14\u9519\u4F4D\u7B14\u950B + \u58A8\u70B9\uFF1B\u8FDC\u7A0B\u6295\u5C04\u7269\u589E\u52A0\u58A8\u8FF9\u62D6\u5C3E\u548C\u98DE\u58A8\u3002",
-        "\u6B7B\u4EA1\u6548\u679C\u6539\u4E3A\u5927\u58A8\u56E2 + \u7EB8\u5C51\uFF1B\u533A\u57DF\u6280\u80FD\u589E\u52A0\u7EB8\u9762\u6DE1\u58A8\u6655\u8FB9\u3002",
-        "\u5F00\u53D1\u8005\u6A21\u5F0F\u5DE5\u5177\u9875\u65B0\u589E\u300C\u6D4B\u8BD5\u6CFC\u58A8\u7279\u6548\u300D\u6309\u94AE\u3002"
+        "\u6B7B\u4EA1\u6548\u679C\u6539\u4E3A\u5927\u58A8\u56E2 + \u7EB8\u5C51\uFF1B\u533A\u57DF\u6280\u80FD\u589E\u52A0\u7EB8\u9762\u6DE1\u58A8\u6655\u8FB9\u3002"
       ]
     },
     {
@@ -10548,21 +12203,6 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
         "\u9009\u8FB9\u9875\u548C\u9009\u4EBA\u9875\u4F1A\u663E\u793A 5v5 \u7684 4 \u540D AI \u961F\u53CB\u8BF4\u660E\u3002",
         "\u5BF9\u5C40\u9876\u90E8\u65B0\u589E 5v5 \u6807\u8BC6\uFF1B\u5FEB\u901F\u6A21\u5F0F\u4ECD\u4FDD\u6301 3v3\u3002",
         "\u8FFD\u52A0 5v5 \u7F16\u961F\u6D4B\u8BD5\uFF1A\u6BCF\u8FB9 5 \u4EBA\u3001\u9ED8\u8BA4 3v3 \u4E0D\u53D7\u5F71\u54CD\u3002"
-      ]
-    },
-    {
-      version: "0.17.0",
-      date: "2026.11.19",
-      title: "\u5F00\u53D1\u8005\u6A21\u5F0F 2.0",
-      tags: ["\u8C03\u8BD5", "\u5DE5\u5177"],
-      items: [
-        "\u5F00\u53D1\u8005\u6A21\u5F0F\u6539\u4E3A\u300C\u5BF9\u5C40 / \u5355\u4F4D / \u5DE5\u5177 / \u65E5\u5FD7\u300D\u56DB\u9875\u3002",
-        "\u65B0\u589E\u6682\u505C\u3001\u5355\u6B65\u3001\u65F6\u95F4\u8DF3\u8F6C\u3001\u5F3A\u5236\u51FA\u5175\u3001\u4E0B\u8BFE\u94C3\u3001\u968F\u5802\u6D4B\u9A8C\u3001\u76F4\u63A5\u80DC\u8D1F\u3002",
-        "\u65B0\u589E\u5355\u4F4D\u68C0\u67E5\u5668\uFF1A\u5C5E\u6027\u3001Buff\u3001\u6280\u80FD\u51B7\u5374\u3001\u88C5\u5907\u3001\u5929\u8D4B\uFF0C\u53EF\u6539\u8840\u91CF/\u7B49\u7EA7/\u91D1\u5E01/\u5750\u6807\u3002",
-        "\u65B0\u589E\u5355\u4F4D\u64CD\u4F5C\uFF1A\u51BB\u7ED3\u3001\u63A5\u7BA1\u3001\u51FB\u6740\u3001\u590D\u6D3B\u3001\u6E05 Buff\u3001\u91CD\u7F6E\u51B7\u5374\u3001\u52A0\u5220\u88C5\u5907\u3001\u52A0\u5929\u8D4B\u3002",
-        "\u65B0\u589E\u573A\u666F\u9884\u8BBE\u3001\u751F\u6210\u5C0F\u5175/\u5854/\u6838\u5FC3/\u82F1\u96C4\u3001\u72B6\u6001 JSON \u5BFC\u51FA\u3001\u4E8B\u4EF6\u65E5\u5FD7\u548C FPS\u3002",
-        "\u5FEB\u6377\u952E\uFF1ACtrl/Cmd+Shift+D\u3001F6 \u6682\u505C\u3001F7 \u5355\u6B65\u3001F8 \u51FA\u5175\u3002",
-        "\u4FEE\u590D\u91CD\u5F00\u5F53\u524D\u5BF9\u5C40\u4E22\u5931\u5FEB\u901F\u6A21\u5F0F\u914D\u7F6E\u7684\u95EE\u9898\u3002"
       ]
     },
     {
@@ -10660,7 +12300,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
         "\u542F\u52A8\u56FE\u6807\u7BAD\u5934\u6062\u590D\u4E3A\u9ED1\u8272\uFF0C\u5E76\u52A0\u6D45\u8272\u63CF\u8FB9\u4FDD\u8BC1\u9ED1\u5E95\u53EF\u89C1\uFF1B\u56FE\u6807\u4E0B\u65B0\u589E\u300CSYM\u6E38\u620F\u5DE5\u4F5C\u5BA4\u51FA\u54C1\u300D\u3002",
         "\u8BBE\u7F6E\u9875\u65B0\u589E PC \u952E\u4F4D\u81EA\u5B9A\u4E49\uFF0C\u53EF\u6539\u79FB\u52A8\u3001\u56DB\u4E2A\u6280\u80FD\u3001\u56DE\u57CE\u3001\u5546\u5E97\u3001\u8BB0\u5206\u677F\u3002",
         "\u952E\u4F4D\u4FDD\u5B58\u5728\u672C\u5730\uFF0C\u952E\u4F4D\u51B2\u7A81\u4F1A\u63D0\u793A\uFF1B\u652F\u6301\u6062\u590D\u9ED8\u8BA4\u3002",
-        "\u624B\u673A\u6309\u952E\u5E03\u5C40\u8C03\u6574\u79FB\u5165\u8BBE\u7F6E\u9875\uFF0C\u4E0D\u518D\u653E\u5728\u5BF9\u5C40 HUD \u548C\u6682\u505C\u4E3B\u6309\u94AE\u91CC\u3002",
+        "\u624B\u673A\u6309\u952E\u5E03\u5C40\u8C03\u6574\u79FB\u5165\u8BBE\u7F6E\u9875\uFF0C\u4E0D\u518D\u653E\u5728\u5BF9\u5C40 \u754C\u9762 \u548C\u6682\u505C\u4E3B\u6309\u94AE\u91CC\u3002",
         "\u4ECE\u4E3B\u9875\u9762\u8BBE\u7F6E\u8FDB\u5165\u624B\u673A\u5E03\u5C40\u4F1A\u6253\u5F00\u63A7\u5236\u533A\u9884\u89C8\uFF0C\u4FDD\u5B58\u540E\u56DE\u5230\u8BBE\u7F6E\u3002"
       ]
     },
@@ -10795,23 +12435,10 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       tags: ["\u5267\u60C5"],
       items: [
         "\u65B0\u589E\u5267\u60C5\u6A21\u5F0F\u5165\u53E3\u548C\u4E09\u573A\u9884\u8BBE\uFF1A\u5360\u8BFE\u3001\u98DF\u5802\u3001\u62A2\u996D\u3002",
-        "\u5360\u8BFE\uFF1A\u4EFB\u610F\u5B66\u751F + \u674E\u6770 vs \u7EA2\u80A0 + \u9999\u98D8\u98D8\uFF0C2v2 \u5148\u62FF 5 \u6740\u3002",
+        "\u5360\u8BFE\uFF1A\u4EFB\u610F\u5B66\u751F + \u6770 vs \u7EA2\u80A0 + \u9999\u98D8\u98D8\uFF0C2v2 \u5148\u62FF 5 \u6740\u3002",
         "\u98DF\u5802\uFF1A\u8D85\u7136 1v1 \u98DF\u5802\u8001\u5934\uFF0C\u5148\u62FF 3 \u6740\u3002",
         "\u62A2\u996D\uFF1A\u5B66\u751F\u8D5B\u8DD1\uFF0C\u738B\u4E3B\u4EFB\u548C\u98DF\u5802\u8001\u5934\u5728\u7EC8\u70B9\u62E6\u622A\u3002",
-        "\u65B0\u589E\u5267\u60C5\u4E13\u5C5E HUD\u3001\u80DC\u8D1F\u6587\u6848\u548C\u7ED3\u7B97\u9875\u3002"
-      ]
-    },
-    {
-      version: "0.4.0",
-      date: "2026.11.14",
-      title: "\u5F00\u53D1\u8005\u6A21\u5F0F\u4E0E\u53C2\u6570\u8C03\u8BD5",
-      tags: ["\u5DE5\u5177"],
-      items: [
-        "\u9690\u85CF\u5165\u53E3\uFF1A\u5DE6\u4E0A\u89D2\u8FDE\u70B9 5 \u6B21\uFF0C\u8F93\u5165\u5BC6\u7801\u8FDB\u5165\u5F00\u53D1\u8005\u6A21\u5F0F\u3002",
-        "\u65B0\u589E\u901F\u5EA6\u3001\u91D1\u5E01\u3001\u7B49\u7EA7\u3001\u65E0\u654C\u3001\u65E0\u9650\u84DD\u3001\u65E0\u51B7\u5374\u3001\u53D6\u6D88\u8FF7\u96FE\u3001\u663E\u793A\u5854\u8303\u56F4\u3001\u51BB\u7ED3 AI\u3002",
-        "\u652F\u6301 URL \u53C2\u6570\u8C03\u8BD5\uFF0C\u53C2\u6570\u53EA\u5728\u6253\u5F00\u5F00\u53D1\u8005\u6A21\u5F0F\u65F6\u8BFB\u53D6\u3002",
-        "\u624B\u673A\u6A21\u62DF\u5668\u79FB\u5165\u5F00\u53D1\u8005\u6A21\u5F0F\uFF0C\u652F\u6301\u7AD6\u5C4F / \u6A2A\u5C4F / \u91CD\u8F7D\u3002",
-        "\u7981\u6B62\u624B\u673A\u6A21\u62DF\u5668\u65E0\u9650\u5D4C\u5957\u3002"
+        "\u65B0\u589E\u5267\u60C5\u4E13\u5C5E \u754C\u9762\u3001\u80DC\u8D1F\u6587\u6848\u548C\u7ED3\u7B97\u9875\u3002"
       ]
     },
     {
@@ -10850,7 +12477,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
         "\u8349\u7A3F\u7EB8\u624B\u7ED8\u5730\u56FE\uFF1A\u4E2D\u8DEF\u3001\u8FB9\u8DEF\u3001\u91CE\u533A\u3001\u5854\u3001\u6838\u5FC3\u548C\u5175\u7EBF\u3002",
         "\u88C5\u5907\u5C0F\u5356\u90E8\u3001AI \u51FA\u88C5\u3001\u8865\u5200 / \u51FB\u6740 / \u63A8\u5854\u7ECF\u6D4E\u3002",
         "\u94C3\u58F0\u4E8B\u4EF6\u3001\u968F\u5802\u6D4B\u9A8C\u3001\u91CE\u533A Buff \u548C\u5355\u6587\u4EF6\u6784\u5EFA\u3002",
-        "\u952E\u76D8 / \u9F20\u6807\u64CD\u4F5C\u4E0E\u57FA\u7840 HUD\u3002"
+        "\u952E\u76D8 / \u9F20\u6807\u64CD\u4F5C\u4E0E\u57FA\u7840 \u754C\u9762\u3002"
       ]
     }
   ];
@@ -10967,12 +12594,6 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       $("btn-start").addEventListener("click", () => {
         this.handlers.onStart();
       });
-      $("btn-story").addEventListener("click", () => this.handlers.onStoryMenu());
-      $("btn-help").addEventListener("click", () => this.showHowTo(true));
-      $("btn-howto-close").addEventListener("click", () => this.showHowTo(false));
-      $("btn-changelog").addEventListener("click", () => this.showChangelog(true));
-      $("btn-changelog-close").addEventListener("click", () => this.showChangelog(false));
-      document.getElementById("btn-changelog-pause")?.addEventListener("click", () => this.showChangelog(true));
       const enter = document.getElementById("btn-enter");
       const titleMenu = document.getElementById("title-menu");
       enter?.addEventListener("click", () => {
@@ -11127,6 +12748,8 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
         });
       });
       $("btn-guide-pause").addEventListener("click", () => this.showHowTo(true));
+      $("btn-howto-close").addEventListener("click", () => this.showHowTo(false));
+      $("btn-changelog-close").addEventListener("click", () => this.showChangelog(false));
       this.bindHudTooltips();
       this.renderSide();
       this.syncKeyLabels();
@@ -11199,13 +12822,13 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     closeTalent() {
       $("modal-talent").classList.add("hidden");
     }
-    showTitle(showMenu = false) {
+    showTitle(_showMenu = true) {
       this.hideAll();
       this.heroPool = null;
       $("screen-title").classList.remove("hidden");
-      $("screen-title").classList.toggle("entered", showMenu);
-      $("btn-enter").classList.toggle("hidden", showMenu);
-      $("title-menu").classList.toggle("hidden", !showMenu);
+      $("screen-title").classList.add("entered");
+      document.getElementById("btn-enter")?.classList.add("hidden");
+      $("title-menu").classList.remove("hidden");
     }
     showSide(teamSize = 3) {
       this.hideAll();
@@ -11572,11 +13195,12 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       }
       const itemBtn = document.getElementById("touch-item");
       if (itemBtn) {
+        const active = (p.itemIds ?? []).filter((id) => !!ITEM_MAP[id]?.active);
         const idx = p.itemIds?.findIndex((id) => ITEM_MAP[id]?.active) ?? -1;
         if (idx >= 0 && p.itemIds) {
           const def = ITEM_MAP[p.itemIds[idx]];
           itemBtn.disabled = false;
-          itemBtn.textContent = def.name.length > 2 ? def.name.slice(0, 2) : def.name;
+          itemBtn.textContent = active.length > 1 ? `\u836F${active.length}` : def.name.length > 2 ? def.name.slice(0, 2) : def.name;
           itemBtn.dataset.slot = String(idx);
         } else {
           itemBtn.disabled = true;
@@ -11989,6 +13613,8 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   var tutorial = null;
   var camera = createCamera();
   var zoomLevel = isTouchDevice ? 1.15 : 1.28;
+  var touchTowerRanges = isTouchDevice;
+  var touchItemCursor = 0;
   var cssW = window.innerWidth;
   var cssH = window.innerHeight;
   var dpr = Math.min(isTouchDevice ? 1.5 : 2, window.devicePixelRatio || 1);
@@ -12005,6 +13631,64 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   var quickPending = false;
   var pendingDuel = false;
   var pendingTeamSize = 3;
+  var onlineSession = null;
+  var onlineHost = false;
+  var onlineActive = false;
+  var onlineStarting = false;
+  var onlineReady = false;
+  var onlineConnected = false;
+  var onlineHostUnitId = 0;
+  var onlineClientUnitId = 0;
+  var onlineTick = 0;
+  var onlineTimer = 0;
+  var onlineInputTimer = 0;
+  var onlineLocalCmds = [];
+  var onlineRemoteCmds = [];
+  var onlineRemoteInput = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 };
+  var onlineCode = "";
+  var onlineHostHero = "messi";
+  var onlineClientHero = "shitang";
+  var onlineMyHero = "messi";
+  var onlineLastAppliedTick = 0;
+  var onlineRtt = 0;
+  var onlineNetState = "\u540C\u6B65";
+  var onlineTransport = "--";
+  var onlineHistory = [];
+  var onlinePingTimer = 0;
+  var onlinePingSentAt = 0;
+  var onlineLastPongAt = 0;
+  var onlineReconnectTimer = 0;
+  var onlineReconnectAttempts = 0;
+  var onlineReconnecting = false;
+  var onlineDesync = false;
+  var onlineInfoTimer = 0;
+  var onlineHudAt = 0;
+  var shopDirty = false;
+  var zeroInput = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 };
+  var room = null;
+  var roomHost = false;
+  var roomActive = false;
+  var roomPlayers = [];
+  var roomLocalTeam = "student";
+  var roomLocalHero = "messi";
+  var roomHumanUnits = /* @__PURE__ */ new Map();
+  var roomRemote = /* @__PURE__ */ new Map();
+  var roomLocalCmds = [];
+  var roomTick = 0;
+  var roomLastTick = 0;
+  var roomTimer = 0;
+  var roomInputTimer = 0;
+  var roomReady = /* @__PURE__ */ new Set();
+  var roomConfig = null;
+  var roomStarting = false;
+  var roomLocalId = "";
+  var roomReconnectTimer = 0;
+  var roomReconnectAttempts = 0;
+  var roomReconnecting = false;
+  var roomLastSeen = /* @__PURE__ */ new Map();
+  var roomHistory = [];
+  var roomLastTickAt = 0;
+  var roomWatchdogTimer = 0;
   var talentOpen = false;
   var eyeCare = params.get("eyecare") === "1";
   try {
@@ -12038,6 +13722,24 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     document.body.classList.toggle("landscape", landscape);
     document.body.classList.toggle("portrait", !landscape);
   }
+  function preventMobilePageZoom() {
+    const gameTarget = (target) => {
+      const el = target;
+      return !!el?.closest?.("#hud, #touch-controls, #game, #minimap-wrap, #hero-panel");
+    };
+    document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+    document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
+    document.addEventListener("gestureend", (e) => e.preventDefault(), { passive: false });
+    let lastTouchEnd = 0;
+    document.addEventListener("touchend", (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd < 320 && gameTarget(e.target)) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+    document.addEventListener("dblclick", (e) => {
+      if (gameTarget(e.target)) e.preventDefault();
+    }, { passive: false });
+  }
   function resize() {
     cssW = window.innerWidth;
     cssH = window.innerHeight;
@@ -12048,6 +13750,51 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     canvas.style.height = `${cssH}px`;
     syncOrientation();
   }
+  document.getElementById("btn-online")?.addEventListener("click", () => {
+    initAudio();
+    sfx("click");
+    showRoomModal();
+  });
+  document.getElementById("btn-online-duel")?.addEventListener("click", () => {
+    initAudio();
+    sfx("click");
+    showOnlineModal();
+  });
+  var titleGateSingle = document.getElementById("title-gate-single");
+  var titleGateOnline = document.getElementById("title-gate-online");
+  var titlePanelSingle = document.getElementById("title-panel-single");
+  var titlePanelOnline = document.getElementById("title-panel-online");
+  function showTitleGate(online) {
+    titleGateSingle?.classList.toggle("active", !online);
+    titleGateOnline?.classList.toggle("active", online);
+    titlePanelSingle?.classList.toggle("hidden", online);
+    titlePanelOnline?.classList.toggle("hidden", !online);
+  }
+  titleGateSingle?.addEventListener("click", () => {
+    sfx("click");
+    showTitleGate(false);
+  });
+  titleGateOnline?.addEventListener("click", () => {
+    sfx("click");
+    showTitleGate(true);
+  });
+  document.getElementById("oh-exit")?.addEventListener("click", () => {
+    if (roomActive) {
+      if (roomHost && !window.confirm("\u4F60\u662F\u623F\u4E3B\uFF0C\u9000\u51FA\u4F1A\u7ED3\u675F\u6574\u4E2A\u623F\u95F4\u3002\u786E\u5B9A\u9000\u51FA\uFF1F")) return;
+      if (roomHost) room?.broadcast({ t: "end" });
+      quitToTitle();
+      return;
+    }
+    if (onlineActive) {
+      closeOnlineSession();
+      quitToTitle();
+      return;
+    }
+    quitToTitle();
+  });
+  document.getElementById("oh-toggle")?.addEventListener("click", () => {
+    document.getElementById("online-hud")?.classList.toggle("folded");
+  });
   window.addEventListener("resize", resize);
   window.addEventListener("orientationchange", () => setTimeout(() => {
     resize();
@@ -12102,7 +13849,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       pendingTeamSize = 3;
       quickPending = true;
       ui.showQuick(false);
-      ui.showSide();
+      ui.showSide(3);
       ui.toast("\u5FEB\u901F\u6A21\u5F0F\uFF1A\u9009\u597D\u8FB9\u548C\u82F1\u96C4\u540E\u5F00\u59CB");
     },
     onDuelRandom: () => {
@@ -12167,6 +13914,8 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
         return;
       }
       if (to === "title") {
+        closeOnlineSession();
+        closeRoom();
         pendingStory = null;
         quickPending = false;
         pendingDuel = false;
@@ -12198,6 +13947,11 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       if (!world) return;
       const p = playerOf(world);
       if (!p) return;
+      if (onlineQueue({ type: "buy", itemId: id }) || roomQueue({ type: "buy", itemId: id })) {
+        sfx("buy");
+        shopDirty = true;
+        return;
+      }
       if (buyItem(world, p, id)) {
         sfx("buy");
         ui.renderShop(world);
@@ -12208,6 +13962,11 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       if (!world) return;
       const p = playerOf(world);
       if (!p) return;
+      if (onlineQueue({ type: "sell", slot: index }) || roomQueue({ type: "sell", slot: index })) {
+        sfx("buy");
+        shopDirty = true;
+        return;
+      }
       if (sellItem(world, p, index)) {
         sfx("buy");
         ui.renderShop(world);
@@ -12216,6 +13975,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     },
     onUseItem: (slot) => {
       if (!world || paused) return;
+      if (onlineQueue({ type: "item", slot }) || roomQueue({ type: "item", slot })) return;
       const p = playerOf(world);
       if (p) useItem(world, p, slot);
     }
@@ -12226,17 +13986,21 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     if (next === shopOpen) return;
     if (next) {
       shopOpen = true;
+      shopDirty = false;
       pausedBeforeShop = paused;
       paused = true;
       ui.showPause(false);
       ui.showShop(true, world);
     } else {
       shopOpen = false;
+      shopDirty = false;
       paused = pausedBeforeShop;
       ui.showShop(false);
     }
   }
   function quitToTitle() {
+    closeOnlineSession();
+    closeRoom();
     pendingStory = null;
     quickPending = false;
     pendingDuel = false;
@@ -12274,6 +14038,12 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     if (!world) return;
     params.set("difficulty", world.config.difficulty);
     pendingTeamSize = world.config.teamSize === 5 ? 5 : 3;
+    if (world.config.story?.id === "online-duel") {
+      closeOnlineSession();
+      ui.showTitle(true);
+      startAttract();
+      return;
+    }
     if (world.config.story?.id === "tutorial") {
       startTutorial();
       return;
@@ -12290,7 +14060,9 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       startMatch(world.config.playerTeam, world.config.playerHeroId);
     }
   }
-  function startMatch(team, heroId, seedOverride, story) {
+  function startMatch(team, heroId, seedOverride, story, allyHeroIds, enemyHeroIds) {
+    if (!onlineStarting && !roomStarting) closeOnlineSession();
+    if (!roomStarting) closeRoom();
     clearTutorial();
     attractWorld = null;
     const seed = seedOverride ?? (Number(params.get("seed")) || Math.floor(Math.random() * 1e9));
@@ -12304,10 +14076,12 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       story: story ? { ...story } : void 0,
       quick: quickPending,
       teamSize: pendingTeamSize,
+      allyHeroIds,
+      enemyHeroIds,
       talents: story?.id === "tutorial" ? false : isTalentsEnabled()
     });
     camera = createCamera();
-    camera.zoom = zoomLevel;
+    camera.zoom = world.arena ? 1.1 : zoomLevel;
     const p = playerOf(world);
     if (p) {
       camera.x = p.pos.x;
@@ -12355,6 +14129,10 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
   }
   function setPaused(v) {
     if (!world || world.state === "over") return;
+    if (onlineActive || roomActive) {
+      ui.toast("\u8054\u673A\u5BF9\u5C40\u4E0D\u80FD\u6682\u505C");
+      return;
+    }
     paused = v;
     ui.showPause(v);
   }
@@ -12365,6 +14143,9 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     devFps = devFps * 0.9 + 1 / Math.max(1e-3, dt) * 0.1;
     devFrameMs = devFrameMs * 0.9 + dt * 1e3 * 0.1;
     if (world) {
+      if (onlineActive) {
+        for (const u of world.units) if (u.kind === "hero") u.ai = false;
+      }
       const devP = playerOf(world);
       if (devGod && devP) devP.invulnerable = true;
       if (devMana && devP) devP.mp = devP.maxMp;
@@ -12373,7 +14154,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       world.input.aimX = screenToWorld(camera, mouse.x, mouse.y, cssW, cssH).x;
       world.input.aimY = screenToWorld(camera, mouse.x, mouse.y, cssW, cssH).y;
       updateMoveInput(world);
-      if (!paused && world.state === "playing") {
+      if (!onlineActive && !roomActive && !paused && world.state === "playing") {
         acc += dt * speed;
         let n = 0;
         while (acc >= DT && n < 20) {
@@ -12385,7 +14166,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
         drainEvents(world);
       }
       if (tutorial && !paused && world.state === "playing") updateTutorial(world);
-      if (world.state === "playing" && !paused && !shopOpen && !talentOpen) {
+      if (!onlineActive && !roomActive && world.state === "playing" && !paused && !shopOpen && !talentOpen) {
         const p = playerOf(world);
         if (p?.pendingTalent != null) {
           const tier = p.pendingTalent;
@@ -12403,12 +14184,20 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       }
       updateCamera(camera, world, cssW, cssH, dt);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      render(ctx, world, camera, cssW, cssH, { allTowerRanges: keys.has("alt") || devRanges, eyeCare, noFog: devNoFog });
+      render(ctx, world, camera, cssW, cssH, { allTowerRanges: keys.has("alt") || devRanges || touchTowerRanges, eyeCare, noFog: devNoFog });
       drawMinimap(minimap, world, camera, cssW / camera.zoom, cssH / camera.zoom);
       if (!paused || world.state === "over") ui.updateHud(world);
       if (devModeOpen && now - devLastRefresh > 280) {
         devLastRefresh = now;
         devRefresh();
+      }
+      if ((onlineActive || roomActive) && now - onlineHudAt > 200) {
+        onlineHudAt = now;
+        updateOnlineHud();
+      }
+      if (shopOpen && shopDirty) {
+        shopDirty = false;
+        ui.renderShop(world);
       }
       if (world.state === "over" && !resultShown) {
         resultShown = true;
@@ -12516,6 +14305,1196 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     pendingDuel = false;
     pendingTeamSize = 3;
     startMatch("student", heroId, void 0, story);
+  }
+  function makeOnlineStory(enemyHero = "shitang") {
+    return {
+      id: "online-duel",
+      no: "VS",
+      title: "\u8054\u673A 1v1",
+      tag: "\u8054\u673A",
+      desc: "\u623F\u95F4\u7801\u8054\u673A\uFF0C\u53CC\u65B9\u5404\u9009\u4E00\u540D\u82F1\u96C4\uFF0C\u5148\u62FF 5 \u4E2A\u4EBA\u5934\u3002",
+      mode: "duel",
+      heroPool: [],
+      allyIds: [],
+      enemyIds: [enemyHero],
+      killTarget: 5,
+      intro: "\u8054\u673A 1v1\uFF1A\u4F60\u63A7\u5236\u4E00\u540D\u82F1\u96C4\uFF0C\u5148\u62FF 5 \u4E2A\u4EBA\u5934\u3002",
+      winTitle: "\u8054\u673A\u80DC\u5229",
+      loseTitle: "\u8054\u673A\u5931\u8D25",
+      winSub: "\u8FD9\u4E00\u573A\u8054\u673A\u5355\u6311\u62FF\u4E0B\u4E86\u3002",
+      loseSub: "\u5BF9\u624B\u66F4\u5FEB\u4E00\u70B9\u3002"
+    };
+  }
+  function onlineStatus(text) {
+    const el = document.getElementById("online-status");
+    if (el) el.textContent = text;
+  }
+  function onlineHash(w) {
+    let h = 2166136261;
+    const mix = (n) => {
+      h ^= Math.round(n * 10) | 0;
+      h = Math.imul(h, 16777619);
+    };
+    mix(w.time);
+    mix(w.kills.student);
+    mix(w.kills.teacher);
+    mix(w.state === "playing" ? 1 : 0);
+    const heroes = w.units.filter((u) => u.kind === "hero").sort((a, b) => a.id - b.id);
+    for (const u of heroes) {
+      mix(u.id);
+      mix(u.pos.x);
+      mix(u.pos.y);
+      mix(u.hp);
+      mix(u.mp);
+      mix(u.level);
+      mix(u.xp);
+      mix(u.gold);
+      mix(u.dead ? 1 : 0);
+      mix(u.respawnAt ?? 0);
+      mix(u.kills);
+      mix(u.deaths);
+      mix(u.assists);
+      mix(u.shield);
+      const ab = u.abilities;
+      if (ab) for (const slot of ["q", "e", "r", "t"]) mix(ab[slot].cdUntil);
+    }
+    return h >>> 0;
+  }
+  function updateOnlineHud() {
+    const hud = document.getElementById("online-hud");
+    if (!hud) return;
+    hud.classList.toggle("hidden", !onlineActive && !roomActive);
+    const role = document.getElementById("oh-role");
+    const code = document.getElementById("oh-code");
+    const rtt = document.getElementById("oh-rtt");
+    const link = document.getElementById("oh-link");
+    const tick = document.getElementById("oh-tick");
+    const state = document.getElementById("oh-state");
+    if (role) role.textContent = onlineHost ? "\u623F\u4E3B" : "\u5BA2\u6237\u7AEF";
+    if (code) code.textContent = onlineCode || "----";
+    if (rtt) rtt.textContent = onlineRtt > 0 ? `${Math.round(onlineRtt)}ms` : "--";
+    if (link) link.textContent = onlineTransport;
+    if (tick) tick.textContent = String(roomActive ? roomHost ? roomTick : roomLastTick : onlineHost ? onlineTick : onlineLastAppliedTick);
+    if (state) {
+      state.textContent = onlineNetState;
+      state.classList.toggle("bad", onlineNetState === "\u4E0D\u540C\u6B65" || onlineNetState === "\u91CD\u8FDE\u5931\u8D25");
+      state.classList.toggle("good", onlineNetState === "\u540C\u6B65");
+    }
+  }
+  function startOnlinePing() {
+    if (onlinePingTimer) window.clearInterval(onlinePingTimer);
+    const send = () => {
+      if (!onlineActive || !onlineSession) return;
+      const now = performance.now();
+      if (onlineLastPongAt > 0 && now - onlineLastPongAt > 5e3) {
+        onlineNetState = "\u76F4\u8FDE\u8D85\u65F6";
+        updateOnlineHud();
+        if (!onlineHost) onlineScheduleReconnect();
+      }
+      onlinePingSentAt = now;
+      onlineSession.send({ t: "ping", at: onlinePingSentAt });
+    };
+    onlineLastPongAt = performance.now();
+    send();
+    onlinePingTimer = window.setInterval(send, 1e3);
+  }
+  function startOnlineInfo() {
+    if (onlineInfoTimer) window.clearInterval(onlineInfoTimer);
+    const refresh = () => {
+      if (!onlineActive || !onlineSession) return;
+      void onlineSession.connectionInfo().then((info) => {
+        if (!onlineActive) return;
+        onlineTransport = info.relay ? "\u4E2D\u7EE7" : "\u76F4\u8FDE";
+        updateOnlineHud();
+      });
+    };
+    refresh();
+    onlineInfoTimer = window.setInterval(refresh, 2500);
+  }
+  function onlineScheduleReconnect() {
+    if (!onlineActive || onlineHost || onlineReconnecting || onlineReconnectTimer) return;
+    if (onlineReconnectAttempts >= 36) {
+      onlineNetState = "\u91CD\u8FDE\u5931\u8D25";
+      updateOnlineHud();
+      return;
+    }
+    onlineReconnectTimer = window.setTimeout(() => {
+      onlineReconnectTimer = 0;
+      onlineReconnectClient();
+    }, 1600);
+  }
+  function onlineReconnectClient() {
+    if (!onlineActive || onlineHost || onlineReconnecting || !onlineCode) return;
+    onlineReconnecting = true;
+    onlineReconnectAttempts++;
+    onlineNetState = "\u91CD\u8FDE\u4E2D";
+    updateOnlineHud();
+    onlineSession?.close();
+    const code = onlineCode;
+    onlineSession = new OnlineDuel("client", {
+      onStatus: (text) => {
+        onlineStatus(text);
+      },
+      onConnected: () => {
+        onlineConnected = true;
+        onlineReconnecting = true;
+        if (onlineReconnectTimer) {
+          window.clearTimeout(onlineReconnectTimer);
+          onlineReconnectTimer = 0;
+        }
+        onlineNetState = "\u6062\u590D\u4E2D";
+        updateOnlineHud();
+        onlineSession?.send({ t: "resume", last: onlineLastAppliedTick });
+      },
+      onData: onlineHandleData,
+      onClosed: () => {
+        if (!onlineActive) return;
+        onlineReconnecting = false;
+        onlineConnected = false;
+        onlineNetState = "\u7B49\u5F85\u91CD\u8FDE";
+        updateOnlineHud();
+        onlineScheduleReconnect();
+      },
+      onError: (text) => {
+        onlineHandleError(text);
+        if (onlineReconnecting) {
+          onlineReconnecting = false;
+          onlineScheduleReconnect();
+        }
+      }
+    });
+    onlineSession.join(code).catch(() => {
+      onlineReconnecting = false;
+      onlineScheduleReconnect();
+    });
+  }
+  function onlineRoomCode(code, canStart = false) {
+    const el = document.getElementById("online-code-label");
+    if (el) el.textContent = code;
+    const begin = document.getElementById("online-begin");
+    if (begin) begin.classList.toggle("hidden", !canStart);
+  }
+  function closeOnlineSession() {
+    if (onlineTimer) {
+      window.clearInterval(onlineTimer);
+      onlineTimer = 0;
+    }
+    if (onlineInputTimer) {
+      window.clearInterval(onlineInputTimer);
+      onlineInputTimer = 0;
+    }
+    if (onlinePingTimer) {
+      window.clearInterval(onlinePingTimer);
+      onlinePingTimer = 0;
+    }
+    if (onlineInfoTimer) {
+      window.clearInterval(onlineInfoTimer);
+      onlineInfoTimer = 0;
+    }
+    if (onlineReconnectTimer) {
+      window.clearTimeout(onlineReconnectTimer);
+      onlineReconnectTimer = 0;
+    }
+    onlineActive = false;
+    onlineStarting = false;
+    onlineReady = false;
+    onlineConnected = false;
+    onlineReconnecting = false;
+    onlineReconnectAttempts = 0;
+    onlineSession?.close();
+    onlineSession = null;
+    onlineHost = false;
+    onlineLocalCmds = [];
+    onlineRemoteCmds = [];
+    onlineHistory = [];
+    onlineCode = "";
+    onlineRtt = 0;
+    onlineLastPongAt = 0;
+    onlineTransport = "--";
+    onlineNetState = "\u540C\u6B65";
+    document.getElementById("online-hud")?.classList.add("hidden");
+    document.body.classList.remove("online-mode");
+  }
+  function onlineCloseLobby() {
+    document.getElementById("online-modal")?.remove();
+    if (!onlineActive) closeOnlineSession();
+  }
+  function onlineHandleError(text) {
+    onlineStatus(text);
+    console.warn("[online]", text);
+  }
+  function onlineApplyTick(data, side) {
+    if (!world) return;
+    const a = world.units.find((u) => u.id === onlineHostUnitId);
+    const b = world.units.find((u) => u.id === onlineClientUnitId);
+    const ai = sanitizeOnlineInput(data?.a?.input);
+    const bi = sanitizeOnlineInput(data?.b?.input);
+    if (a) {
+      a.ai = false;
+      a.netInput = ai;
+      a.netCommands = Array.isArray(data?.a?.cmds) ? data.a.cmds : [];
+    }
+    if (b) {
+      b.ai = false;
+      b.netInput = bi;
+      b.netCommands = Array.isArray(data?.b?.cmds) ? data.b.cmds : [];
+    }
+    world.input = side === "host" ? { ...ai } : { ...bi };
+  }
+  function sanitizeOnlineInput(raw) {
+    const n = (v, fallback = 0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
+    return {
+      moveX: Math.max(-1, Math.min(1, n(raw?.moveX))),
+      moveY: Math.max(-1, Math.min(1, n(raw?.moveY))),
+      aimX: n(raw?.aimX, 2048),
+      aimY: n(raw?.aimY, 1536)
+    };
+  }
+  function onlineBotTick(w) {
+    const b = w.units.find((u) => u.id === onlineClientUnitId);
+    const a = w.units.find((u) => u.id === onlineHostUnitId);
+    if (!b || !a || b.dead || a.dead) {
+      return { input: { ...zeroInput }, cmds: [] };
+    }
+    const dx = a.pos.x - b.pos.x;
+    const dy = a.pos.y - b.pos.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const nx = dx / d, ny = dy / d;
+    const range = b.base.range ?? 180;
+    let moveX = 0, moveY = 0;
+    if (d > range + 50) {
+      moveX = nx;
+      moveY = ny;
+    } else if (d < 70) {
+      moveX = -nx;
+      moveY = -ny;
+    } else {
+      moveX = -ny * 0.55;
+      moveY = nx * 0.55;
+    }
+    const cmds = [];
+    const ab = b.abilities;
+    const use = (slot, maxRange) => {
+      if (d <= maxRange && ab?.[slot] && w.time >= ab[slot].cdUntil) {
+        cmds.push({ type: "cast", slot, aim: { x: a.pos.x, y: a.pos.y } });
+      }
+    };
+    use("q", 430);
+    use("e", 300);
+    use("r", 520);
+    if (b.hp / b.maxHp < 0.55) use("t", 520);
+    return {
+      input: { moveX, moveY, aimX: a.pos.x, aimY: a.pos.y },
+      cmds
+    };
+  }
+  function onlineQueue(cmd) {
+    if (!onlineActive) return false;
+    onlineLocalCmds.push(cmd);
+    return true;
+  }
+  function onlineFinish() {
+    if (!onlineActive) return;
+    onlineActive = false;
+    if (onlineTimer) {
+      window.clearInterval(onlineTimer);
+      onlineTimer = 0;
+    }
+    if (onlineInputTimer) {
+      window.clearInterval(onlineInputTimer);
+      onlineInputTimer = 0;
+    }
+    if (onlinePingTimer) {
+      window.clearInterval(onlinePingTimer);
+      onlinePingTimer = 0;
+    }
+    if (onlineInfoTimer) {
+      window.clearInterval(onlineInfoTimer);
+      onlineInfoTimer = 0;
+    }
+    if (onlineReconnectTimer) {
+      window.clearTimeout(onlineReconnectTimer);
+      onlineReconnectTimer = 0;
+    }
+    onlineNetState = "\u5BF9\u5C40\u7ED3\u675F";
+    updateOnlineHud();
+    document.getElementById("online-hud")?.classList.add("hidden");
+    onlineSession?.send({ t: "end" });
+  }
+  function onlineStartClientInput() {
+    if (onlineInputTimer) window.clearInterval(onlineInputTimer);
+    onlineInputTimer = window.setInterval(() => {
+      if (!onlineActive || !world || !onlineSession || onlineReconnecting) return;
+      onlineSession.send({
+        t: "input",
+        input: { ...world.input },
+        cmds: onlineLocalCmds.splice(0)
+      });
+    }, 33);
+  }
+  function onlineStartHostLoop() {
+    if (onlineTimer) window.clearInterval(onlineTimer);
+    onlineTimer = window.setInterval(() => {
+      if (!onlineActive || !world || !onlineSession) return;
+      if (world.state !== "playing") {
+        onlineFinish();
+        return;
+      }
+      const n = ++onlineTick;
+      const a = { input: { ...world.input }, cmds: onlineLocalCmds.splice(0) };
+      const b = onlineConnected ? { input: { ...onlineRemoteInput }, cmds: onlineRemoteCmds.splice(0) } : onlineBotTick(world);
+      onlineApplyTick({ a, b }, "host");
+      step(world, DT);
+      drainEvents(world);
+      const hash = onlineHash(world);
+      onlineSession.send({ t: "tick", n, a, b, hash });
+      onlineHistory.push({ n, a, b, hash });
+      if (onlineHistory.length > 3e3) onlineHistory.shift();
+      if (world.state !== "playing") onlineFinish();
+    }, 33);
+  }
+  function startOnlineWorld(seed, hostHero = "messi", clientHero = "shitang") {
+    if (!onlineSession) return;
+    document.getElementById("online-modal")?.remove();
+    onlineActive = true;
+    onlineStarting = true;
+    startMatch("student", hostHero, seed, makeOnlineStory(clientHero));
+    onlineStarting = false;
+    if (!world) return;
+    const a = world.units.find((u) => u.kind === "hero" && u.team === "student" && u.heroId === hostHero);
+    const b = world.units.find((u) => u.kind === "hero" && u.team === "teacher" && u.heroId === clientHero);
+    if (!a || !b) {
+      onlineStatus("\u82F1\u96C4\u521D\u59CB\u5316\u5931\u8D25");
+      onlineActive = false;
+      return;
+    }
+    onlineHostUnitId = a.id;
+    onlineClientUnitId = b.id;
+    onlineHostHero = hostHero;
+    onlineClientHero = clientHero;
+    onlineTick = 0;
+    onlineLastAppliedTick = 0;
+    onlineReady = false;
+    onlineCode = onlineSession.code;
+    onlineHistory = [];
+    onlineRtt = 0;
+    onlineLastPongAt = 0;
+    onlineTransport = "--";
+    onlineNetState = "\u540C\u6B65";
+    onlineReconnectAttempts = 0;
+    onlineReconnecting = false;
+    onlineDesync = false;
+    onlineLocalCmds = [];
+    onlineRemoteCmds = [];
+    onlineRemoteInput = { ...zeroInput };
+    world.config.talents = false;
+    a.ai = false;
+    b.ai = false;
+    a.netInput = { ...zeroInput };
+    b.netInput = { ...zeroInput };
+    a.netCommands = [];
+    b.netCommands = [];
+    if (onlineHost) {
+      a.isPlayer = true;
+      b.isPlayer = false;
+      world.playerId = a.id;
+      world.playerTeam = "student";
+      ui.setHero(a);
+    } else {
+      a.isPlayer = false;
+      b.isPlayer = true;
+      world.playerId = b.id;
+      world.playerTeam = "teacher";
+      ui.setHero(b);
+      camera.x = b.pos.x;
+      camera.y = b.pos.y;
+    }
+    world.input = { ...zeroInput };
+    ui.updateHud(world);
+    document.body.classList.add("online-mode");
+    document.getElementById("online-hud")?.classList.remove("hidden");
+    updateOnlineHud();
+    startOnlinePing();
+    startOnlineInfo();
+    ui.announce(onlineHost ? "\u8054\u673A 1v1\uFF1A\u4F60\u63A7\u5236\u6885\u897F" : "\u8054\u673A 1v1\uFF1A\u4F60\u63A7\u5236\u98DF\u5802\u8001\u5934");
+    if (onlineHost) {
+      onlineStatus("\u5BF9\u624B\u5DF2\u8FDB\u5165\uFF0C\u7B49\u5F85\u5BF9\u624B\u8F7D\u5165\u2026");
+    } else {
+      onlineStatus("\u5DF2\u8FDB\u5165\u5BF9\u5C40");
+      onlineStartClientInput();
+      onlineSession.send({ t: "ready" });
+    }
+  }
+  function onlineHandleData(data) {
+    if (!data || typeof data !== "object") return;
+    if (data.t === "start" && !onlineHost) {
+      startOnlineWorld(Number(data.seed) || 1, String(data.hostHero ?? "messi"), String(data.clientHero ?? "shitang"));
+    } else if (data.t === "ready" && onlineHost) {
+      if (onlineReady) return;
+      onlineReady = true;
+      onlineStatus("\u5BF9\u5C40\u5F00\u59CB");
+      onlineStartHostLoop();
+    } else if (data.t === "pick" && !onlineActive) {
+      const hero = String(data.hero ?? "");
+      if (onlineHost) {
+        if (heroesOf("teacher").some((h) => h.id === hero)) onlineClientHero = hero;
+      } else if (heroesOf("student").some((h) => h.id === hero)) {
+        onlineHostHero = hero;
+      }
+      onlineRenderPicks();
+    } else if (data.t === "input" && onlineHost) {
+      onlineRemoteInput = sanitizeOnlineInput(data.input);
+      if (Array.isArray(data.cmds)) onlineRemoteCmds.push(...data.cmds);
+    } else if (data.t === "ping") {
+      onlineSession?.send({ t: "pong", at: data.at });
+    } else if (data.t === "pong") {
+      const at = Number(data.at);
+      if (Number.isFinite(at)) onlineRtt = Math.max(0, performance.now() - at);
+      onlineLastPongAt = performance.now();
+      updateOnlineHud();
+    } else if (data.t === "resume" && onlineHost) {
+      const last2 = Number(data.last) || 0;
+      const ticks = onlineHistory.filter((t) => t.n > last2);
+      if (!ticks.length) onlineSession?.send({ t: "resume", ticks: [], done: true });
+      else {
+        for (let i = 0; i < ticks.length; i += 80) {
+          const chunk = ticks.slice(i, i + 80);
+          onlineSession?.send({ t: "resume", ticks: chunk, done: i + 80 >= ticks.length });
+        }
+      }
+      onlineConnected = true;
+      onlineReady = true;
+      onlineReconnectAttempts = 0;
+      onlineDesync = false;
+      onlineNetState = "\u540C\u6B65";
+      updateOnlineHud();
+    } else if (data.t === "resume" && !onlineHost && onlineActive) {
+      if (onlineReconnectTimer) {
+        window.clearTimeout(onlineReconnectTimer);
+        onlineReconnectTimer = 0;
+      }
+      onlineReconnecting = false;
+      onlineReconnectAttempts = 0;
+      onlineConnected = true;
+      const ticks = Array.isArray(data.ticks) ? data.ticks : [];
+      for (const t of ticks) {
+        if (!world || Number(t.n) <= onlineLastAppliedTick) continue;
+        onlineApplyTick(t, "client");
+        step(world, DT);
+        onlineLastAppliedTick = Number(t.n);
+      }
+      if (world) {
+        drainEvents(world);
+        ui.updateHud(world);
+      }
+      if (data.done !== false) {
+        onlineReconnecting = false;
+        onlineDesync = false;
+        onlineNetState = "\u540C\u6B65";
+        onlineStartClientInput();
+        startOnlinePing();
+        startOnlineInfo();
+        if (world && world.state !== "playing") onlineFinish();
+      }
+      updateOnlineHud();
+    } else if (data.t === "tick" && !onlineHost && onlineActive && world) {
+      const n = Number(data.n);
+      if (!Number.isFinite(n) || n <= onlineLastAppliedTick) return;
+      onlineApplyTick(data, "client");
+      step(world, DT);
+      onlineLastAppliedTick = n;
+      const hash = onlineHash(world);
+      if (Number(data.hash) !== hash) {
+        onlineDesync = true;
+        onlineNetState = "\u4E0D\u540C\u6B65";
+      } else if (!onlineDesync) onlineNetState = "\u540C\u6B65";
+      onlineSession?.send({ t: "hash", n, hash });
+      drainEvents(world);
+      ui.updateHud(world);
+      updateOnlineHud();
+      if (world.state !== "playing") onlineFinish();
+    } else if (data.t === "hash" && onlineHost) {
+      if (Number(data.n) === onlineTick && Number(data.hash) !== onlineHash(world)) {
+        onlineDesync = true;
+        onlineNetState = "\u4E0D\u540C\u6B65";
+        updateOnlineHud();
+      }
+    } else if (data.t === "end" && !onlineHost && onlineActive) {
+      onlineFinish();
+    }
+  }
+  function onlineRenderPicks() {
+    const wrap = document.getElementById("online-picks");
+    if (!wrap) return;
+    const team = onlineHost ? "student" : "teacher";
+    const mine = onlineMyHero || (onlineHost ? onlineHostHero : onlineClientHero);
+    const opp = onlineHost ? onlineClientHero : onlineHostHero;
+    const label = document.getElementById("online-team-label");
+    if (label) label.textContent = `\u4F60\u7684\u82F1\u96C4 \xB7 ${team === "student" ? "\u5B66\u751F" : "\u6559\u5E08"}`;
+    const op = document.getElementById("online-opponent");
+    if (op) {
+      const def = HERO_LIST.find((h) => h.id === opp);
+      op.textContent = `\u5BF9\u624B\uFF1A${def?.name ?? "--"}`;
+    }
+    wrap.innerHTML = heroesOf(team).map((h) => `
+    <button type="button" class="online-pick ${h.id === mine ? "active" : ""}" data-hero="${h.id}">
+      <b>${h.name}</b><span>${h.role ?? ""}</span>
+    </button>`).join("");
+    wrap.querySelectorAll("[data-hero]").forEach((btn) => {
+      btn.addEventListener("click", () => onlineChooseHero(btn.dataset.hero ?? ""));
+    });
+  }
+  function onlineChooseHero(id) {
+    const team = onlineHost ? "student" : "teacher";
+    if (!heroesOf(team).some((h) => h.id === id)) return;
+    if (onlineHost) onlineHostHero = id;
+    else onlineClientHero = id;
+    onlineMyHero = id;
+    onlineSession?.send({ t: "pick", hero: id });
+    onlineRenderPicks();
+    const def = HERO_LIST.find((h) => h.id === id);
+    onlineStatus(`\u5DF2\u9009\u62E9 ${def?.name ?? id}\uFF0C\u7B49\u5F85\u5BF9\u624B`);
+  }
+  function showOnlineModal() {
+    if (document.getElementById("online-modal")) return;
+    const modal = document.createElement("div");
+    modal.id = "online-modal";
+    modal.className = "modal";
+    modal.innerHTML = `
+    <div class="sheet online-sheet">
+      <h3>\u8054\u673A 1v1</h3>
+      <p class="tiny">\u623F\u95F4\u7801\u8054\u673A \xB7 \u53CC\u65B9\u5404\u9009\u4E00\u540D\u82F1\u96C4 \xB7 \u72EC\u7ACB\u5355\u6311\u64C2\u53F0<br/>\u53CC\u65B9\u90FD\u9700\u8981\u4FDD\u6301\u9875\u9762\u6253\u5F00\u3002</p>
+      <div id="online-connect-view">
+        <button id="online-create" class="btn primary">\u521B\u5EFA\u623F\u95F4</button>
+        <div class="online-or">\u6216</div>
+        <div class="online-join-row">
+          <input id="online-code-input" maxlength="4" autocomplete="off" spellcheck="false" placeholder="4 \u4F4D\u623F\u95F4\u7801" />
+          <button id="online-join" class="btn ghost">\u52A0\u5165</button>
+        </div>
+      </div>
+      <div id="online-room-view" class="hidden">
+        <div class="online-code-wrap"><span>\u623F\u95F4\u7801</span><b id="online-code-label">----</b></div>
+        <div class="online-pick-head"><b id="online-team-label">\u4F60\u7684\u82F1\u96C4</b><span id="online-opponent">\u5BF9\u624B\uFF1A--</span></div>
+        <div id="online-picks" class="online-picks"></div>
+        <div id="online-status" class="online-status">\u6B63\u5728\u8FDE\u63A5\u2026</div>
+        <button id="online-begin" class="btn primary hidden">\u5F00\u59CB\u5BF9\u5C40</button>
+      </div>
+      <button id="online-close" class="btn ghost">\u5173\u95ED</button>
+      <p class="tiny online-tip">\u623F\u4E3B\u5148\u521B\u5EFA\uFF0C\u53E6\u4E00\u65B9\u8F93\u5165\u623F\u95F4\u7801\u52A0\u5165\uFF1B\u623F\u4E3B\u70B9\u5F00\u59CB\u3002</p>
+    </div>`;
+    document.body.appendChild(modal);
+    modal.querySelector("#online-close")?.addEventListener("click", onlineCloseLobby);
+    modal.addEventListener("pointerdown", (e) => {
+      if (e.target === modal) onlineCloseLobby();
+    });
+    modal.querySelector("#online-create")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      document.getElementById("online-connect-view")?.classList.add("hidden");
+      document.getElementById("online-room-view")?.classList.remove("hidden");
+      onlineHost = true;
+      onlineMyHero = onlineHostHero;
+      onlineRenderPicks();
+      onlineSession = new OnlineDuel("host", {
+        onStatus: onlineStatus,
+        onConnected: () => {
+          onlineConnected = true;
+          if (onlineActive) {
+            onlineNetState = "\u6062\u590D\u4E2D";
+            onlineStatus("\u5BF9\u624B\u5DF2\u8FDE\u63A5\uFF0C\u6B63\u5728\u6062\u590D\u2026");
+            updateOnlineHud();
+            return;
+          }
+          onlineStatus("\u5BF9\u624B\u5DF2\u8FDE\u63A5\uFF0C\u53EF\u4EE5\u5F00\u59CB");
+          onlineRoomCode(onlineSession?.code ?? "", true);
+          onlineSession?.send({ t: "pick", hero: onlineHostHero });
+          onlineRenderPicks();
+        },
+        onData: onlineHandleData,
+        onClosed: (reason) => {
+          onlineStatus(reason);
+          if (onlineActive) {
+            onlineConnected = false;
+            onlineRemoteCmds = [];
+            onlineRtt = 0;
+            onlineNetState = "AI \u4EE3\u6253";
+            ui.toast("\u5BF9\u624B\u6389\u7EBF\uFF1AAI \u4E34\u65F6\u63A5\u7BA1\uFF0C\u7B49\u5F85\u91CD\u8FDE");
+            updateOnlineHud();
+          }
+        },
+        onError: onlineHandleError
+      });
+      onlineSession.create().then((code) => onlineRoomCode(code, false)).catch((err) => {
+        onlineStatus(String(err?.message ?? err));
+        btn.disabled = false;
+      });
+    });
+    modal.querySelector("#online-join")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("online-code-input");
+      const code = (input?.value ?? "").toUpperCase().trim();
+      if (code.length !== 4) {
+        onlineStatus("\u8BF7\u8F93\u5165 4 \u4F4D\u623F\u95F4\u7801");
+        return;
+      }
+      e.currentTarget.disabled = true;
+      document.getElementById("online-connect-view")?.classList.add("hidden");
+      document.getElementById("online-room-view")?.classList.remove("hidden");
+      onlineHost = false;
+      onlineMyHero = onlineClientHero;
+      onlineRenderPicks();
+      onlineSession = new OnlineDuel("client", {
+        onStatus: onlineStatus,
+        onConnected: () => {
+          onlineConnected = true;
+          onlineStatus("\u5DF2\u8FDE\u63A5\uFF0C\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB");
+          onlineSession?.send({ t: "pick", hero: onlineClientHero });
+          onlineRenderPicks();
+        },
+        onData: onlineHandleData,
+        onClosed: (reason) => {
+          onlineStatus(reason);
+          if (onlineActive) {
+            onlineConnected = false;
+            onlineRtt = 0;
+            onlineNetState = "\u7B49\u5F85\u91CD\u8FDE";
+            updateOnlineHud();
+            if (!onlineReconnecting) onlineScheduleReconnect();
+          }
+        },
+        onError: onlineHandleError
+      });
+      onlineSession.join(code).then(() => onlineRoomCode(code, false)).catch((err) => {
+        onlineStatus(String(err?.message ?? err));
+        e.currentTarget.disabled = false;
+      });
+    });
+    modal.querySelector("#online-begin")?.addEventListener("click", () => {
+      if (!onlineHost || !onlineSession || !onlineConnected) return;
+      const seed = Math.floor(Math.random() * 1e9);
+      onlineSession.send({ t: "start", seed, hostHero: onlineHostHero, clientHero: onlineClientHero });
+      startOnlineWorld(seed, onlineHostHero, onlineClientHero);
+    });
+    modal.querySelector("#online-code-input")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") modal.querySelector("#online-join")?.click();
+    });
+  }
+  function roomStatus(text) {
+    const el = document.getElementById("room3-status");
+    if (el) el.textContent = text;
+  }
+  function closeRoom() {
+    if (roomTimer) {
+      window.clearInterval(roomTimer);
+      roomTimer = 0;
+    }
+    if (roomInputTimer) {
+      window.clearInterval(roomInputTimer);
+      roomInputTimer = 0;
+    }
+    if (roomWatchdogTimer) {
+      window.clearInterval(roomWatchdogTimer);
+      roomWatchdogTimer = 0;
+    }
+    roomActive = false;
+    roomStarting = false;
+    roomHost = false;
+    room?.close();
+    room = null;
+    roomPlayers = [];
+    roomHumanUnits.clear();
+    roomRemote.clear();
+    roomLocalCmds = [];
+    roomReady.clear();
+    roomConfig = null;
+    roomLastTickAt = 0;
+    document.body.classList.remove("online-mode");
+    document.getElementById("online-hud")?.classList.add("hidden");
+  }
+  function roomRenderLobby() {
+    const box = document.getElementById("room3-players");
+    if (!box) return;
+    const humans = roomPlayers;
+    const slots = [];
+    for (const p of humans) slots.push(p);
+    while (slots.length < 6) slots.push(null);
+    box.innerHTML = slots.map((p, i) => p ? `<div class="room-slot ${p.team} ${p.id === room?.localId ? "me" : ""}"><span>${i + 1}</span><b>${p.host ? "\u623F\u4E3B" : p.name}${p.connected ? "" : " \xB7 \u6389\u7EBF"}${p.id === room?.localId ? " \xB7 \u4F60" : ""}</b><em>${p.team === "student" ? "\u5B66\u751F" : "\u6559\u5E08"}</em><strong>${HERO_LIST.find((h) => h.id === p.hero)?.name ?? p.hero}</strong></div>` : `<div class="room-slot empty"><span>${i + 1}</span><b>AI \u8865\u4F4D</b><em>\u2014</em><strong>\u2014</strong></div>`).join("");
+    const count = document.getElementById("room3-count");
+    if (count) count.textContent = `${humans.length} / 6 \u771F\u4EBA \xB7 \u7A7A\u4F4D AI \u8865\u6EE1 3v3`;
+    const start = document.getElementById("room3-start");
+    if (start) start.disabled = humans.length < 2;
+    const me = humans.find((p) => p.id === room?.localId);
+    if (me) {
+      roomLocalTeam = me.team;
+      roomLocalHero = me.hero;
+      document.querySelectorAll("#room3-team [data-team]").forEach((b) => b.classList.toggle("active", b.dataset.team === me.team));
+      const sel = document.getElementById("room3-hero");
+      if (sel) {
+        const list = HERO_LIST.filter((h) => h.team === me.team);
+        sel.innerHTML = list.map((h) => `<option value="${h.id}" ${h.id === me.hero ? "selected" : ""}>${h.name} \xB7 ${h.roleLabel}</option>`).join("");
+      }
+    }
+    roomStatus(roomHost ? "\u4F60\u662F\u623F\u4E3B\uFF0C\u81F3\u5C11 2 \u540D\u771F\u4EBA\u540E\u5F00\u59CB" : "\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB");
+  }
+  function roomChoose(team, hero) {
+    if (!room) return;
+    const t = team ?? roomLocalTeam;
+    const h = hero ?? roomLocalHero;
+    if (roomHost) {
+      room.setTeam(room.localId, t);
+      room.setHero(room.localId, h);
+      roomRenderLobby();
+    } else {
+      roomLocalTeam = t;
+      roomLocalHero = h;
+      room.send({ t: "choose", team: t, hero: h });
+      roomRenderLobby();
+      roomStatus("\u5DF2\u63D0\u4EA4\u9009\u62E9\uFF0C\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB");
+    }
+  }
+  function roomApplyHumans(list, localId) {
+    if (!world) return;
+    for (const h of list) {
+      const u = roomHumanUnits.get(String(h.id));
+      if (!u) continue;
+      const inp = sanitizeOnlineInput(h.input);
+      u.netInput = inp;
+      u.netCommands = Array.isArray(h.cmds) ? h.cmds : [];
+      if (String(h.id) === localId) world.input = { ...inp };
+    }
+  }
+  function roomFinish() {
+    if (!roomActive) return;
+    roomActive = false;
+    if (roomTimer) {
+      window.clearInterval(roomTimer);
+      roomTimer = 0;
+    }
+    if (roomInputTimer) {
+      window.clearInterval(roomInputTimer);
+      roomInputTimer = 0;
+    }
+    if (roomWatchdogTimer) {
+      window.clearInterval(roomWatchdogTimer);
+      roomWatchdogTimer = 0;
+    }
+    document.getElementById("online-hud")?.classList.add("hidden");
+    document.body.classList.remove("online-mode");
+    if (roomTimer) {
+      window.clearInterval(roomTimer);
+      roomTimer = 0;
+    }
+    if (roomInputTimer) {
+      window.clearInterval(roomInputTimer);
+      roomInputTimer = 0;
+    }
+    room?.broadcast({ t: "end" });
+  }
+  function roomBotTick(id) {
+    const u = roomHumanUnits.get(id);
+    if (!u || u.dead || !world) return { id, input: { ...zeroInput }, cmds: [] };
+    const enemies = world.units.filter((x) => !x.dead && x.team !== u.team && (x.kind === "hero" || x.kind === "minion"));
+    enemies.sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos));
+    const t = enemies[0];
+    if (!t) return { id, input: { ...zeroInput, aimX: u.pos.x, aimY: u.pos.y }, cmds: [] };
+    const d = dist(u.pos, t.pos);
+    const dir = d > 1 ? { x: (t.pos.x - u.pos.x) / d, y: (t.pos.y - u.pos.y) / d } : { x: 0, y: 0 };
+    const cmds = [];
+    const ready = (slot) => {
+      const a = u.abilities?.[slot];
+      return !!a && a.rank > 0 && a.cdUntil <= world.time && u.mp >= a.def.mana;
+    };
+    if (ready("q") && d < 250) cmds.push({ type: "cast", slot: "q", aim: { ...t.pos } });
+    else if (ready("e") && d < 430 && d > 120) cmds.push({ type: "cast", slot: "e", aim: { ...t.pos } });
+    else if (ready("r") && d < 480) cmds.push({ type: "cast", slot: "r", aim: { ...t.pos } });
+    else if (ready("t") && d < 330) cmds.push({ type: "cast", slot: "t", aim: { ...t.pos } });
+    const want = d > u.base.range + 40 ? 1 : -0.35;
+    return {
+      id,
+      input: {
+        moveX: dir.x * want,
+        moveY: dir.y * want,
+        aimX: t.pos.x,
+        aimY: t.pos.y
+      },
+      cmds
+    };
+  }
+  function roomStartHostLoop() {
+    if (!room || !roomConfig) return;
+    const cfg = roomConfig;
+    if (roomTimer) window.clearInterval(roomTimer);
+    roomTimer = window.setInterval(() => {
+      if (!roomActive || !world || !room) return;
+      if (world.state !== "playing") {
+        roomFinish();
+        return;
+      }
+      const now = Date.now();
+      let changed = false;
+      for (const p of roomPlayers) {
+        if (p.host || !p.connected) continue;
+        const seen = roomLastSeen.get(p.id) ?? now;
+        if (now - seen > 8e3) {
+          p.connected = false;
+          changed = true;
+        }
+      }
+      if (changed) {
+        room.broadcastLobby();
+        roomStatus("\u6709\u73A9\u5BB6\u6389\u7EBF\uFF0CAI \u63A5\u7BA1\u4E2D");
+      }
+      const n = ++roomTick;
+      const humans = cfg.humans.map((h) => {
+        if (h.id === cfg.hostId) return { id: h.id, input: { ...world?.input ?? zeroInput }, cmds: roomLocalCmds.splice(0) };
+        const p = roomPlayers.find((x) => x.id === h.id);
+        if (!p || !p.connected) return roomBotTick(h.id);
+        const r = roomRemote.get(h.id);
+        return { id: h.id, input: r ? { ...r.input } : { ...zeroInput }, cmds: r ? r.cmds.splice(0) : [] };
+      });
+      roomApplyHumans(humans, cfg.hostId);
+      step(world, DT);
+      drainEvents(world);
+      const hash = onlineHash(world);
+      roomHistory.push({ n, humans, hash });
+      if (roomHistory.length > 3e3) roomHistory.shift();
+      room.broadcast({ t: "tick", n, humans, hash });
+      if (world.state !== "playing") roomFinish();
+    }, 33);
+  }
+  function roomStartClientInput() {
+    if (roomInputTimer) window.clearInterval(roomInputTimer);
+    if (roomWatchdogTimer) window.clearInterval(roomWatchdogTimer);
+    roomInputTimer = window.setInterval(() => {
+      if (!roomActive || !world || !room || !roomConfig) return;
+      room.send({ t: "input", id: room.localId, input: { ...world.input }, cmds: roomLocalCmds.splice(0) });
+    }, 33);
+    roomWatchdogTimer = window.setInterval(() => {
+      if (!roomActive || roomHost || roomReconnecting) return;
+      if (roomLastTickAt && Date.now() - roomLastTickAt > 5e3) roomBeginReconnect("\u76F4\u8FDE\u8D85\u65F6");
+    }, 1e3);
+  }
+  function startRoomWorld(config) {
+    if (!room) return;
+    roomConfig = config;
+    roomStarting = true;
+    const hostHuman = config.humans.find((h) => h.id === config.hostId) ?? config.humans[0];
+    const hostTeam = hostHuman.team;
+    const allies = config.humans.filter((h) => h.team === hostTeam && h.id !== hostHuman.id).map((h) => h.hero);
+    const enemies = config.humans.filter((h) => h.team !== hostTeam).map((h) => h.hero);
+    pendingTeamSize = 3;
+    quickPending = false;
+    startMatch(hostTeam, hostHuman.hero, config.seed, void 0, allies, enemies);
+    roomStarting = false;
+    if (!world) {
+      roomStatus("\u4E16\u754C\u521D\u59CB\u5316\u5931\u8D25");
+      return;
+    }
+    roomHumanUnits.clear();
+    for (const h of config.humans) {
+      const u = world.units.find((x) => x.kind === "hero" && x.team === h.team && x.heroId === h.hero);
+      if (!u) {
+        roomStatus(`\u627E\u4E0D\u5230\u82F1\u96C4 ${h.hero}`);
+        return;
+      }
+      roomHumanUnits.set(h.id, u);
+      u.ai = false;
+      u.isPlayer = false;
+      u.netInput = { ...zeroInput };
+      u.netCommands = [];
+    }
+    roomConfig = config;
+    roomLocalId = room.localId;
+    roomTick = 0;
+    roomLastTick = 0;
+    roomHistory = [];
+    roomLastSeen.clear();
+    roomLastTickAt = Date.now();
+    roomLocalCmds = [];
+    roomRemote.clear();
+    roomReady.clear();
+    const localHuman = config.humans.find((h) => h.id === room?.localId) ?? config.humans[0];
+    const localUnit = roomHumanUnits.get(localHuman.id);
+    if (localUnit) {
+      localUnit.isPlayer = true;
+      world.playerId = localUnit.id;
+      world.playerTeam = localUnit.team;
+      world.input = { ...zeroInput };
+      ui.setHero(localUnit);
+      camera.x = localUnit.pos.x;
+      camera.y = localUnit.pos.y;
+    }
+    world.config.talents = false;
+    roomActive = true;
+    onlineCode = room.code;
+    onlineHost = roomHost;
+    onlineNetState = "\u540C\u6B65";
+    onlineTransport = "P2P";
+    document.body.classList.add("online-mode");
+    document.getElementById("online-hud")?.classList.remove("hidden");
+    updateOnlineHud();
+    ui.updateHud(world);
+    document.getElementById("room3-modal")?.remove();
+    ui.announce(roomHost ? "3v3 \u623F\u95F4\uFF1A\u4F60\u662F\u623F\u4E3B" : "3v3 \u623F\u95F4\uFF1A\u5DF2\u8FDB\u5165\u5BF9\u5C40");
+    if (roomHost) {
+      roomReady.add(room.localId);
+      roomStatus("\u7B49\u5F85\u5176\u4ED6\u73A9\u5BB6\u8F7D\u5165\u2026");
+    } else {
+      room.send({ t: "ready", id: room.localId });
+      roomStartClientInput();
+    }
+  }
+  function roomHandleData(data) {
+    if (!data || typeof data !== "object") return;
+    if (data.t === "lobby") {
+      roomPlayers = Array.isArray(data.players) ? data.players : [];
+      roomRenderLobby();
+    } else if (data.t === "start") {
+      startRoomWorld(data.config);
+    } else if (data.t === "ready" && roomHost) {
+      roomLastSeen.set(String(data.id), Date.now());
+      roomReady.add(String(data.id));
+      if (roomConfig && roomReady.size >= roomConfig.humans.length) roomStartHostLoop();
+    } else if (data.t === "input" && roomHost) {
+      const id = String(data.id);
+      roomLastSeen.set(id, Date.now());
+      const rp = roomPlayers.find((x) => x.id === id);
+      if (rp && !rp.connected) {
+        rp.connected = true;
+        room?.broadcastLobby();
+      }
+      roomRemote.set(id, { input: sanitizeOnlineInput(data.input), cmds: Array.isArray(data.cmds) ? data.cmds : [] });
+    } else if (data.t === "resume" && roomHost && roomActive) {
+      const id = String(data.id);
+      const p = roomPlayers.find((x) => x.id === id);
+      if (p) {
+        p.connected = true;
+        roomLastSeen.set(id, Date.now());
+      }
+      const last2 = Number(data.last) || 0;
+      const ticks = roomHistory.filter((t) => t.n > last2);
+      room?.sendTo(id, { t: "resume", ticks, done: true });
+      room?.broadcastLobby();
+      roomStatus(`${p?.name ?? "\u73A9\u5BB6"} \u5DF2\u91CD\u8FDE\uFF0C\u6B63\u5728\u540C\u6B65\u8FDB\u5EA6\u2026`);
+    } else if (data.t === "resume" && !roomHost && roomActive && world) {
+      const ticks = Array.isArray(data.ticks) ? data.ticks : [];
+      for (const tk of ticks) {
+        if (Number(tk.n) <= roomLastTick) continue;
+        roomLastTick = Number(tk.n);
+        roomApplyHumans(Array.isArray(tk.humans) ? tk.humans : [], room?.localId ?? roomLocalId);
+        step(world, DT);
+        drainEvents(world);
+      }
+      onlineNetState = "\u540C\u6B65";
+      roomReconnecting = false;
+      roomLastTickAt = Date.now();
+      roomStartClientInput();
+      ui.updateHud(world);
+      roomStatus("\u5DF2\u91CD\u8FDE\uFF0C\u7EE7\u7EED\u5BF9\u5C40");
+    } else if (data.t === "tick" && !roomHost && roomActive && world) {
+      const n = Number(data.n);
+      if (n <= roomLastTick) return;
+      if (roomLastTick > 0 && n > roomLastTick + 1) {
+        room?.send({ t: "resume", id: roomLocalId, last: roomLastTick });
+        roomStatus("\u7F51\u7EDC\u6296\u52A8\uFF0C\u6B63\u5728\u540C\u6B65\u2026");
+        return;
+      }
+      roomLastTick = n;
+      roomLastTickAt = Date.now();
+      roomApplyHumans(Array.isArray(data.humans) ? data.humans : [], room?.localId ?? "");
+      step(world, DT);
+      drainEvents(world);
+      ui.updateHud(world);
+      if (world.state !== "playing") roomFinish();
+    } else if (data.t === "end" && !roomHost && roomActive) {
+      roomFinish();
+    }
+  }
+  function roomClientCallbacks() {
+    return {
+      onStatus: roomStatus,
+      onLobby: (players) => {
+        roomPlayers = players;
+        roomRenderLobby();
+      },
+      onStart: startRoomWorld,
+      onData: roomHandleData,
+      onClosed: (reason) => {
+        if (roomActive) roomBeginReconnect(reason);
+        else roomStatus(reason);
+      },
+      onError: (text) => roomStatus(text),
+      onConnected: () => {
+      }
+    };
+  }
+  function roomBeginReconnect(reason = "\u8FDE\u63A5\u65AD\u5F00") {
+    if (roomHost || !roomActive || roomReconnecting) return;
+    if (roomInputTimer) {
+      window.clearInterval(roomInputTimer);
+      roomInputTimer = 0;
+    }
+    roomReconnecting = true;
+    roomReconnectAttempts = 0;
+    roomStatus(`${reason}\uFF0C\u6B63\u5728\u91CD\u8FDE\u2026`);
+    onlineNetState = "\u91CD\u8FDE\u4E2D";
+    const tryOnce = () => {
+      if (!roomActive || roomHost) {
+        roomReconnecting = false;
+        return;
+      }
+      if (!room || !room.code) {
+        roomReconnecting = false;
+        return;
+      }
+      const code = room.code;
+      roomReconnectAttempts++;
+      if (roomReconnectAttempts > 36) {
+        roomReconnecting = false;
+        onlineNetState = "\u65AD\u5F00";
+        roomStatus("\u91CD\u8FDE\u5931\u8D25\uFF0C\u8BF7\u9000\u51FA\u91CD\u5F00\u623F\u95F4");
+        return;
+      }
+      if (roomReconnectTimer) window.clearTimeout(roomReconnectTimer);
+      roomReconnectTimer = window.setTimeout(() => {
+        if (!roomActive) {
+          roomReconnecting = false;
+          return;
+        }
+        const old = room;
+        try {
+          old?.close();
+        } catch {
+        }
+        room = new OnlineRoom("client", roomClientCallbacks(), "\u73A9\u5BB6", roomLocalId);
+        roomStatus(`\u91CD\u8FDE\u4E2D ${roomReconnectAttempts} / 36\u2026`);
+        room.join(code).then(() => {
+          roomReconnecting = false;
+          onlineNetState = "\u540C\u6B65";
+          room?.send({ t: "resume", id: roomLocalId, last: roomLastTick });
+          roomStartClientInput();
+          roomStatus("\u5DF2\u91CD\u8FDE\uFF0C\u6B63\u5728\u56DE\u653E\u2026");
+        }).catch(() => {
+          if (roomReconnectAttempts < 36) tryOnce();
+          else {
+            roomReconnecting = false;
+            roomStatus("\u91CD\u8FDE\u5931\u8D25");
+          }
+        });
+      }, 1600);
+    };
+    tryOnce();
+  }
+  function showRoomModal() {
+    if (document.getElementById("room3-modal")) return;
+    const modal = document.createElement("div");
+    modal.id = "room3-modal";
+    modal.className = "modal";
+    modal.innerHTML = `
+    <div class="sheet wide room-sheet">
+      <div class="sheet-head"><div><h3>\u8054\u673A 3v3</h3><p>2\u20136 \u540D\u771F\u4EBA \xB7 \u81EA\u7531\u9009\u8FB9 \xB7 \u7A7A\u4F4D AI \u8865\u6EE1</p></div><button id="room3-close">\xD7</button></div>
+      <div id="room3-connect">
+        <button id="room3-create" class="btn primary">\u521B\u5EFA\u623F\u95F4</button>
+        <div class="online-or">\u6216</div>
+        <div class="online-join-row"><input id="room3-code" maxlength="4" placeholder="4 \u4F4D\u623F\u95F4\u7801" /><button id="room3-join" class="btn ghost">\u52A0\u5165</button></div>
+      </div>
+      <div id="room3-room" class="hidden">
+        <div class="online-code-wrap"><span>\u623F\u95F4\u7801</span><b id="room3-code-label">----</b></div>
+        <div id="room3-count" class="tiny">0 / 6 \u771F\u4EBA</div>
+        <div id="room3-players" class="room-players"></div>
+        <div class="room-choice">
+          <div id="room3-team" class="room-team"><button data-team="student" class="active">\u5B66\u751F</button><button data-team="teacher">\u6559\u5E08</button></div>
+          <select id="room3-hero"></select>
+        </div>
+        <div id="room3-status" class="online-status">\u6B63\u5728\u8FDE\u63A5\u2026</div>
+        <button id="room3-start" class="btn primary hidden">\u5F00\u59CB 3v3</button>
+        <button id="room3-exit" class="btn ghost room-exit">\u9000\u51FA\u623F\u95F4</button>
+      </div>
+    </div>`;
+    document.body.appendChild(modal);
+    modal.querySelector("#room3-close")?.addEventListener("click", () => {
+      modal.remove();
+      if (!roomActive) closeRoom();
+    });
+    modal.querySelector("#room3-exit")?.addEventListener("click", () => {
+      modal.remove();
+      closeRoom();
+    });
+    modal.addEventListener("pointerdown", (e) => {
+      if (e.target === modal) {
+        modal.remove();
+        if (!roomActive) closeRoom();
+      }
+    });
+    modal.querySelector("#room3-create")?.addEventListener("click", () => {
+      document.getElementById("room3-connect")?.classList.add("hidden");
+      document.getElementById("room3-room")?.classList.remove("hidden");
+      roomHost = true;
+      roomLocalId = "host";
+      room = new OnlineRoom("host", {
+        onStatus: roomStatus,
+        onLobby: (players) => {
+          roomPlayers = players;
+          roomRenderLobby();
+        },
+        onStart: startRoomWorld,
+        onData: roomHandleData,
+        onClosed: (reason) => {
+          roomStatus(reason);
+          if (roomActive) roomFinish();
+        },
+        onError: (text) => roomStatus(text),
+        onConnected: () => roomStatus("\u6709\u73A9\u5BB6\u52A0\u5165")
+      }, "\u623F\u4E3B");
+      room.create().then((code) => {
+        const el = document.getElementById("room3-code-label");
+        if (el) el.textContent = code;
+        document.getElementById("room3-start")?.classList.remove("hidden");
+      }).catch(() => {
+      });
+    });
+    modal.querySelector("#room3-join")?.addEventListener("click", () => {
+      const code = (document.getElementById("room3-code")?.value ?? "").toUpperCase().trim();
+      if (code.length !== 4) {
+        roomStatus("\u8BF7\u8F93\u5165 4 \u4F4D\u623F\u95F4\u7801");
+        return;
+      }
+      document.getElementById("room3-connect")?.classList.add("hidden");
+      document.getElementById("room3-room")?.classList.remove("hidden");
+      roomHost = false;
+      roomLocalId = "";
+      room = new OnlineRoom("client", roomClientCallbacks(), "\u73A9\u5BB6");
+      roomLocalId = room.localId;
+      room.join(code).then(() => {
+        const el = document.getElementById("room3-code-label");
+        if (el) el.textContent = code;
+        roomStatus("\u5DF2\u52A0\u5165\uFF0C\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB");
+        roomRenderLobby();
+      }).catch((err) => roomStatus(String(err?.message ?? err)));
+    });
+    modal.querySelector("#room3-start")?.addEventListener("click", () => {
+      if (!room || !roomHost) return;
+      if (room.players.length < 2) {
+        roomStatus("\u81F3\u5C11\u9700\u8981 2 \u540D\u771F\u4EBA");
+        return;
+      }
+      const cfg = room.start();
+      if (!cfg) {
+        roomStatus("\u65E0\u6CD5\u5F00\u59CB");
+        return;
+      }
+      startRoomWorld(cfg);
+    });
+    modal.querySelectorAll("#room3-team [data-team]").forEach((b) => {
+      b.addEventListener("click", () => roomChoose(b.dataset.team, roomLocalHero));
+    });
+    modal.querySelector("#room3-hero")?.addEventListener("change", (e) => roomChoose(roomLocalTeam, e.target.value));
+  }
+  function roomQueue(cmd) {
+    if (!roomActive) return false;
+    roomLocalCmds.push(cmd);
+    return true;
   }
   function startTutorial() {
     quickPending = false;
@@ -12691,15 +15670,19 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     const aim = screenToWorld(camera, mouse.x, mouse.y, cssW, cssH);
     const slot = code === km.q ? "q" : code === km.e ? "e" : code === km.r ? "r" : code === km.t ? "t" : null;
     if (slot) {
+      if (onlineQueue({ type: "cast", slot, aim }) || roomQueue({ type: "cast", slot, aim })) return;
       if (slot === "r" && p.heroId === "chengyaojin") {
         tryCast(world, p, "r", aim);
       } else {
         world.queued.push({ type: "cast", slot, aim });
       }
     } else if (code === km.recall) {
+      if (onlineQueue({ type: "recall" }) || roomQueue({ type: "recall" })) return;
       world.queued.push({ type: "recall" });
     } else if (/^Digit[1-6]$/.test(code)) {
-      useItem(world, p, Number(code.slice(5)) - 1);
+      const itemSlot = Number(code.slice(5)) - 1;
+      if (onlineQueue({ type: "item", slot: itemSlot }) || roomQueue({ type: "item", slot: itemSlot })) return;
+      useItem(world, p, itemSlot);
     }
   });
   window.addEventListener("keyup", (e) => {
@@ -12716,6 +15699,10 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     else if (code === km.right) moveHeld.right = false;
     if (e.key === "Alt" || code === "AltLeft" || code === "AltRight") keys.delete("alt");
     if (code === km.r && world) {
+      if (onlineActive) {
+        onlineQueue({ type: "release" });
+        return;
+      }
       const p = playerOf(world);
       if (p?.channel?.hold) releaseChannel(world, p);
     }
@@ -12998,6 +15985,39 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     });
     applyTouchLayout(readTouchLayout());
   }
+  function useMobileItem() {
+    if (!world || paused) return;
+    const p = playerOf(world);
+    if (!p) return;
+    const activeSlots = (p.itemIds ?? []).map((id, slot) => ({ slot, def: ITEM_MAP[id] })).filter((x) => !!x.def?.active);
+    if (!activeSlots.length) {
+      ui.toast("\u6CA1\u6709\u4E3B\u52A8\u88C5\u5907");
+      return;
+    }
+    let chosen = -1;
+    let chosenIdx = -1;
+    for (let i = 0; i < activeSlots.length; i++) {
+      const idx = (touchItemCursor + i) % activeSlots.length;
+      const slot = activeSlots[idx].slot;
+      if ((p.itemCds?.[slot] ?? 0) <= world.time) {
+        chosen = slot;
+        chosenIdx = idx;
+        break;
+      }
+    }
+    if (chosen < 0) {
+      ui.toast("\u4E3B\u52A8\u88C5\u5907\u90FD\u5728\u51B7\u5374");
+      return;
+    }
+    touchItemCursor = (chosenIdx + 1) % activeSlots.length;
+    const def = ITEM_MAP[p.itemIds[chosen]];
+    if (onlineQueue({ type: "item", slot: chosen }) || roomQueue({ type: "item", slot: chosen })) {
+      ui.toast(`\u4F7F\u7528 ${def.name}`);
+      return;
+    }
+    useItem(world, p, chosen);
+    ui.toast(`\u4F7F\u7528 ${def.name}`);
+  }
   function bindTouchControls() {
     const joy = document.getElementById("joystick");
     const knob = document.getElementById("joystick-knob");
@@ -13057,11 +16077,16 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
         const p = playerOf(world);
         if (!p) return;
         const aim = touchAim(p, slot);
+        if (onlineQueue({ type: "cast", slot, aim }) || roomQueue({ type: "cast", slot, aim })) return;
         if (slot === "r" && p.heroId === "chengyaojin") tryCast(world, p, "r", aim);
         else world.queued.push({ type: "cast", slot, aim });
       });
       const release = () => {
         if (!world) return;
+        if (onlineActive) {
+          onlineQueue({ type: "release" });
+          return;
+        }
         const p = playerOf(world);
         if (p?.channel?.hold) releaseChannel(world, p);
       };
@@ -13090,16 +16115,20 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
       if (shopOpen) toggleShop(false);
       else if (!paused) toggleShop(true);
     });
+    onTap("touch-ranges", () => {
+      touchTowerRanges = !touchTowerRanges;
+      const btn = document.getElementById("touch-ranges");
+      btn?.classList.toggle("active", touchTowerRanges);
+      btn?.setAttribute("aria-pressed", String(touchTowerRanges));
+      ui.toast(touchTowerRanges ? "\u663E\u793A\u5168\u90E8\u5854\u8303\u56F4" : "\u53EA\u663E\u793A\u9644\u8FD1\u5854\u8303\u56F4");
+    });
     onTap("touch-recall", () => {
       if (!world || paused) return;
+      if (onlineQueue({ type: "recall" }) || roomQueue({ type: "recall" })) return;
       world.queued.push({ type: "recall" });
     });
     onTap("touch-item", () => {
-      if (!world || paused) return;
-      const p = playerOf(world);
-      const btn = document.getElementById("touch-item");
-      const slot = Number(btn?.dataset.slot);
-      if (p && Number.isFinite(slot)) useItem(world, p, slot);
+      useMobileItem();
     });
     canvas.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "touch") return;
@@ -14185,6 +17214,7 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     });
   }
   function boot() {
+    preventMobilePageZoom();
     document.getElementById("tutorial-skip")?.addEventListener("click", () => quitToTitle());
     if (params.get("guide") === "1") setTimeout(() => ui.showHowTo(true), 300);
     if (params.get("layoutedit") === "1") setTimeout(startTouchLayout, 500);
@@ -14193,6 +17223,10 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     const scene = params.get("scene");
     if (selftestActive) {
       runSelftest();
+      return;
+    }
+    if (scene === "duel") {
+      startDuel(params.get("hero") || "messi");
       return;
     }
     if (scene === "match") {
@@ -14354,7 +17388,61 @@ body.mobile #quick-badge { top: calc(env(safe-area-inset-top, 0px) + 46px); font
     step: (n = 1) => {
       for (let i = 0; i < n && world; i++) step(world, DT);
     },
-    errors: () => errors
+    errors: () => errors,
+    room: {
+      get active() {
+        return roomActive;
+      },
+      get host() {
+        return roomHost;
+      },
+      get localId() {
+        return room?.localId ?? "";
+      },
+      get config() {
+        return roomConfig;
+      },
+      get last() {
+        return roomLastTick;
+      },
+      get tick() {
+        return roomTick;
+      },
+      get reconnecting() {
+        return roomReconnecting;
+      },
+      get history() {
+        return roomHistory.length;
+      },
+      units: () => [...roomHumanUnits.entries()].map(([id, u]) => ({ id, team: u.team, hero: u.heroId, isPlayer: !!u.isPlayer })),
+      drop: () => {
+        room?.abort?.();
+      }
+    },
+    online: {
+      get active() {
+        return onlineActive;
+      },
+      get host() {
+        return onlineHost;
+      },
+      get tick() {
+        return onlineTick;
+      },
+      get last() {
+        return onlineLastAppliedTick;
+      },
+      get state() {
+        return onlineNetState;
+      },
+      get connected() {
+        return onlineConnected;
+      },
+      drop: () => {
+        const c = onlineSession?.conn;
+        c?.close();
+      }
+    }
   };
   window.addEventListener("pointerdown", () => initAudio(), { once: true });
   showSplash();

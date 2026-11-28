@@ -978,6 +978,18 @@
   .mini-games-title { font-size: 15px; letter-spacing: 2px; color: var(--gold); }
   .mini-games-sub { font-size: 12.5px; color: var(--muted); }
   .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  /* 「更多」占满一整行，做成横向入口条 */
+  .mini-card.mini-card-more {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    border-style: dashed;
+  }
+  .mini-card-more .mini-name { color: var(--cyan); }
+  .mini-card-more .mini-name { min-width: 72px; }
+  .mini-card-more .mini-desc { flex: 1; }
   .mini-card {
     display: flex; flex-direction: column; gap: 8px;
     padding: 18px; border: 1px solid var(--border); border-radius: 14px;
@@ -1307,9 +1319,10 @@
   /* ============ 备用入口 ============ */
   .backup-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 18px;
   }
+  @media (max-width: 720px) { .backup-grid { grid-template-columns: 1fr; } }
   .backup-card {
     display: flex;
     flex-direction: column;
@@ -2171,6 +2184,11 @@
             <span class="mini-desc" data-i18n="mg_ling_d">校园 3v3 单机 MOBA · 草稿纸手绘风</span>
             <span class="mini-go">→</span>
           </a>
+          <a class="mini-card mini-card-more" href="games.html" target="_blank" rel="noopener">
+            <span class="mini-name" data-i18n="mg_more">更多</span>
+            <span class="mini-desc" data-i18n="mg_more_d">其余小游戏，按清单自动列出</span>
+            <span class="mini-go">→</span>
+          </a>
         </div>
       </div>
     </div>
@@ -2252,7 +2270,7 @@
             <h3 class="board-card-name">SYM<span data-i18n="b_title">桌游</span> · 剑影江湖</h3>
           </div>
           <p class="board-desc" data-i18n="b_desc">双人热座武侠对战 · 五侠客，真气破绽内伤，机关算尽</p>
-          <a href="https://sym12356.github.io/jianying/" target="_blank" rel="noopener" class="btn btn-primary board-btn" id="boardEnterBtn">
+          <a href="jianying/" target="_blank" rel="noopener" class="btn btn-primary board-btn" id="boardEnterBtn">
             <span data-i18n="b_enter">进入剑影江湖</span>
           </a>
         </div>
@@ -2263,7 +2281,7 @@
             <h3 class="board-card-name">爆震空间 · 混沌弹道</h3>
           </div>
           <p class="board-desc" data-i18n="b_desc2">双人热座卡牌战术 · 六种角色，掩体气力，走位射击</p>
-          <a href="https://sym12356.github.io/blast/" target="_blank" rel="noopener" class="btn btn-primary board-btn">
+          <a href="blast/" target="_blank" rel="noopener" class="btn btn-primary board-btn">
             <span data-i18n="b_enter2">进入爆震空间</span>
           </a>
         </div>
@@ -2286,20 +2304,26 @@
   <!-- ============ 备用入口 ============ -->
   <section id="backup">
     <div class="wrap">
-      <div class="sec-no reveal ds-badge-wrap"><span class="ds-badge">04 / BACKUP</span></div>
-      <h2 class="sec-title reveal" data-i18n="bk_title_full">备用</h2>
-      <p class="sec-sub reveal" data-i18n="bk_sub">多条访问线路 · 主站 + 备用镜像</p>
+      <div class="sec-no reveal ds-badge-wrap"><span class="ds-badge">04 / ACCESS</span></div>
+      <h2 class="sec-title reveal" data-i18n="bk_title_full">入口</h2>
+      <p class="sec-sub reveal" data-i18n="bk_sub">主站是短域名 cc.cd，国内可直接访问；GitHub 线路作为备用</p>
       <div class="backup-grid reveal">
         <div class="backup-card">
-          <p class="backup-desc" data-i18n="bk_desc">Cloudflare 镜像线路 · 若本站无法访问，可把下方网址发给朋友作为备选</p>
-          <a href="https://sym12356.sym12356.workers.dev/" target="_blank" rel="noopener" class="btn btn-ghost backup-btn">
-            <span data-i18n="bk_btn">访问 Cloudflare 线路</span>
+          <p class="backup-desc" data-i18n="bk_main_desc">主站 · 短域名 sym12356.cc.cd，国内可直接打开，发给朋友用这个</p>
+          <a href="https://sym12356.cc.cd/" target="_blank" rel="noopener" class="btn btn-primary backup-btn">
+            <span data-i18n="bk_main_btn">访问主站</span>
           </a>
         </div>
         <div class="backup-card">
-          <p class="backup-desc" data-i18n="bk_cc_desc">短域名线路 · 好记的专属网址</p>
-          <a href="https://sym12356.cc.cd/" target="_blank" rel="noopener" class="btn btn-ghost backup-btn">
-            <span data-i18n="bk_cc_btn">访问 cc.cd 线路</span>
+          <p class="backup-desc" data-i18n="bk_gh_desc">备用 · GitHub Pages 原站，内容与主站一致，国内偶尔不稳</p>
+          <a href="https://sym12356.github.io/" target="_blank" rel="noopener" class="btn btn-ghost backup-btn">
+            <span data-i18n="bk_gh_btn">访问 GitHub 线路</span>
+          </a>
+        </div>
+        <div class="backup-card">
+          <p class="backup-desc" data-i18n="bk_wk_desc">备用 · Cloudflare Workers 线路</p>
+          <a href="https://sym12356.sym12356.workers.dev/" target="_blank" rel="noopener" class="btn btn-ghost backup-btn">
+            <span data-i18n="bk_wk_btn">访问 Workers 线路</span>
           </a>
         </div>
       </div>
@@ -2430,7 +2454,7 @@
   </section>
 
   <footer>
-    <p data-i18n="f_made">© 2026 · 用心制作 · Powered by Cloudflare Pages</p>
+    <p data-i18n="f_made">© 2026 · 用心制作 · Powered by GitHub Pages</p>
     <p class="site-stats">
       <span data-i18n="f_stats">访问量</span> <span id="busuanzi_value_site_pv">--</span> · <span data-i18n="f_uv">访客</span> <span id="busuanzi_value_site_uv">--</span>
     </p>
@@ -2566,31 +2590,31 @@
 /* ============ 中英切换 ============ */
 const I18N = {
   'zh': {
-    nav_home: '首页', nav_tags: '标签', nav_game: '游戏', nav_board: '桌游', nav_backup: '备用', nav_links: '友链', nav_gb: '留言板', nav_feed: '动态', nav_contact: '联系',
+    nav_home: '首页', nav_tags: '标签', nav_game: '游戏', nav_board: '桌游', nav_backup: '入口', nav_links: '友链', nav_gb: '留言板', nav_feed: '动态', nav_contact: '联系',
     t_status: '行至水穷处，坐看云起时', t_mission: '探索 · 创造 · 分享',
     clock_fold: '精确时钟',
     t_tags_full: '我的标签',
     tag_code: '编程', tag_game: '游戏', tag_sleep: '睡觉', tag_board: '桌游',
     g_title_full: '游戏', g_tab_xu: '须臾 · 时间感知', g_tab_ttt: '终极井字棋',
-    mg_title: '独立小游戏', mg_sub: '点击进入各自页面游玩', mg_race: '六边形赛车', mg_race_d: '六边形平台上的缩圈竞速，撑到最后', mg_dragon: '火柴人龙之战', mg_dragon_d: '御龙对决 · 故事 / 对战 / 养成，本地存档', mg_ling: '铃响之前', mg_ling_d: '校园 3v3 / 5v5 单机 MOBA · 草稿纸手绘风',
-    xu_sub: '你感知的时间，和真实的时间，差多少？', xu_target: '点击「开始实验」', xu_start: '开始实验',
+    mg_title: '独立小游戏', mg_sub: '点击进入各自页面游玩', mg_race: '六边形赛车', mg_race_d: '六边形平台上的缩圈竞速，撑到最后', mg_dragon: '火柴人龙之战', mg_dragon_d: '御龙对决 · 故事 / 对战 / 养成，本地存档', mg_ling: '铃响之前', mg_ling_d: '校园 3v3 / 5v5 单机 MOBA · 草稿纸手绘风', mg_more: '更多', mg_more_d: '其余小游戏，按清单自动列出', xu_sub: '你感知的时间，和真实的时间，差多少？', xu_target: '点击「开始实验」', xu_start: '开始实验',
     ttt_sub: '九宫格中的九宫格 · 与 AI 对弈，制霸全盘', ttt_rules: '玩法规则',
     ttt_diff: '难度', ttt_easy: '简单模式', ttt_medium: '中等模式', ttt_hard: '困难模式',
     ttt_order: '手序', ttt_first: '先手', ttt_second: '后手', ttt_new: '新游戏', ttt_status: '准备开始',
     b_title: '桌游', b_desc: '《剑影江湖》双人热座武侠对战 · 五侠客，真气破绽内伤，机关算尽', b_enter: '进入剑影江湖',
-    bk_title: '入口', bk_sub: '同站双线路 · GitHub 线路主用，Cloudflare 线路备用',
-    bk_desc: 'Cloudflare 镜像线路 · 若本站无法访问，可把下方网址发给朋友作为备选', bk_btn: '访问 Cloudflare 线路',
-    bk_cc_desc: '短域名线路 · 好记的专属网址', bk_cc_btn: '访问 cc.cd 线路',
+    bk_title: '入口', bk_sub: '主站是短域名 cc.cd，国内可直接访问；GitHub 线路作为备用',
+    bk_main_desc: '主站 · 短域名 sym12356.cc.cd，国内可直接打开，发给朋友用这个', bk_main_btn: '访问主站',
+    bk_gh_desc: '备用 · GitHub Pages 原站，内容与主站一致，国内偶尔不稳', bk_gh_btn: '访问 GitHub 线路',
+    bk_wk_desc: '备用 · Cloudflare Workers 线路', bk_wk_btn: '访问 Workers 线路',
     l_title_full: '友链', l_sub: '一起折腾的朋友们', l_main: '主站', l_blog: '备用 / 博客站',
     c_title: '想认识我吗？', c_email: '邮件联系：', c_btn: '联系我',
-    f_made: '© 2026 · 用心制作 · Powered by Cloudflare Pages', f_stats: '访问量', f_uv: '访客',
+    f_made: '© 2026 · 用心制作 · Powered by GitHub Pages', f_stats: '访问量', f_uv: '访客',
     r1: '棋盘结构：9 个子棋盘组成一个大局，每个子棋盘内有 3×3 格。赢下子棋盘者占得该格。',
     r2: '落子规则：你落在子棋盘的哪一格，对手下一手就必须进入对应编号的子棋盘。',
     r3: '自由选择：若落点对应的子棋盘已被赢下或下满，则改为自由选择任意可下子棋盘。',
     r4: '获胜条件：先在大局上连成三子（横/竖/斜）者获胜；若所有子棋盘下满仍无三连，则平局。',
     r5: '高亮提示：青色发光边框 = 当前必须落子的子棋盘。',
     r6: '难度说明：简单=随机落子；中等=中心优先+抢胜+堵截；困难=Minimax 深度搜索（AI 会谋划三步）。',
-    hero_l1: '行至水穷处', hero_l2: '坐看云起时', scroll_hint: '向下滑动', bk_title_full: '备用',
+    hero_l1: '行至水穷处', hero_l2: '坐看云起时', scroll_hint: '向下滑动', bk_title_full: '入口',
     g_sub: '两个站内直接玩的小游戏，外加三个独立页面小游戏', b_sub: '自研桌游 · 武侠对战 + 战术卡牌', b_desc2: '双人热座卡牌战术 · 六种角色，掩体气力，走位射击', b_enter2: '进入爆震空间',
     gb_title: '留言板', gb_sub: '说点什么吧，我会看到的', gb_login: '登录 / 注册', gb_logout: '退出', gb_send: '发送', gb_placeholder: '写下你的留言…', gb_empty: '还没有留言，来抢沙发！',
     gb_auth_title: '登录 / 注册', gb_username: '用户名', gb_email: '邮箱', gb_pass: '密码', gb_login_btn: '登 录', gb_signup_btn: '注 册', gb_note: '注册需验证邮箱 · 登录后可留言', gb_welcome: '已登录',
@@ -2616,31 +2640,31 @@ const I18N = {
     cl_p1: '更新', cl_title: '日志', cl_sub: '记录每一次成长', cl_more: '展开更多历史', cl_less: '收起'
   },
   'en': {
-    nav_home: 'Home', nav_tags: 'Tags', nav_game: 'Games', nav_board: 'Board', nav_backup: 'Mirror', nav_links: 'Links', nav_gb: 'Guestbook', nav_feed: 'Feed', nav_contact: 'Contact',
+    nav_home: 'Home', nav_tags: 'Tags', nav_game: 'Games', nav_board: 'Board', nav_backup: 'Access', nav_links: 'Links', nav_gb: 'Guestbook', nav_feed: 'Feed', nav_contact: 'Contact',
     t_status: 'When water ends, clouds rise', t_mission: 'Explore · Create · Share',
     clock_fold: 'Precise Clock',
     t_tags_full: 'My Tags',
     tag_code: 'Coding', tag_game: 'Gaming', tag_sleep: 'Sleeping', tag_board: 'Board Games',
     g_title_full: 'Games', g_tab_xu: 'Moment · Time Sense', g_tab_ttt: 'Ultimate Tic-Tac-Toe',
-    mg_title: 'Standalone games', mg_sub: 'Each opens its own page', mg_race: 'Hex Racing', mg_race_d: 'Shrink-zone racing on a hex platform - be the last one standing', mg_dragon: 'Matchstick Dragon War', mg_dragon_d: 'Dragon duels - story / versus / upgrades, local save', mg_ling: 'Before the Bell', mg_ling_d: 'Campus 3v3 / 5v5 single-player MOBA - sketchbook style',
-    xu_sub: 'How far is your sense of time from real time?', xu_target: 'Click to start', xu_start: 'Start',
+    mg_title: 'Standalone games', mg_sub: 'Each opens its own page', mg_race: 'Hex Racing', mg_race_d: 'Shrink-zone racing on a hex platform - be the last one standing', mg_dragon: 'Matchstick Dragon War', mg_dragon_d: 'Dragon duels - story / versus / upgrades, local save', mg_ling: 'Before the Bell', mg_ling_d: 'Campus 3v3 / 5v5 single-player MOBA - sketchbook style', mg_more: 'More', mg_more_d: 'All the other games, listed from a JSON file', xu_sub: 'How far is your sense of time from real time?', xu_target: 'Click to start', xu_start: 'Start',
     ttt_sub: 'A 9-in-1 tic-tac-toe · Battle the AI, rule the board', ttt_rules: 'Rules',
     ttt_diff: 'Difficulty', ttt_easy: 'Easy', ttt_medium: 'Medium', ttt_hard: 'Hard',
     ttt_order: 'Turn', ttt_first: 'First', ttt_second: 'Second', ttt_new: 'New Game', ttt_status: 'Ready',
     b_title: 'Board', b_desc: 'Sword Shadow Jianghu - a 2-player wuxia duel game with 5 heroes', b_enter: 'Enter Sword Shadow',
-    bk_title: 'Entry', bk_sub: 'Dual lines · GitHub primary, Cloudflare backup',
-    bk_desc: 'Cloudflare mirror · if this site is down, share this URL as an alternative', bk_btn: 'Cloudflare Line',
-    bk_cc_desc: 'Short domain · easy to remember', bk_cc_btn: 'cc.cd Line',
+    bk_title: 'Entry', bk_sub: 'Main site is the cc.cd short domain; GitHub Pages is the backup',
+    bk_main_desc: 'Main site · short domain sym12356.cc.cd, reachable in mainland China', bk_main_btn: 'Open main site',
+    bk_gh_desc: 'Backup · GitHub Pages original, same content, sometimes slow in mainland China', bk_gh_btn: 'GitHub line',
+    bk_wk_desc: 'Backup · Cloudflare Workers line', bk_wk_btn: 'Workers line',
     l_title_full: 'Links', l_sub: 'Friends who tinker together', l_main: 'Main', l_blog: 'Mirror / Blog',
     c_title: 'Want to know me?', c_email: 'Email:', c_btn: 'Contact Me',
-    f_made: '© 2026 · Made with care · Powered by Cloudflare Pages', f_stats: 'Views', f_uv: 'Visitors',
+    f_made: '© 2026 · Made with care · Powered by GitHub Pages', f_stats: 'Views', f_uv: 'Visitors',
     r1: 'Structure: 9 mini-boards form one big board, each with a 3x3 grid. Win a mini-board to claim that cell.',
     r2: 'Placement: wherever you play, your opponent must play in the corresponding mini-board.',
     r3: 'Free choice: if that mini-board is won or full, you may play any available mini-board.',
     r4: 'Win: first to make 3-in-a-row (row/col/diag) on the big board wins; full board with no 3 = draw.',
     r5: 'Highlight: the glowing border marks the mini-board you must play in.',
     r6: 'Difficulty: Easy=random; Medium=center/win/block; Hard=Minimax search (AI plans 3 moves).',
-    hero_l1: 'Where water ends', hero_l2: 'Clouds arise', scroll_hint: 'Scroll down', bk_title_full: 'Mirror',
+    hero_l1: 'Where water ends', hero_l2: 'Clouds arise', scroll_hint: 'Scroll down', bk_title_full: 'Entry',
     g_sub: 'Two games you can play right here, plus three standalone ones', b_sub: 'Our tabletop games - wuxia duel + tactical cards', b_desc2: 'Hot-seat card tactics - 6 classes, cover & focus, move & shoot', b_enter2: 'Enter Blast Space',
     gb_title: 'Guestbook', gb_sub: 'Leave a message - I will see it', gb_login: 'Login / Sign up', gb_logout: 'Logout', gb_send: 'Send', gb_placeholder: 'Write your message…', gb_empty: 'No messages yet - be the first!',
     gb_auth_title: 'Log in / Sign up', gb_username: 'Username', gb_email: 'Email', gb_pass: 'Password', gb_login_btn: 'Log in', gb_signup_btn: 'Sign up', gb_note: 'Verify your email after sign-up - log in to leave messages', gb_welcome: 'Signed in',
@@ -2685,8 +2709,8 @@ const I18N = {
     const boardBtn = document.getElementById('boardEnterBtn');
     if (boardBtn) {
       boardBtn.href = l === 'en'
-        ? 'https://sym12356.github.io/jianying-en/'
-        : 'https://sym12356.github.io/jianying/';
+        ? 'jianying-en/'
+        : 'jianying/';
     }
   }
   btn.addEventListener('click', () => apply(lang === 'zh' ? 'en' : 'zh'));
@@ -4715,6 +4739,7 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   const cl = document.getElementById('clList');
   if (!cl) return;
   const LOGS = [
+    { date: '2026-11-28', ver: 'v3.2', zh: ['主站改为短域名 cc.cd（国内可访问），GitHub Pages 改为备用线路', '入口板块改成三条线路：主站 / GitHub / Workers', '剑影江湖改用相对路径，两个站点各自自包含'], en: ['Main site moved to the cc.cd short domain (reachable in China); GitHub Pages is now the backup', 'Entry section lists three lines: main / GitHub / Workers', 'Jianying uses relative paths so both sites are self-contained'] },
     { date: '2026-11-20', ver: 'v3.1', zh: ['游戏区改版：六边形赛车、火柴人龙之战、铃响之前改为独立小游戏卡片（外链 + 简介）', '游戏链接改为相对路径，方便镜像站使用自己的副本'], en: ['Game section rework: Hex Racing, Matchstick Dragon War and Before the Bell are now standalone link cards', 'Game links switched to relative paths so the mirror site uses its own copies'] },
     { date: '2026-10-30', ver: 'v3.0', zh: ['新增小游戏《铃响之前》：校园 3v3 单机 MOBA，草稿纸手绘风，支持键盘与触屏', '游戏区新增第五个标签，可直接在站内玩（小屏提供全屏按钮）'], en: ['New game "Before the Bell": campus 3v3 single-player MOBA in sketchbook style, keyboard and touch', 'Game section: fifth tab, playable on the site (full-screen button on small screens)'] },
     { date: '2026-09-02', ver: 'v2.9', zh: ['动态广场独立成页（feed.html），导航与页脚可进入', '留言板与动态支持折叠展开'], en: ['Feed moved to its own page (feed.html)', 'Guestbook & feed fold (show 5, expand all)'] },
