@@ -2751,7 +2751,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
             <button id="btn-changelog" class="title-tool">更新日志</button>
             <button id="btn-history" class="title-tool">战绩</button>
           </div>
-          <div class="title-ver">v1.2.0</div>
+          <div class="title-ver">v1.2.1</div>
         </div>
       </div>
     </div>
@@ -3074,7 +3074,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.0</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.1</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -8820,6 +8820,115 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
     }
   };
 
+  // src/onlineSync.ts
+  function snapshotWorld(w, n) {
+    const heroes = w.units.filter((u) => u.kind === "hero").map((u) => ({
+      id: u.id,
+      pos: { ...u.pos },
+      hp: u.hp,
+      maxHp: u.maxHp,
+      mp: u.mp,
+      maxMp: u.maxMp,
+      level: u.level,
+      xp: u.xp,
+      gold: u.gold,
+      kills: u.kills,
+      deaths: u.deaths,
+      assists: u.assists,
+      dead: u.dead,
+      respawnAt: u.respawnAt,
+      deathAt: u.deathAt,
+      shield: u.shield,
+      shieldUntil: u.shieldUntil,
+      buffs: JSON.parse(JSON.stringify(u.buffs ?? [])),
+      abilities: Object.fromEntries(Object.entries(u.abilities ?? {}).map(([slot, st]) => [slot, { rank: st.rank, cdUntil: st.cdUntil }])),
+      channel: u.channel ? JSON.parse(JSON.stringify(u.channel)) : null,
+      dash: u.dash ? { dir: { ...u.dash.dir }, remaining: u.dash.remaining, speed: u.dash.speed, hitIds: [...u.dash.hitIds], data: u.dash.data, kind: u.dash.kind } : null,
+      recallUntil: u.recallUntil ?? 0,
+      recallFrom: u.recallFrom ? { ...u.recallFrom } : null,
+      stealthUntil: u.stealthUntil ?? 0,
+      nextAttack: u.nextAttack ? { ...u.nextAttack } : null,
+      hitCounts: { ...u.hitCounts ?? {} },
+      lastDamaged: (u.lastDamaged ?? []).map((x) => ({ ...x })),
+      itemIds: [...u.itemIds ?? []],
+      itemCds: { ...u.itemCds ?? {} },
+      talents: [...u.talents ?? []],
+      passiveCd: { ...u.passiveCd ?? {} },
+      targetId: u.targetId ?? null,
+      carry: u.carrying ?? 0,
+      carryUntil: u.carryUntil ?? 0,
+      damageDealt: u.damageDealt,
+      base: { ...u.base }
+    }));
+    return {
+      n,
+      time: w.time,
+      state: w.state,
+      winner: w.winner ?? null,
+      kills: { student: w.kills.student, teacher: w.kills.teacher },
+      heroes
+    };
+  }
+  function applyWorldSnapshot(w, s) {
+    if (!s || !Array.isArray(s.heroes)) return;
+    w.time = Number(s.time) || w.time;
+    w.state = s.state === "over" ? "over" : "playing";
+    w.winner = s.winner ?? null;
+    if (s.kills) {
+      w.kills.student = Number(s.kills.student) || 0;
+      w.kills.teacher = Number(s.kills.teacher) || 0;
+    }
+    const byId = new Map(w.units.map((u) => [u.id, u]));
+    for (const h of s.heroes) {
+      const u = byId.get(h.id);
+      if (!u) continue;
+      u.pos = { ...h.pos };
+      u.hp = h.hp;
+      u.maxHp = h.maxHp;
+      u.mp = h.mp;
+      u.maxMp = h.maxMp;
+      u.level = h.level;
+      u.xp = h.xp;
+      u.gold = h.gold;
+      u.kills = h.kills;
+      u.deaths = h.deaths;
+      u.assists = h.assists;
+      u.dead = !!h.dead;
+      u.respawnAt = h.respawnAt;
+      u.deathAt = h.deathAt;
+      u.shield = h.shield;
+      u.shieldUntil = h.shieldUntil;
+      u.buffs = Array.isArray(h.buffs) ? h.buffs : [];
+      if (u.abilities) {
+        for (const slot of ["q", "e", "r", "t"]) {
+          const st = u.abilities[slot];
+          const snap = h.abilities?.[slot];
+          if (st && snap) {
+            st.rank = snap.rank;
+            st.cdUntil = snap.cdUntil;
+          }
+        }
+      }
+      u.channel = h.channel ?? null;
+      u.dash = h.dash ? { dir: { ...h.dash.dir }, remaining: h.dash.remaining, speed: h.dash.speed, hitIds: new Set(h.dash.hitIds ?? []), data: h.dash.data, kind: h.dash.kind } : null;
+      u.recallUntil = h.recallUntil;
+      u.recallFrom = h.recallFrom ?? void 0;
+      u.stealthUntil = h.stealthUntil;
+      u.nextAttack = h.nextAttack ?? null;
+      u.hitCounts = { ...h.hitCounts ?? {} };
+      u.lastDamaged = Array.isArray(h.lastDamaged) ? h.lastDamaged : [];
+      u.itemIds = Array.isArray(h.itemIds) ? [...h.itemIds] : [];
+      u.itemCds = { ...h.itemCds ?? {} };
+      u.talents = Array.isArray(h.talents) ? [...h.talents] : [];
+      u.passiveCd = { ...h.passiveCd ?? {} };
+      u.targetId = h.targetId;
+      u.carrying = h.carry;
+      u.carryUntil = h.carryUntil;
+      u.damageDealt = h.damageDealt;
+      u.base = { ...h.base };
+    }
+  }
+
   // src/render.ts
   function createCamera() {
     return { x: WORLD_W / 2, y: WORLD_H / 2, zoom: 1.15 };
@@ -12309,14 +12418,26 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.2.0";
+  var CURRENT_VERSION = "1.2.1";
   var CHANGELOG = [
+    {
+      version: "1.2.1",
+      date: "2026.12.03",
+      title: "\u8054\u673A\u72B6\u6001\u6821\u51C6",
+      tags: ["\u8054\u673A", "\u4FEE\u590D"],
+      latest: true,
+      items: [
+        "\u623F\u4E3B\u6BCF 30 \u4E2A tick \u53D1\u9001\u82F1\u96C4\u72B6\u6001\u5FEB\u7167\uFF0C\u5BA2\u6237\u7AEF\u81EA\u52A8\u6821\u51C6\u8840\u91CF\u3001\u6B7B\u4EA1\u3001\u91D1\u5E01\u3001\u88C5\u5907\u548C\u6280\u80FD\u51B7\u5374\u3002",
+        "1v1 \u589E\u52A0 tick \u8DF3\u53F7\u68C0\u6D4B\uFF1A\u53D1\u73B0\u6F0F\u5305\u65F6\u8BF7\u6C42\u5FEB\u7167\uFF0C\u4E0D\u518D\u5E26\u7740\u7F3A\u5931\u72B6\u6001\u7EE7\u7EED\u6A21\u62DF\u3002",
+        "3v3 \u589E\u52A0\u5BA2\u6237\u7AEF\u72B6\u6001\u54C8\u5E0C\u68C0\u67E5\u548C\u5FEB\u7167\u7EA0\u504F\uFF0C\u51CF\u5C11\u4E00\u65B9\u5DF2\u7ECF\u7ED3\u675F\u3001\u53E6\u4E00\u65B9\u8FD8\u5728\u6218\u6597\u7684\u60C5\u51B5\u3002",
+        "\u91CD\u8FDE\u56DE\u653E\u7ED3\u675F\u540E\u8865\u53D1\u4E00\u6B21\u72B6\u6001\u5FEB\u7167\uFF0C\u907F\u514D\u91CD\u8FDE\u540E\u7EE7\u7EED\u6CBF\u7528\u65E7\u72B6\u6001\u3002"
+      ]
+    },
     {
       version: "1.2.0",
       date: "2026.12.03",
       title: "\u6218\u7EE9\u4E0E\u6210\u957F",
       tags: ["\u6B63\u5F0F\u7248", "\u6210\u957F"],
-      latest: true,
       items: [
         "\u65B0\u589E\u672C\u5730\u6218\u7EE9\uFF1A\u6700\u8FD1 20 \u5C40\u7684\u80DC\u8D1F\u3001\u82F1\u96C4\u3001KDA\u3001\u6A21\u5F0F\u548C\u65F6\u957F\u3002",
         "\u65B0\u589E\u82F1\u96C4\u719F\u7EC3\u5EA6\uFF1A\u6BCF\u540D\u82F1\u96C4\u7684\u573A\u6B21\u3001\u80DC\u573A\u4E0E\u7B49\u7EA7\u3002",
@@ -14154,6 +14275,8 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
   var onlineInfoTimer = 0;
   var onlineHudAt = 0;
   var shopDirty = false;
+  var onlineResyncAt = 0;
+  var roomResyncAt = 0;
   var zeroInput = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 };
   var room = null;
   var roomHost = false;
@@ -15138,6 +15261,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       drainEvents(world);
       const hash = onlineHash(world);
       onlineSession.send({ t: "tick", n, a, b, hash });
+      if (n % 30 === 0) onlineSession.send({ t: "sync", n, s: snapshotWorld(world, n) });
       onlineHistory.push({ n, a, b, hash });
       if (onlineHistory.length > 3e3) onlineHistory.shift();
       if (world.state !== "playing") onlineFinish();
@@ -15257,6 +15381,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       onlineReconnectAttempts = 0;
       onlineDesync = false;
       onlineNetState = "\u540C\u6B65";
+      if (world) onlineSession?.send({ t: "sync", n: onlineTick, s: snapshotWorld(world, onlineTick) });
       updateOnlineHud();
     } else if (data.t === "resume" && !onlineHost && onlineActive) {
       if (onlineReconnectTimer) {
@@ -15290,15 +15415,40 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
     } else if (data.t === "tick" && !onlineHost && onlineActive && world) {
       const n = Number(data.n);
       if (!Number.isFinite(n) || n <= onlineLastAppliedTick) return;
+      if (onlineLastAppliedTick > 0 && n > onlineLastAppliedTick + 1) {
+        onlineDesync = true;
+        onlineNetState = "\u540C\u6B65\u4E2D";
+        updateOnlineHud();
+        onlineSession?.send({ t: "resync" });
+        return;
+      }
       onlineApplyTick(data, "client");
       step(world, DT);
       onlineLastAppliedTick = n;
       const hash = onlineHash(world);
       if (Number(data.hash) !== hash) {
         onlineDesync = true;
-        onlineNetState = "\u4E0D\u540C\u6B65";
+        onlineNetState = "\u540C\u6B65\u4E2D";
+        const now = performance.now();
+        if (now - onlineResyncAt > 1200) {
+          onlineResyncAt = now;
+          onlineSession?.send({ t: "resync" });
+        }
       } else if (!onlineDesync) onlineNetState = "\u540C\u6B65";
       onlineSession?.send({ t: "hash", n, hash });
+      drainEvents(world);
+      ui.updateHud(world);
+      updateOnlineHud();
+      if (world.state !== "playing") onlineFinish();
+    } else if (data.t === "resync" && onlineHost && world) {
+      onlineSession?.send({ t: "sync", n: onlineTick, s: snapshotWorld(world, onlineTick) });
+    } else if (data.t === "sync" && !onlineHost && onlineActive && world) {
+      const n = Number(data.n) || onlineLastAppliedTick;
+      if (n < onlineLastAppliedTick) return;
+      applyWorldSnapshot(world, data.s);
+      onlineLastAppliedTick = n;
+      onlineDesync = false;
+      onlineNetState = "\u540C\u6B65";
       drainEvents(world);
       ui.updateHud(world);
       updateOnlineHud();
@@ -15306,8 +15456,13 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
     } else if (data.t === "hash" && onlineHost) {
       if (Number(data.n) === onlineTick && Number(data.hash) !== onlineHash(world)) {
         onlineDesync = true;
-        onlineNetState = "\u4E0D\u540C\u6B65";
+        onlineNetState = "\u540C\u6B65\u4E2D";
         updateOnlineHud();
+        const now = performance.now();
+        if (now - onlineResyncAt > 1e3) {
+          onlineResyncAt = now;
+          onlineSession?.send({ t: "sync", n: onlineTick, s: snapshotWorld(world, onlineTick) });
+        }
       }
     } else if (data.t === "end" && !onlineHost && onlineActive) {
       onlineFinish();
@@ -15650,6 +15805,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       roomHistory.push({ n, humans, hash });
       if (roomHistory.length > 3e3) roomHistory.shift();
       room.broadcast({ t: "tick", n, humans, hash });
+      if (n % 30 === 0) room.broadcast({ t: "sync", n, s: snapshotWorld(world, n) });
       if (world.state !== "playing") roomFinish();
     }, 33);
   }
@@ -15765,6 +15921,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       const last2 = Number(data.last) || 0;
       const ticks = roomHistory.filter((t) => t.n > last2);
       room?.sendTo(id, { t: "resume", ticks, done: true });
+      if (world) room?.sendTo(id, { t: "sync", n: roomTick, s: snapshotWorld(world, roomTick) });
       room?.broadcastLobby();
       roomStatus(`${p?.name ?? "\u73A9\u5BB6"} \u5DF2\u91CD\u8FDE\uFF0C\u6B63\u5728\u540C\u6B65\u8FDB\u5EA6\u2026`);
     } else if (data.t === "resume" && !roomHost && roomActive && world) {
@@ -15782,6 +15939,21 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       roomStartClientInput();
       ui.updateHud(world);
       roomStatus("\u5DF2\u91CD\u8FDE\uFF0C\u7EE7\u7EED\u5BF9\u5C40");
+    } else if (data.t === "sync" && !roomHost && roomActive && world) {
+      const n = Number(data.n) || roomLastTick;
+      if (n < roomLastTick) return;
+      applyWorldSnapshot(world, data.s);
+      roomLastTick = n;
+      roomLastTickAt = Date.now();
+      onlineDesync = false;
+      onlineNetState = "\u540C\u6B65";
+      roomReconnecting = false;
+      drainEvents(world);
+      ui.updateHud(world);
+      if (world.state !== "playing") roomFinish();
+    } else if (data.t === "resync" && roomHost && roomActive && world) {
+      const id = String(data.id ?? "");
+      if (id) room?.sendTo(id, { t: "sync", n: roomTick, s: snapshotWorld(world, roomTick) });
     } else if (data.t === "tick" && !roomHost && roomActive && world) {
       const n = Number(data.n);
       if (n <= roomLastTick) return;
@@ -15795,6 +15967,18 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       roomApplyHumans(Array.isArray(data.humans) ? data.humans : [], room?.localId ?? "");
       step(world, DT);
       drainEvents(world);
+      const hash = onlineHash(world);
+      if (Number(data.hash) !== hash) {
+        const now = performance.now();
+        if (now - roomResyncAt > 1500) {
+          roomResyncAt = now;
+          room?.send({ t: "resync", id: roomLocalId });
+          onlineDesync = true;
+          onlineNetState = "\u540C\u6B65\u4E2D";
+          updateOnlineHud();
+          roomStatus("\u72B6\u6001\u504F\u5DEE\uFF0C\u6B63\u5728\u6821\u51C6\u2026");
+        }
+      } else if (!onlineDesync) onlineNetState = "\u540C\u6B65";
       ui.updateHud(world);
       if (world.state !== "playing") roomFinish();
     } else if (data.t === "end" && !roomHost && roomActive) {
