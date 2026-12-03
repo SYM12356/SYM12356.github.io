@@ -2503,6 +2503,85 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
   }
 }
 
+/* ===================== 战绩 / 成长 ===================== */
+.hc-mastery {
+  margin-left: auto;
+  font-size: 8px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 3px;
+  white-space: nowrap;
+}
+.title-daily {
+  border: 1.2px dashed rgba(46,42,36,.28);
+  border-radius: 10px;
+  background: rgba(255,253,246,.55);
+  padding: 7px 10px;
+  margin: 0 0 8px;
+}
+.daily-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.daily-head em { font-style: normal; color: var(--teal-deep); font-family: ui-monospace, monospace; }
+.daily-list { display: flex; flex-direction: column; gap: 2px; }
+.daily-row { display: flex; justify-content: space-between; gap: 10px; font-size: 10px; color: var(--ink-soft); }
+.daily-row b { font-family: ui-monospace, monospace; font-weight: 700; color: var(--muted); }
+.daily-row.done { color: var(--teal-deep); text-decoration: line-through; }
+.daily-row.done b { color: var(--teal-deep); }
+.result-progress {
+  border-top: 1px dashed var(--line);
+  margin-top: 10px;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rp-row { display: flex; align-items: baseline; gap: 8px; font-size: 11px; }
+.rp-row span { color: var(--muted); min-width: 64px; }
+.rp-row b { color: var(--ink); }
+.rp-row em { margin-left: auto; font-style: normal; color: var(--muted); font-size: 10px; }
+.rp-new { font-size: 11px; color: var(--teal-deep); }
+.rp-new b { margin-left: 6px; }
+.history-head { margin-bottom: 8px; }
+.history-cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 16px; }
+.history-cols h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: .08em; }
+.history-list { display: flex; flex-direction: column; gap: 3px; max-height: 50vh; overflow: auto; }
+.history-row {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  grid-template-areas: 'res hero kda' 'res meta meta';
+  gap: 1px 5px;
+  align-items: baseline;
+  padding: 4px 6px;
+  border-bottom: 1px dashed var(--line);
+  font-size: 11px;
+}
+.history-row b { grid-area: res; font-size: 11px; }
+.history-row.win b { color: var(--teal-deep); }
+.history-row.lose b { color: var(--red-deep); }
+.history-row span { grid-area: hero; }
+.history-row em { grid-area: kda; font-style: normal; font-family: ui-monospace, monospace; font-size: 10px; color: var(--ink-soft); }
+.history-row small { grid-area: meta; color: var(--muted); font-size: 9px; }
+.achievement-list { display: flex; flex-direction: column; gap: 4px; max-height: 50vh; overflow: auto; }
+.achievement-row { padding: 5px 7px; border: 1px solid var(--line); border-radius: 7px; opacity: .45; }
+.achievement-row.on { opacity: 1; border-color: rgba(63,175,155,.55); background: rgba(63,175,155,.08); }
+.achievement-row b { display: block; font-size: 11px; }
+.achievement-row span { display: block; font-size: 9px; color: var(--muted); margin-top: 1px; }
+@media (max-width: 700px) {
+  .history-cols { grid-template-columns: 1fr; gap: 10px; }
+  .history-list, .achievement-list { max-height: 28dvh; }
+  .title-daily { padding: 6px 8px; }
+  .rp-row { font-size: 10px; }
+  .rp-row span { min-width: 56px; }
+}
+
 </style>
 </head>
 <body>
@@ -2663,13 +2742,16 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
           </div>
         </section>
 
+        <div id="title-daily" class="title-daily hidden"></div>
+
         <div class="title-bottom">
           <div class="title-tools">
             <button id="btn-settings" class="title-tool">设置</button>
             <button id="btn-help" class="title-tool">帮助</button>
             <button id="btn-changelog" class="title-tool">更新日志</button>
+            <button id="btn-history" class="title-tool">战绩</button>
           </div>
-          <div class="title-ver">v1.1.0</div>
+          <div class="title-ver">v1.2.0</div>
         </div>
       </div>
     </div>
@@ -2742,6 +2824,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       <div id="result-mvp" class="result-mvp"></div>
       <div id="result-teams" class="result-teams"></div>
       <div class="result-stats" id="result-stats"></div>
+      <div id="result-progress" class="result-progress hidden"></div>
       <div class="menu-buttons result-actions">
         <button id="btn-again" class="btn primary">再来一局</button>
         <button id="btn-home" class="btn">返回主菜单</button>
@@ -2965,13 +3048,33 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
     </div>
   </div>
 
+  <!-- ===================== 战绩 / 成就 ===================== -->
+  <div id="modal-history" class="modal hidden">
+    <div class="sheet wide history-sheet">
+      <div class="sheet-head history-head">
+        <div><h3>战绩与成长</h3><p>最近 20 局、英雄熟练度与已解锁成就。</p></div>
+        <button id="btn-history-close" class="btn ghost">关闭</button>
+      </div>
+      <div class="history-cols">
+        <section>
+          <h4>最近战绩</h4>
+          <div id="history-list" class="history-list"></div>
+        </section>
+        <section>
+          <h4>成就</h4>
+          <div id="achievement-list" class="achievement-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== 更新日志 ===================== -->
   <div id="modal-changelog" class="modal hidden">
     <div class="sheet wide changelog-sheet">
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.1.0</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.0</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -12206,14 +12309,28 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.1.0";
+  var CURRENT_VERSION = "1.2.0";
   var CHANGELOG = [
+    {
+      version: "1.2.0",
+      date: "2026.12.03",
+      title: "\u6218\u7EE9\u4E0E\u6210\u957F",
+      tags: ["\u6B63\u5F0F\u7248", "\u6210\u957F"],
+      latest: true,
+      items: [
+        "\u65B0\u589E\u672C\u5730\u6218\u7EE9\uFF1A\u6700\u8FD1 20 \u5C40\u7684\u80DC\u8D1F\u3001\u82F1\u96C4\u3001KDA\u3001\u6A21\u5F0F\u548C\u65F6\u957F\u3002",
+        "\u65B0\u589E\u82F1\u96C4\u719F\u7EC3\u5EA6\uFF1A\u6BCF\u540D\u82F1\u96C4\u7684\u573A\u6B21\u3001\u80DC\u573A\u4E0E\u7B49\u7EA7\u3002",
+        "\u65B0\u589E 7 \u4E2A\u6210\u5C31\uFF1A\u9996\u80DC\u3001\u767E\u4EBA\u65A9\u3001\u6740\u75AF\u4E86\u3001\u6BEB\u53D1\u65E0\u4F24\u3001\u88C5\u5907\u5927\u5E08\u3001\u5168\u5458\u4E0A\u624B\u3001\u901F\u6218\u901F\u51B3\u3002",
+        "\u65B0\u589E\u6BCF\u65E5\u6311\u6218\uFF1A\u6BCF\u5929 3 \u4E2A\u968F\u673A\u4EFB\u52A1\uFF0C\u5B8C\u6210\u540E\u5728\u5BF9\u5C40\u7ED3\u7B97\u663E\u793A\u8FDB\u5EA6\u3002",
+        "\u4E3B\u83DC\u5355\u65B0\u589E\u300C\u6218\u7EE9\u300D\u5165\u53E3\uFF0C\u7ED3\u7B97\u9875\u663E\u793A\u672C\u5C40\u719F\u7EC3\u5EA6\u548C\u6BCF\u65E5\u6311\u6218\u8FDB\u5EA6\u3002",
+        "\u7ED3\u7B97\u9875\u4FDD\u7559\u300C\u518D\u6765\u4E00\u5C40\u300D\uFF0C\u8FD4\u56DE\u4E3B\u83DC\u5355\u540E\u6210\u957F\u6570\u636E\u4E0D\u4F1A\u4E22\u5931\u3002"
+      ]
+    },
     {
       version: "1.1.0",
       date: "2026.12.03",
       title: "\u6B63\u5F0F\u7248 1.1.0",
       tags: ["\u6B63\u5F0F\u7248", "\u66F4\u65B0"],
-      latest: true,
       items: [
         "\u7248\u672C\u53F7\u66F4\u65B0\u4E3A v1.1.0\u3002",
         "\u65B0\u589E\u5B66\u751F\u82F1\u96C4\u300C\u5C0F\u660E\u300D\uFF1A\u5077\u6280\u80FD\u3001\u9525\u5F62\u5636\u543C\u3001\u5B66\u672F\u62A4\u76FE\u30015 \u79D2\u8DD1\u8DEF\u56DE\u57CE\u3002",
@@ -12664,6 +12781,144 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
     }
   ];
 
+  // src/progress.ts
+  var KEY2 = "lx-progress-v1";
+  var DAILY_POOL = [
+    { id: "win", title: "\u8D62\u4E00\u5C40", desc: "\u4EFB\u610F\u6A21\u5F0F\u8D62\u4E0B\u4E00\u5C40", target: 1, metric: (r) => r.win ? 1 : 0 },
+    { id: "kills", title: "\u62FF 10 \u4E2A\u4EBA\u5934", desc: "\u5355\u5C40\u51FB\u6740\u8FBE\u5230 10", target: 10, metric: (r) => r.kills },
+    { id: "assists", title: "\u6DF7 12 \u4E2A\u52A9\u653B", desc: "\u5355\u5C40\u52A9\u653B\u8FBE\u5230 12", target: 12, metric: (r) => r.assists },
+    { id: "noDeath", title: "\u4E0D\u6B7B\u8D62\u4E00\u5C40", desc: "\u80DC\u5229\u4E14\u6B7B\u4EA1 0 \u6B21", target: 1, metric: (r) => r.win && r.deaths === 0 ? 1 : 0 },
+    { id: "items", title: "\u4E70 3 \u4EF6\u4E3B\u52A8", desc: "\u5355\u5C40\u62E5\u6709 3 \u4EF6\u4E3B\u52A8\u88C5\u5907", target: 3, metric: (r) => r.items },
+    { id: "damage", title: "\u6253 12000 \u4F24\u5BB3", desc: "\u5355\u5C40\u603B\u4F24\u5BB3\u8FBE\u5230 12000", target: 12e3, metric: (r) => r.damage },
+    { id: "fast", title: "15 \u5206\u949F\u5185\u8D62", desc: "15 \u5206\u949F\u5185\u63A8\u6389\u6838\u5FC3", target: 1, metric: (r) => r.win && r.duration <= 900 ? 1 : 0 }
+  ];
+  var ACHIEVEMENTS = [
+    { id: "first_win", title: "\u7B2C\u4E00\u573A\u80DC\u5229", desc: "\u8D62\u4E0B\u4EFB\u610F\u4E00\u5C40", test: (_p, r) => r.win },
+    { id: "kills_100", title: "\u767E\u4EBA\u65A9", desc: "\u7D2F\u8BA1\u51FB\u6740 100 \u540D\u654C\u4EBA", test: (p) => total(p, "kills") >= 100 },
+    { id: "kills_20", title: "\u6740\u75AF\u4E86", desc: "\u5355\u5C40\u51FB\u6740 20 \u540D\u654C\u4EBA", test: (_p, r) => r.kills >= 20 },
+    { id: "flawless", title: "\u6BEB\u53D1\u65E0\u4F24", desc: "\u80DC\u5229\u4E14\u6B7B\u4EA1 0 \u6B21", test: (_p, r) => r.win && r.deaths === 0 },
+    { id: "collector", title: "\u88C5\u5907\u5927\u5E08", desc: "\u5355\u5C40\u62E5\u6709 3 \u4EF6\u4E3B\u52A8\u88C5\u5907", test: (_p, r) => r.items >= 3 },
+    { id: "all_heroes", title: "\u5168\u5458\u4E0A\u624B", desc: "\u4F7F\u7528\u8FC7\u5168\u90E8\u82F1\u96C4", test: (p) => Object.keys(p.heroes).length >= Object.keys(HEROES).length },
+    { id: "fast_win", title: "\u901F\u6218\u901F\u51B3", desc: "15 \u5206\u949F\u5185\u8D62\u4E0B\u4E00\u5C40", test: (_p, r) => r.win && r.duration <= 900 }
+  ];
+  function total(p, key) {
+    return Object.values(p.heroes).reduce((n, h) => n + h[key], 0);
+  }
+  function today() {
+    const d = /* @__PURE__ */ new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function empty() {
+    return { matches: [], heroes: {}, achievements: {}, daily: { date: "", items: [] } };
+  }
+  function dailyFor(date) {
+    let h = 2166136261;
+    for (const ch of date) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const chosen = [];
+    const pool = [...DAILY_POOL];
+    while (chosen.length < 3 && pool.length) {
+      h = Math.imul(h ^ h >>> 13, 1274126177) >>> 0;
+      const idx = h % pool.length;
+      chosen.push(pool.splice(idx, 1)[0]);
+    }
+    return {
+      date,
+      items: chosen.map((d) => ({ id: d.id, title: d.title, desc: d.desc, target: d.target, progress: 0, done: false }))
+    };
+  }
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(KEY2);
+      if (!raw) return empty();
+      const p = JSON.parse(raw);
+      if (!p || !Array.isArray(p.matches) || !p.heroes || !p.achievements) return empty();
+      return p;
+    } catch {
+      return empty();
+    }
+  }
+  function saveProgress(p) {
+    try {
+      localStorage.setItem(KEY2, JSON.stringify(p));
+    } catch {
+    }
+  }
+  function ensureDaily(p) {
+    const d = today();
+    if (!p.daily || p.daily.date !== d || !Array.isArray(p.daily.items) || p.daily.items.length === 0) {
+      p.daily = dailyFor(d);
+      saveProgress(p);
+    }
+    return p.daily;
+  }
+  function recordMatch(w, online = false) {
+    if (w.story?.id === "tutorial") return null;
+    const p = playerOf(w);
+    if (!p) return null;
+    const heroId = p.heroId ?? "messi";
+    const heroName = HEROES[heroId]?.name ?? p.name;
+    const win = w.winner === w.playerTeam;
+    const mode = w.story ? w.story.mode === "duel" ? "\u5355\u6311" : "\u5267\u60C5" : w.config.teamSize === 5 ? "5v5" : online ? "\u8054\u673A 3v3" : "3v3";
+    const record = {
+      at: Date.now(),
+      mode,
+      heroId,
+      heroName,
+      win,
+      kills: p.kills,
+      deaths: p.deaths,
+      assists: p.assists,
+      damage: Math.round(p.damageDealt),
+      gold: Math.round(p.gold),
+      duration: Math.round(w.time),
+      items: (p.itemIds ?? []).filter((id) => !!id).length,
+      online
+    };
+    const progress = loadProgress();
+    progress.matches.unshift(record);
+    progress.matches = progress.matches.slice(0, 20);
+    const h = progress.heroes[heroId] ?? { matches: 0, wins: 0, kills: 0, deaths: 0, assists: 0, damage: 0 };
+    h.matches++;
+    if (win) h.wins++;
+    h.kills += record.kills;
+    h.deaths += record.deaths;
+    h.assists += record.assists;
+    h.damage += record.damage;
+    progress.heroes[heroId] = h;
+    const daily = ensureDaily(progress);
+    for (const item of daily.items) {
+      const def = DAILY_POOL.find((d) => d.id === item.id);
+      if (!def || item.done) continue;
+      item.progress = Math.min(item.target, Math.max(item.progress, def.metric(record)));
+      item.done = item.progress >= item.target;
+    }
+    const newAchievements = [];
+    for (const a of ACHIEVEMENTS) {
+      if (progress.achievements[a.id]) continue;
+      if (a.test(progress, record)) {
+        progress.achievements[a.id] = Date.now();
+        newAchievements.push(a.title);
+      }
+    }
+    saveProgress(progress);
+    const level = Math.min(10, 1 + Math.floor((h.matches + h.wins * 2) / 4));
+    return {
+      record,
+      mastery: { level, matches: h.matches, wins: h.wins, nextAt: level >= 10 ? 0 : level * 4 },
+      newAchievements,
+      daily: daily.items
+    };
+  }
+  function masteryFor(heroId) {
+    const h = loadProgress().heroes[heroId];
+    if (!h) return { level: 1, matches: 0, wins: 0 };
+    return { level: Math.min(10, 1 + Math.floor((h.matches + h.wins * 2) / 4)), matches: h.matches, wins: h.wins };
+  }
+  function dateLabel(at) {
+    const d = new Date(at);
+    return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+
   // src/ui/icons.ts
   var PATHS = {
     sword: '<path d="M4 20l4-1L19 8l1-4-4 1L5 16z"/><path d="M4 20l4-4"/><path d="M13 6l5 5"/>',
@@ -12790,6 +13045,9 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
         this.handlers.onTutorial();
       });
       $("btn-settings").addEventListener("click", () => this.showSettings(true));
+      $("btn-changelog").addEventListener("click", () => this.showChangelog(true));
+      $("btn-history").addEventListener("click", () => this.showHistory());
+      $("btn-history-close").addEventListener("click", () => $("modal-history").classList.add("hidden"));
       $("btn-settings-close").addEventListener("click", () => this.showSettings(false));
       $("btn-settings-layout").addEventListener("click", () => this.handlers.onLayout());
       $("btn-five").addEventListener("click", () => this.handlers.onFive());
@@ -12955,6 +13213,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       $("modal-quick").classList.add("hidden");
       $("modal-duel").classList.add("hidden");
       $("modal-talent").classList.add("hidden");
+      $("modal-history").classList.add("hidden");
     }
     showQuick(v) {
       $("modal-quick").classList.toggle("hidden", !v);
@@ -13011,6 +13270,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       $("screen-title").classList.add("entered");
       document.getElementById("btn-enter")?.classList.add("hidden");
       $("title-menu").classList.remove("hidden");
+      this.renderDaily();
     }
     showSide(teamSize = 3) {
       this.hideAll();
@@ -13114,7 +13374,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
           </div>
           <span class="hc-diff" title="\u96BE\u5EA6">${"\u25CF".repeat(def.difficulty)}${"\u25CB".repeat(3 - def.difficulty)}</span>
         </div>
-        <div class="hc-role">${iconSvg(iconForRole(def.role), 13)}<span>${def.roleLabel}</span></div>
+        <div class="hc-role">${iconSvg(iconForRole(def.role), 13)}<span>${def.roleLabel}</span><span class="hc-mastery">Lv.${masteryFor(def.id).level}</span></div>
         <div class="hc-kit">
           ${["q", "e", "r", "t"].map((slot) => iconSvg(iconForSkill(def.abilities[slot].name, slot), 14)).join("")}
           <span class="hc-more">\u6280\u80FD</span>
@@ -13617,10 +13877,12 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       };
       $("result-teams").innerHTML = teamCard("student", "\u6D82\u9E26\u540C\u76DF") + teamCard("teacher", "\u7EA2\u7B14\u8054\u76DF");
     }
-    showResult(w) {
+    showResult(w, online = false) {
       this.hideAll();
+      const summary = recordMatch(w, online);
       if (w.story) {
         this.showStoryResult(w);
+        this.renderProgressSummary(summary);
         return;
       }
       this.renderResultExtras(w);
@@ -13636,6 +13898,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
           ["\u5BF9\u5C40\u65F6\u957F", fmtTime(w.time)]
         ] : [];
         $("result-stats").innerHTML = stats3.map(([k, v]) => `<div class="rs-item"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+        this.renderProgressSummary(summary);
         $("screen-result").classList.remove("hidden");
         return;
       }
@@ -13651,7 +13914,52 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
         ["\u5BF9\u5C40\u65F6\u957F", fmtTime(w.time)]
       ] : [];
       $("result-stats").innerHTML = stats2.map(([k, v]) => `<div class="rs-item"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+      this.renderProgressSummary(summary);
       $("screen-result").classList.remove("hidden");
+    }
+    renderDaily() {
+      const el = document.getElementById("title-daily");
+      if (!el) return;
+      const p = loadProgress();
+      const d = ensureDaily(p);
+      const done = d.items.filter((i) => i.done).length;
+      el.innerHTML = `
+      <div class="daily-head"><span>\u6BCF\u65E5\u6311\u6218</span><em>${done} / ${d.items.length}</em></div>
+      <div class="daily-list">
+        ${d.items.map((i) => `<div class="daily-row ${i.done ? "done" : ""}"><span>${i.title}</span><b>${Math.min(i.progress, i.target)} / ${i.target}</b></div>`).join("")}
+      </div>`;
+      el.classList.remove("hidden");
+    }
+    renderProgressSummary(summary) {
+      const el = document.getElementById("result-progress");
+      if (!el) return;
+      if (!summary) {
+        el.classList.add("hidden");
+        el.innerHTML = "";
+        return;
+      }
+      const m = summary.mastery;
+      const achievements = summary.newAchievements.length ? `<div class="rp-new">\u65B0\u6210\u5C31\uFF1A${summary.newAchievements.map((x) => `<b>${x}</b>`).join("\u3001")}</div>` : "";
+      const daily = summary.daily.filter((i) => i.done).length;
+      el.innerHTML = `
+      <div class="rp-row"><span>\u82F1\u96C4\u719F\u7EC3\u5EA6</span><b>${summary.record.heroName} Lv.${m.level}</b><em>${m.matches} \u573A \xB7 ${m.wins} \u80DC</em></div>
+      <div class="rp-row"><span>\u6BCF\u65E5\u6311\u6218</span><b>${daily} / ${summary.daily.length}</b><em>${daily === summary.daily.length ? "\u4ECA\u5929\u5B8C\u6210" : "\u7EE7\u7EED\u52A0\u6CB9"}</em></div>
+      ${achievements}`;
+      el.classList.remove("hidden");
+    }
+    showHistory() {
+      const p = loadProgress();
+      ensureDaily(p);
+      const list = document.getElementById("history-list");
+      if (list) {
+        list.innerHTML = p.matches.length ? p.matches.map((r) => `<div class="history-row ${r.win ? "win" : "lose"}"><b>${r.win ? "\u80DC" : "\u8D1F"}</b><span>${r.heroName}</span><em>${r.kills}/${r.deaths}/${r.assists}</em><small>${r.mode} \xB7 ${dateLabel(r.at)}</small></div>`).join("") : '<p class="tiny">\u8FD8\u6CA1\u6709\u6218\u7EE9\uFF0C\u5148\u6253\u4E00\u5C40\u3002</p>';
+      }
+      const ach = document.getElementById("achievement-list");
+      if (ach) {
+        const unlocked2 = Object.keys(p.achievements).length;
+        ach.innerHTML = `<p class="tiny">\u5DF2\u89E3\u9501 ${unlocked2} / ${ACHIEVEMENTS.length}</p>` + ACHIEVEMENTS.map((a) => `<div class="achievement-row ${p.achievements[a.id] ? "on" : ""}"><b>${a.title}</b><span>${a.desc}</span></div>`).join("");
+      }
+      $("modal-history").classList.remove("hidden");
     }
     showStoryResult(w) {
       const st = w.story;
@@ -14386,7 +14694,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
         paused = true;
         shopOpen = false;
         ui.showShop(false);
-        ui.showResult(world);
+        ui.showResult(world, onlineActive || roomActive);
         sfx(world.winner === world.playerTeam ? "win" : "lose");
       }
     } else if (attractWorld && !selftestActive) {
@@ -16439,7 +16747,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
     const p = playerOf(w);
     if (p) ui.setHero(p);
     ui.updateHud(w);
-    if (w.state === "over") ui.showResult(w);
+    if (w.state === "over") ui.showResult(w, onlineActive || roomActive);
   }
   function drainSilent(w) {
     if (w.events.length > 400) w.events.length = 0;
@@ -16835,7 +17143,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
         if (w.story) w.story.playerWon = w.winner === "student";
         closeDevMode();
         resultShown = false;
-        ui.showResult(w);
+        ui.showResult(w, onlineActive || roomActive);
         break;
       }
       case "unit-apply": {
@@ -17467,7 +17775,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
         h.gold = 1800 + h.id * 311 % 5e3;
       }
       paused = true;
-      ui.showResult(w);
+      ui.showResult(w, onlineActive || roomActive);
       return;
     }
     if (scene === "exam") {
