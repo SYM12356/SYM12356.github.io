@@ -7,9 +7,13 @@
   --mono: "SF Mono",Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);user-select:none}
-#app{position:fixed;inset:0;overflow:hidden}
-canvas#game-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);user-select:none;
+  overscroll-behavior:none;-webkit-touch-callout:none}
+body{touch-action:manipulation}
+@supports (height:100dvh){html,body{height:100dvh}}
+#app{position:fixed;inset:0;overflow:hidden;height:100%}
+@supports (height:100dvh){#app{height:100dvh}}
+canvas#game-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hidden{display:none!important}
 button{font-family:inherit;cursor:pointer;color:inherit}
 
@@ -20,10 +24,13 @@ button{font-family:inherit;cursor:pointer;color:inherit}
   background:radial-gradient(ellipse at center,transparent 30%,rgba(150,15,10,.75) 100%);transition:opacity .18s}
 
 /* ============ 通用面板/按钮 ============ */
-.screen{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
-  background:rgba(6,9,7,.82);backdrop-filter:blur(4px)}
-.panel{width:min(560px,92vw);max-height:88vh;overflow:auto;background:var(--panel);
-  border:1px solid var(--line);box-shadow:0 24px 80px rgba(0,0,0,.7)}
+.screen{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;
+  background:rgba(6,9,7,.82);backdrop-filter:blur(4px);overflow:auto;padding:16px 0}
+.panel{width:min(560px,92vw);max-height:88vh;max-height:88dvh;overflow:auto;background:var(--panel);
+  border:1px solid var(--line);box-shadow:0 24px 80px rgba(0,0,0,.7);-webkit-overflow-scrolling:touch;
+  margin:auto 0}
+/* 内容高于屏幕时从顶部开始并可滚动，而不是被居中裁掉头部 */
+.menu-content{margin:auto 0}
 .panel.wide{width:min(920px,94vw)}
 .panel.small-panel{width:min(420px,92vw)}
 .panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;
@@ -41,7 +48,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 button.danger{background:transparent;border:1px solid var(--danger);color:var(--danger);padding:8px 14px;font-size:12px}
 
 /* ============ 加载 ============ */
-#screen-loading{background:#080b09;z-index:60;flex-direction:column}
+#screen-loading{background:#080b09;z-index:60;flex-direction:column;align-items:center;justify-content:center}
 .load-box{width:min(420px,80vw);text-align:center}
 .load-title{font-size:30px;letter-spacing:12px;color:var(--accent);font-weight:700}
 .load-sub{margin-top:8px;font-size:11px;letter-spacing:3px;color:var(--ink-dim)}
@@ -70,6 +77,8 @@ button.danger{background:transparent;border:1px solid var(--danger);color:var(--
 .btn-back-site:hover{color:var(--accent);border-color:var(--accent2);background:rgba(200,162,74,.08)}
 .btn-back-site[hidden]{display:none}
 .menu-note{position:absolute;bottom:18px;font-size:10px;color:#5b6358;letter-spacing:1px}
+.menu-tip{display:none;margin:14px auto 0;font-size:10px;letter-spacing:1px;color:var(--ink-dim)}
+body.touch-mode .menu-tip{display:block}
 
 /* ============ HUD ============ */
 #hud{position:absolute;inset:0;z-index:8;pointer-events:none;font-family:var(--mono)}
@@ -167,21 +176,111 @@ button.danger{background:transparent;border:1px solid var(--danger);color:var(--
 #hud-zone{position:absolute;top:172px;right:14px;font-size:10px;color:var(--ink-dim);
   background:rgba(10,14,10,.6);padding:4px 8px;border:1px solid var(--line)}
 
-/* ============ 移动端 ============ */
-#mobile-controls{position:absolute;inset:0;z-index:9;pointer-events:none}
-#stick-base{position:absolute;left:26px;bottom:120px;width:120px;height:120px;border-radius:50%;
-  border:2px solid rgba(216,222,212,.25);background:rgba(10,14,10,.25);pointer-events:auto}
-#stick-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
-  background:rgba(200,162,74,.5);border:2px solid var(--accent)}
-#look-zone{position:absolute;right:0;top:0;width:55%;height:100%;pointer-events:auto}
-.m-buttons{position:absolute;right:14px;bottom:20px;display:grid;grid-template-columns:repeat(3,56px);gap:8px;pointer-events:auto}
-.m-btn{width:56px;height:56px;border-radius:50%;border:1px solid rgba(216,222,212,.3);
-  background:rgba(14,18,15,.55);font-size:12px;color:var(--ink)}
-.m-btn.fire{background:rgba(192,69,60,.6);border-color:var(--danger);color:#fff;font-size:14px}
+/* ============ 移动端控件 ============ */
+#mobile-controls{position:absolute;inset:0;z-index:9;pointer-events:none;touch-action:none;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px)}
+#stick-base{position:absolute;left:calc(14px + var(--sal));bottom:calc(16px + var(--sab));
+  width:116px;height:116px;border-radius:50%;border:2px solid rgba(216,222,212,.22);
+  background:radial-gradient(circle,rgba(10,14,10,.18),rgba(10,14,10,.36));
+  pointer-events:auto;touch-action:none;z-index:2}
+#stick-knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;
+  background:rgba(200,162,74,.42);border:2px solid rgba(200,162,74,.85);box-shadow:0 0 14px rgba(0,0,0,.35);
+  will-change:transform}
+#look-zone{position:absolute;right:0;top:0;width:62%;height:100%;pointer-events:auto;touch-action:none;z-index:0}
+/* 辅助功能按钮：左下、摇杆上方 */
+#mobile-util{position:absolute;left:calc(12px + var(--sal));bottom:calc(146px + var(--sab));
+  display:grid;grid-template-columns:repeat(3,42px);grid-auto-rows:40px;gap:6px;pointer-events:auto;z-index:3}
+.m-util{border:1px solid rgba(216,222,212,.26);background:rgba(12,16,13,.55);color:var(--ink);
+  font-size:11px;letter-spacing:0;border-radius:8px;touch-action:none;backdrop-filter:blur(2px)}
+.m-util.pressed,.m-util:active{background:var(--accent);color:#1a150a;border-color:var(--accent)}
+.m-util.hot{border-color:var(--accent);color:var(--accent);box-shadow:0 0 10px rgba(200,162,74,.35)}
+/* 战斗键：右下 2 列 */
+.m-buttons{position:absolute;right:calc(12px + var(--sar));bottom:calc(14px + var(--sab));
+  display:grid;grid-template-columns:58px 76px;grid-template-rows:48px 54px 76px;gap:8px;
+  align-items:stretch;pointer-events:auto;z-index:3}
+.m-btn{border-radius:50%;border:1px solid rgba(216,222,212,.3);background:rgba(14,18,15,.55);
+  font-size:12px;color:var(--ink);touch-action:none;backdrop-filter:blur(2px);
+  box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.m-btn:active,.m-btn.pressed{background:rgba(200,162,74,.9);color:#1a150a;border-color:var(--accent)}
+.m-btn.fire{background:rgba(192,69,60,.62);border-color:rgba(224,110,96,.95);color:#fff;font-size:15px;
+  font-weight:600;letter-spacing:2px}
+.m-btn.fire:active,.m-btn.fire.pressed{background:rgba(224,90,74,.95);color:#fff}
 .m-btn.act{border-color:var(--accent2);color:var(--accent)}
-.m-btn.pressed{background:var(--accent);color:#1a150a}
-#m-weapon-swap{position:absolute;left:26px;bottom:34px;display:flex;gap:6px;pointer-events:auto}
-#m-weapon-swap button{width:34px;height:34px;background:rgba(14,18,15,.6);border:1px solid var(--line);color:var(--ink)}
+.m-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(200,162,74,.18)}
+#btn-interact{grid-area:1/1;border-radius:12px;font-size:11px}
+#btn-reload{grid-area:1/2;border-radius:12px;font-size:11px}
+#btn-jump{grid-area:2/1;border-radius:12px;font-size:11px}
+#btn-ads{grid-area:2/2;border-radius:14px;font-size:12px}
+#btn-stance{grid-area:3/1;border-radius:12px;font-size:11px}
+#btn-fire{grid-area:3/2}
+
+/* ============ 触控模式 HUD 重排（body.touch-mode） ============ */
+body.touch-mode #hud-top{top:calc(8px + env(safe-area-inset-top,0px));
+  left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));
+  display:block;height:0}
+body.touch-mode #hud-objective{position:absolute;left:0;top:0;max-width:calc(100% - 108px);
+  font-size:10px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch-mode #hud-objective .tag{margin-right:5px}
+body.touch-mode #hud-compass{position:absolute;left:50%;top:34px;transform:translateX(-50%);
+  padding:3px 10px;font-size:10px}
+body.touch-mode #hud-extract{position:absolute;left:50%;top:160px;transform:translateX(-50%);
+  padding:5px 12px;font-size:11px;border-color:var(--warn)}
+body.touch-mode #extract-guide{left:8px;right:96px;top:62px;transform:none;gap:6px;
+  padding:4px 9px;font-size:10px;white-space:nowrap;overflow:hidden;min-height:22px}
+body.touch-mode #eg-name{overflow:hidden;text-overflow:ellipsis;max-width:96px}
+body.touch-mode #minimap{width:88px;height:88px;top:calc(8px + env(safe-area-inset-top,0px));
+  right:calc(8px + env(safe-area-inset-right,0px))}
+body.touch-mode #hud-zone{top:100px;right:calc(8px + env(safe-area-inset-right,0px));font-size:9px;padding:2px 6px}
+body.touch-mode #hud-killfeed{top:102px;right:calc(8px + env(safe-area-inset-right,0px));max-width:44vw;gap:3px}
+body.touch-mode .kf{padding:3px 8px;font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.touch-mode #hud-bottom{inset:0;bottom:0;left:0;right:0;display:block}
+body.touch-mode #hud-vitals{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));
+  top:90px;bottom:auto;min-width:0;width:152px;padding:7px 9px}
+body.touch-mode .vital-row{margin-bottom:4px;font-size:10px}
+body.touch-mode .vital-label{width:24px}
+body.touch-mode #hud-parts{display:none}
+body.touch-mode #hud-status{margin-top:4px;min-height:12px;flex-wrap:wrap}
+body.touch-mode .status-chip{font-size:9px;padding:0 4px}
+body.touch-mode #hud-weapon{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));
+  bottom:calc(214px + env(safe-area-inset-bottom,0px));min-width:0;width:134px;padding:6px 10px;
+  border-radius:3px}
+body.touch-mode #weapon-name{font-size:10px;margin-bottom:1px}
+body.touch-mode #weapon-ammo{font-size:22px}
+body.touch-mode #ammo-res{font-size:12px}
+body.touch-mode #weapon-meta{font-size:9px;gap:8px;margin-top:2px}
+body.touch-mode #hud-quick{display:none}
+body.touch-mode #hud-crosshair{width:30px;height:30px}
+body.touch-mode #hud-crosshair i:nth-child(1),body.touch-mode #hud-crosshair i:nth-child(2){left:14px}
+body.touch-mode #hud-crosshair i:nth-child(3),body.touch-mode #hud-crosshair i:nth-child(4){top:14px}
+body.touch-mode #hud-crosshair b{left:14px;top:14px}
+body.touch-mode #hud-prompt{top:52%;font-size:12px;padding:6px 12px;max-width:86vw;text-align:center;white-space:normal}
+body.touch-mode #hud-loot-progress{top:58%}
+body.touch-mode #toast-layer{bottom:auto;top:150px;left:50%;width:min(340px,88vw);align-items:center}
+body.touch-mode .toast{white-space:normal;text-align:center;font-size:11px;padding:6px 12px;max-width:100%}
+body.touch-mode #scope-overlay .scope-info{bottom:24%}
+body.touch-mode #scope-breath{display:none}
+
+/* 横屏：压扁纵向占用 */
+@media (orientation:landscape) and (max-height:520px){
+  body.touch-mode #hud-objective{max-width:calc(100% - 218px)}
+  body.touch-mode #hud-compass{top:0;left:auto;right:96px;transform:none}
+  body.touch-mode #extract-guide{top:32px;right:auto;max-width:520px}
+  body.touch-mode #hud-vitals{top:60px;width:148px}
+  body.touch-mode #hud-killfeed{top:60px}
+  body.touch-mode #hud-zone{top:126px}
+  body.touch-mode #hud-weapon{bottom:calc(184px + env(safe-area-inset-bottom,0px));width:122px}
+  body.touch-mode #hud-extract{top:96px}
+  #stick-base{width:98px;height:98px;left:calc(10px + var(--sal));bottom:calc(10px + var(--sab))}
+  #stick-knob{width:42px;height:42px;margin:-21px 0 0 -21px}
+  #mobile-util{bottom:calc(118px + var(--sab));grid-template-columns:repeat(3,38px);grid-auto-rows:36px;gap:5px}
+  .m-util{font-size:10px}
+  .m-buttons{grid-template-columns:52px 66px;grid-template-rows:42px 46px 66px;gap:6px;
+    right:calc(10px + var(--sar));bottom:calc(10px + var(--sab))}
+  .m-btn{font-size:11px}
+  #btn-fire{font-size:14px}
+  body.touch-mode #toast-layer{top:96px;left:auto;right:auto;bottom:auto;left:50%}
+}
 
 /* ============ 仓库/背包 ============ */
 .stash-layout,.inv-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px 20px}
@@ -242,9 +341,16 @@ button.danger{background:transparent;border:1px solid var(--danger);color:var(--
 .toast.bad{border-left-color:var(--danger)}.toast.good{border-left-color:var(--good)}
 @keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-/* ============ 响应式 ============ */
+/* ============ 响应式（窄屏 / 横屏矮屏） ============ */
+@media (max-width:360px){
+  .logo-cn{font-size:32px;letter-spacing:6px}
+  .logo-en{font-size:11px;letter-spacing:6px}
+  .logo-desc{font-size:10px;letter-spacing:1px}
+  .game-logo{margin-bottom:26px}
+}
 @media (max-width:720px){
-  #minimap{width:104px;height:104px}#hud-zone{top:126px}
+  #minimap{width:112px;height:112px}
+  #hud-zone{top:134px}
   #hud-bottom{bottom:10px;left:10px;right:10px}
   #hud-vitals{min-width:160px;padding:8px}
   #weapon-ammo{font-size:24px}
@@ -254,4 +360,50 @@ button.danger{background:transparent;border:1px solid var(--danger);color:var(--
   .menu-footer{flex-direction:column;gap:6px;text-align:center}
   #hud-top{gap:8px;flex-wrap:wrap}
   #hud-objective{font-size:10px}
+  .result-stats{gap:14px;flex-wrap:wrap}
+  .panel.wide{width:96vw}
+  .panel-foot{flex-direction:column;gap:4px}
+  .settings-list{padding:14px}
+  .settings-list label{font-size:12px}
+  .item-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));max-height:44vh}
+  .menu-buttons{max-width:300px}
+  .btn-primary,.btn-ghost{min-height:46px}
+  .item-card{min-height:70px}
 }
+/* 小屏竖屏（iPhone SE 等）：整体再压缩一档 */
+@media (orientation:portrait) and (max-height:680px){
+  #stick-base{width:104px;height:104px}
+  #stick-knob{width:46px;height:46px;margin:-23px 0 0 -23px}
+  #mobile-util{bottom:calc(132px + var(--sab))}
+  .m-buttons{grid-template-columns:54px 68px;grid-template-rows:44px 48px 68px;gap:6px}
+  body.touch-mode #hud-vitals{top:86px;width:140px;padding:6px 8px}
+  body.touch-mode #hud-compass{top:30px}
+  body.touch-mode #extract-guide{top:58px;font-size:9px}
+  body.touch-mode #hud-weapon{bottom:calc(196px + env(safe-area-inset-bottom,0px));width:120px;padding:5px 8px}
+  body.touch-mode #weapon-ammo{font-size:19px}
+  body.touch-mode #hud-extract{top:152px}
+}
+
+@media (max-height:700px){
+  .menu-note{display:none}
+}
+@media (max-height:560px){
+  .screen{padding:14px 0}
+  .game-logo{margin-bottom:10px}
+  .logo-cn{font-size:32px;letter-spacing:5px}
+  .logo-en{font-size:10px;letter-spacing:5px}
+  .logo-desc{display:none}
+  .logo-line{margin:8px auto}
+  .menu-buttons{gap:6px;max-width:300px}
+  .btn-primary,.btn-ghost{padding:8px 16px;font-size:12px;letter-spacing:1px;min-height:38px}
+  .menu-footer{margin-top:8px;font-size:10px}
+  .menu-tip{margin-top:8px}
+  .menu-note{display:none}
+  .menu-tip{display:none!important}
+  #screen-menu .menu-content{width:min(560px,92vw)}
+  .help-grid{grid-template-columns:1fr 1fr;font-size:11px}
+  .panel{max-height:92dvh}
+}
+
+/* 设定开关 */
+.settings-list input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin-left:auto}

@@ -45,8 +45,12 @@ var Player = (function(){
     p.regenDelay=0;
     p.parts={head:100,chest:100,arm:100,leg:100};
     p.status={bleed:false,pain:false,fracture:false};
-    p.alive=true;p.kills=0;p.headshots=0;p.recoil=0;p.spreadBloom=0;
+    p.alive=true;p.kills=0;p.headshots=0;p.recoil=0;p.recoilV=0;p.spreadBloom=0;
     p.yaw=0;p.pitch=0;
+    p.crouch=false;p.prone=false;p.sprint=false;
+    p.usedMed=null;p.medT=0;p.breath=false;p.breathT=0;p.swayT=0;
+    p.reloading=false;p.fireCooldown=0;p.bolt=false;p.boltT=0;
+    p.regenDelay=0;p.lastDamage=0;p.firstPerson=true;p.height=1.7;
     var sp=DATA.MAP.spawn;p.pos.set(sp.x,p.height,sp.z);
     p.vel.set(0,0,0);p.vy=0;p.onGround=true;
 
@@ -158,7 +162,7 @@ var Player = (function(){
     var mlen=Math.hypot(mx,mz);if(mlen>1){mx/=mlen;mz/=mlen;}
 
     // 冲刺
-    var wantSprint=(Input.down('ShiftLeft')||Input.down('ShiftRight'))&&mz>0.3&&!p.crouch&&!p.prone&&!p.ads&&p.stam>5;
+    var wantSprint=(Input.down('ShiftLeft')||Input.down('ShiftRight')||Input.touch.sprint)&&mz>0.3&&!p.crouch&&!p.prone&&!p.ads&&p.stam>5;
     p.sprint=wantSprint;
     var baseSpeed=(4.2+(s.skills.s_speed||0)*0.22);
     if(p.crouch)baseSpeed*=0.55;if(p.prone)baseSpeed*=0.3;
@@ -329,6 +333,9 @@ var Player = (function(){
     // 噪声
     game.makeNoise(p.pos.x,p.pos.z,quiet?18:def.type==='shotgun'?70:def.type==='sniper'?90:60);
 
+    // 触控辅助瞄准：只做很小幅度的吸附（≤4° 内取 35%），不改变键鼠手感
+    applyAimAssist(game);
+
     // 射线（多弹丸）
     var dir=new THREE.Vector3();camera.getWorldDirection(dir);
     var baseSpread=def.spread*(1+p.spreadBloom*0.25)*(p.ads?0.35:1)*(p.status.pain?1.3:1);
@@ -341,6 +348,30 @@ var Player = (function(){
     }
     game.updateHUD();
     if(w.mag===0)setTimeout(function(){if(p.weapon===w)reload();},200);
+  }
+
+  function applyAimAssist(game){
+    var st=Save.get().settings;
+    if(!game||!game.touchMode||st.assist===false)return;
+    var list=EnemyManager.getAlive();if(!list.length)return;
+    var origin=camera.position;
+    var fwd=new THREE.Vector3();camera.getWorldDirection(fwd);
+    var best=null,bestDot=Math.cos(4*Math.PI/180);
+    for(var i=0;i<list.length;i++){
+      var e=list[i];
+      var cx=e.pos.x,cy=e.pos.y+1.1,cz=e.pos.z;
+      var dx=cx-origin.x,dy=cy-origin.y,dz=cz-origin.z;
+      var len=Math.sqrt(dx*dx+dy*dy+dz*dz);
+      if(len<2||len>110)continue;
+      var dot=(dx*fwd.x+dy*fwd.y+dz*fwd.z)/len;
+      if(dot>bestDot){bestDot=dot;best={x:cx,y:cy,z:cz,dx:dx,dy:dy,dz:dz};}
+    }
+    if(!best)return;
+    var targetYaw=Math.atan2(-best.dx,-best.dz);
+    var targetPitch=Math.atan2(best.dy,Math.hypot(best.dx,best.dz));
+    p.yaw=U.angleLerp(p.yaw,targetYaw,0.35);
+    p.pitch=U.clamp(U.lerp(p.pitch,targetPitch,0.35),-1.4,1.4);
+    syncCamera();
   }
 
   function traceShot(game,dir,dmg,pen,weaponType){

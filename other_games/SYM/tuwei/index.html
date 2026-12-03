@@ -74,20 +74,28 @@
 
   <!-- ========== 移动端控件 ========== -->
   <div id="mobile-controls" class="hidden">
-    <div id="stick-base"><div id="stick-knob"></div></div>
+    <!-- 左侧摇杆 -->
+    <div id="stick-base" aria-label="移动摇杆"><div id="stick-knob"></div></div>
+    <!-- 右侧视角区（按钮在它上层） -->
     <div id="look-zone"></div>
-    <div class="m-buttons">
-      <button class="m-btn fire" id="btn-fire">射击</button>
-      <button class="m-btn" id="btn-ads">瞄准</button>
-      <button class="m-btn" id="btn-reload">换弹</button>
-      <button class="m-btn" id="btn-crouch">蹲</button>
-      <button class="m-btn" id="btn-prone">趴</button>
-      <button class="m-btn" id="btn-jump">跳</button>
-      <button class="m-btn act" id="btn-interact">互动</button>
-      <button class="m-btn act" id="btn-inventory">背包</button>
-      <button class="m-btn act" id="btn-view">视角</button>
+    <!-- 辅助功能：左上角 3×2 -->
+    <div id="mobile-util">
+      <button class="m-util" id="btn-pause" aria-label="暂停">暂停</button>
+      <button class="m-util" id="btn-inventory" aria-label="背包">背包</button>
+      <button class="m-util" id="btn-med" aria-label="使用医疗品">医疗</button>
+      <button class="m-util" id="btn-signal" aria-label="发射信号弹">信号</button>
+      <button class="m-util" id="btn-view" aria-label="切换视角">视角</button>
+      <button class="m-util" id="btn-weapon" aria-label="切换武器">切枪</button>
     </div>
-    <div id="m-weapon-swap"><button id="btn-w1">1</button><button id="btn-w2">2</button><button id="btn-w3">3</button></div>
+    <!-- 战斗键：右下 -->
+    <div class="m-buttons">
+      <button class="m-btn act" id="btn-interact">互动</button>
+      <button class="m-btn" id="btn-reload">换弹</button>
+      <button class="m-btn" id="btn-jump">跳</button>
+      <button class="m-btn" id="btn-ads">瞄准</button>
+      <button class="m-btn" id="btn-stance">站姿</button>
+      <button class="m-btn fire" id="btn-fire">射击</button>
+    </div>
   </div>
 
   <!-- ========== 加载 ========== -->
@@ -121,7 +129,8 @@
         <span id="menu-meta">角色：汪义轩 · 高年级成年学员</span>
         <span id="menu-record">资产：¥0 · 等级 1</span>
       </div>
-      <a id="btn-back-site" class="btn-back-site" href="../" hidden>← 返回个人站</a>
+      <div class="menu-tip">触控操作已适配 · 横屏视野更佳</div>
+      <a id="btn-back-site" class="btn-back-site" href="../../../" hidden>← 返回个人站</a>
     </div>
     <div class="menu-note">全部人物、组织与场景均为原创虚构，不对应任何现实学校或事件。</div>
   </div>
@@ -188,9 +197,10 @@
       <div class="settings-list">
         <label>画质 <select id="set-quality"><option value="high">高（PC）</option><option value="medium">中（推荐）</option><option value="low">低（移动端）</option></select></label>
         <label>视野 FOV <input type="range" id="set-fov" min="60" max="100" value="75"><span id="fov-val">75</span></label>
-        <label>鼠标灵敏度 <input type="range" id="set-sens" min="1" max="20" value="8"><span id="sens-val">8</span></label>
+        <label>视角灵敏度 <input type="range" id="set-sens" min="1" max="20" value="8"><span id="sens-val">8</span></label>
         <label>音效 <input type="range" id="set-volume" min="0" max="100" value="60"><span id="vol-val">60</span></label>
         <label>操作模式 <select id="set-control"><option value="auto">自动检测</option><option value="pc">键鼠</option><option value="mobile">触控</option></select></label>
+        <label>触控辅助瞄准 <input type="checkbox" id="set-assist" checked></label>
       </div>
       <div class="panel-foot"><button id="btn-reset-save" class="danger">重置存档</button></div>
     </div>

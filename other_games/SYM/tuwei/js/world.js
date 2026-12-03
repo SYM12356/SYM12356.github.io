@@ -11,6 +11,16 @@ var World = (function(){
   var worldLadder=null;
   var quality='medium';
   var buildingGroup;
+  var sunLight=null,canvasEl=null;
+
+  function viewWidth(){return (canvasEl&&canvasEl.clientWidth)||window.innerWidth||1;}
+  function viewHeight(){return (canvasEl&&canvasEl.clientHeight)||window.innerHeight||1;}
+  function pixelRatioFor(q){
+    var dpr=window.devicePixelRatio||1;
+    if(q==='low')return Math.min(dpr,1);
+    if(q==='medium')return Math.min(dpr,1.75);
+    return Math.min(dpr,2);
+  }
 
   // ---------- 程序化纹理 ----------
   function hexToRgb(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
@@ -141,15 +151,17 @@ var World = (function(){
   // ---------- 初始化 ----------
   function init(canvas,q){
     quality=q||'medium';
+    canvasEl=canvas;
     scene=new THREE.Scene();
     scene.background=new THREE.Color(0x5c6a68);
     scene.fog=new THREE.FogExp2(0x5c6a68,0.0048);
     buildSky();
 
-    camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,600);
+    camera=new THREE.PerspectiveCamera(75,viewWidth()/viewHeight(),0.1,600);
 
     renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:quality!=='low',powerPreference:'high-performance'});
-    renderer.setSize(window.innerWidth,window.innerHeight);
+    renderer.setPixelRatio(pixelRatioFor(quality));
+    renderer.setSize(viewWidth(),viewHeight(),false);
     renderer.shadowMap.enabled=quality!=='low';
     renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     if(renderer.outputEncoding!==undefined)renderer.outputEncoding=THREE.sRGBEncoding;
@@ -169,13 +181,34 @@ var World = (function(){
     buildDecor();
 
     window.addEventListener('resize',onResize);
+    window.addEventListener('orientationchange',function(){setTimeout(onResize,250);});
+    if(window.visualViewport)window.visualViewport.addEventListener('resize',onResize);
     return {scene:scene,camera:camera,renderer:renderer};
   }
 
   function onResize(){
     if(!renderer)return;
-    camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth,window.innerHeight);
+    var w=viewWidth(),h=viewHeight();
+    if(w<1||h<1)return;
+    camera.aspect=w/h;camera.updateProjectionMatrix();
+    renderer.setPixelRatio(pixelRatioFor(quality));
+    renderer.setSize(w,h,false);
+  }
+
+  // 画质热切换：阴影与渲染分辨率即时生效
+  function applyQuality(q){
+    if(!q)return;
+    quality=q;
+    if(!renderer)return;
+    var low=quality==='low';
+    renderer.shadowMap.enabled=!low;
+    if(sunLight){
+      sunLight.castShadow=!low;
+      var res=quality==='high'?2048:quality==='medium'?1024:512;
+      sunLight.shadow.mapSize.set(res,res);
+      if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}
+    }
+    onResize();
   }
 
   // ---------- 天空穹顶 ----------
@@ -207,6 +240,7 @@ var World = (function(){
   function buildLights(){
     var hemi=new THREE.HemisphereLight(0xbcc9d0,0x4a4636,0.7);scene.add(hemi);
     var sun=new THREE.DirectionalLight(0xffe6bd,1.45);
+    sunLight=sun;
     sun.position.set(-90,110,45);sun.castShadow=quality!=='low';
     var shadowRes=quality==='high'?2048:quality==='medium'?1024:512;
     sun.shadow.mapSize.set(shadowRes,shadowRes);
@@ -770,6 +804,7 @@ var World = (function(){
     groundHeightAt:groundHeightAt,
     leverActivated:function(id){return leverMeshes[id]&&leverMeshes[id].activated;},
     getLadder:function(){return worldLadder;},
-    resize:onResize
+    resize:onResize,applyQuality:applyQuality,
+    getQuality:function(){return quality;}
   };
 })();

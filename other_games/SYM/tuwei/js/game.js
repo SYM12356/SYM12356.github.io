@@ -30,7 +30,14 @@ window.game = (function(){
     applySettings(s.settings);
     Audio2.setVolume(s.settings.volume/100);
     UI.renderHelp();
-    G.touchMode=IS_TOUCH||s.settings.control==='mobile';
+    // 首次进入：触屏设备自动使用低画质，保证帧率
+    if(!s.settings.qualityChosen){
+      s.settings.quality=IS_HANDHELD?'low':'medium';
+      s.settings.qualityChosen=true;
+      Save.save();
+    }
+    G.touchMode=s.settings.control==='mobile'||(s.settings.control!=='pc'&&IS_HANDHELD);
+    document.body.classList.toggle('touch-mode',G.touchMode);
 
     // 加载进度（模拟，实际是初始化）
     setLoad(10,'初始化渲染器…');
@@ -73,6 +80,33 @@ window.game = (function(){
   }
 
   // ---------- UI 绑定 ----------
+  function backToMenu(){
+    document.querySelectorAll('.screen').forEach(function(sc){
+      if(sc.id!=='screen-loading')sc.classList.add('hidden');
+    });
+    hide('mobile-controls');hide('hud');
+    show('screen-menu');refreshMenu();
+    G.state='menu';
+    Input.setEnabled(false);Input.exitLock();Input.resetTouch();
+  }
+  function closeTopPanel(){
+    var open=document.querySelector('.screen:not(.hidden)');
+    if(open&&['screen-menu','screen-loading','screen-pause'].indexOf(open.id)<0){
+      if(open.id==='screen-inventory'){hide('screen-inventory');resumeFromPanel();return;}
+      if(open.id==='screen-settings'){
+        hide('screen-settings');
+        if(window._settingsFrom==='pause'){show('screen-pause');G.state='paused';}
+        else backToMenu();
+        return;
+      }
+      hide(open.id);
+      if(G.state==='playing')resumeFromPanel();else backToMenu();
+      return;
+    }
+    if(G.state==='playing'){pause();return;}
+    if(G.state==='paused'){resume();return;}
+  }
+
   function bindUI(){
     $('btn-start').onclick=function(){Audio2.init();Audio2.resume();openStash();};
     $('btn-explore').onclick=function(){Audio2.init();Audio2.resume();startRaid(true);};
@@ -90,43 +124,69 @@ window.game = (function(){
       else endRaid(false,'放弃行动');
     };
     $('btn-reset-save').onclick=function(){
-      if(confirm('确定重置所有存档？此操作不可撤销。')){Save.reset();applySettings(Save.get().settings);refreshMenu();Toast.show('存档已重置','bad');}
+      if(confirm('确定重置所有存档？此操作不可撤销。')){
+        Save.reset();applySettings(Save.get().settings);refreshMenu();
+        if(World.applyQuality)World.applyQuality(Save.get().settings.quality);
+        $('set-quality').value=Save.get().settings.quality;
+        Toast.show('存档已重置','bad');
+      }
     };
 
-    // 关闭按钮
+    // 关闭按钮：关掉面板后一定回到一个可见界面（修复关闭仓库后黑屏）
     document.querySelectorAll('[data-close]').forEach(function(b){
       b.onclick=function(){
         var which=b.getAttribute('data-close');
         hide('screen-'+which);
-        if(G.state==='panel')G.state='menu';
-        if(which==='inventory'){resumeFromPanel();}
+        if(which==='inventory'){resumeFromPanel();return;}
+        if(which==='settings'){
+          if(window._settingsFrom==='pause'){show('screen-pause');G.state='paused';}
+          else backToMenu();
+          return;
+        }
+        backToMenu();
       };
     });
 
     // 设置
-    $('set-quality').value=Save.get().settings.quality;
-    $('set-fov').value=Save.get().settings.fov;$('fov-val').textContent=Save.get().settings.fov;
-    $('set-sens').value=Save.get().settings.sens;$('sens-val').textContent=Save.get().settings.sens;
-    $('set-volume').value=Save.get().settings.volume;$('vol-val').textContent=Save.get().settings.volume;
-    $('set-control').value=Save.get().settings.control;
-    $('set-quality').onchange=function(e){Save.get().settings.quality=e.target.value;Save.save();Toast.show('画质设置在下次进入战区生效');};
+    var st=Save.get().settings;
+    $('set-quality').value=st.quality;
+    $('set-fov').value=st.fov;$('fov-val').textContent=st.fov;
+    $('set-sens').value=st.sens;$('sens-val').textContent=st.sens;
+    $('set-volume').value=st.volume;$('vol-val').textContent=st.volume;
+    $('set-control').value=st.control;
+    $('set-assist').checked=st.assist!==false;
+    $('set-quality').onchange=function(e){
+      var q=e.target.value,cfg=Save.get().settings;
+      cfg.quality=q;cfg.qualityChosen=true;Save.save();
+      if(World.applyQuality)World.applyQuality(q);
+      Toast.show('画质已调整（阴影与分辨率即时生效）');
+    };
     $('set-fov').oninput=function(e){$('fov-val').textContent=e.target.value;World.getCamera().fov=+e.target.value;World.getCamera().updateProjectionMatrix();Save.get().settings.fov=+e.target.value;Save.save();};
     $('set-sens').oninput=function(e){$('sens-val').textContent=e.target.value;sensGlobal=+e.target.value;if(Player.setSens)Player.setSens(sensGlobal);Save.get().settings.sens=+e.target.value;Save.save();};
     $('set-volume').oninput=function(e){$('vol-val').textContent=e.target.value;Audio2.setVolume(e.target.value/100);Save.get().settings.volume=+e.target.value;Save.save();};
-    $('set-control').onchange=function(e){Save.get().settings.control=e.target.value;G.touchMode=e.target.value==='mobile'||(e.target.value==='auto'&&IS_TOUCH);Save.save();Toast.show('操作模式：'+e.target.options[e.target.selectedIndex].text);};
+    $('set-control').onchange=function(e){
+      var cfg=Save.get().settings;cfg.control=e.target.value;
+      G.touchMode=e.target.value==='mobile'||(e.target.value==='auto'&&IS_HANDHELD);
+      Input.resetTouch();
+      document.body.classList.toggle('touch-mode',G.touchMode);
+      if(G.state==='playing'){if(G.touchMode){show('mobile-controls');Input.exitLock();}else{hide('mobile-controls');Input.requestLock(canvas);}}
+      Save.save();Toast.show('操作模式：'+e.target.options[e.target.selectedIndex].text);
+    };
+    $('set-assist').onchange=function(e){
+      Save.get().settings.assist=!!e.target.checked;Save.save();
+      Toast.show(e.target.checked?'已开启触控辅助瞄准':'已关闭触控辅助瞄准');
+    };
 
     // 菜单快捷键
     document.addEventListener('keydown',function(e){
-      if(e.code==='Escape'){
-        if(G.state==='playing'){pause();}
-        else if(G.state==='paused'){resume();}
-        else if(G.state==='panel'){
-          var open=document.querySelector('.screen:not(.hidden)');
-          if(open&&open.id!=='screen-menu'&&open.id!=='screen-loading'){open.classList.add('hidden');G.state='menu';refreshMenu();}
-        }
-      }
+      if(e.code==='Escape'){closeTopPanel();}
       if(e.code==='Tab'&&G.state==='playing'){e.preventDefault();openInventory();}
       if(e.code==='KeyM'&&G.state==='playing'){toastCompass();}
+    });
+
+    // 切后台自动暂停，避免手机锁屏/切应用时被打死
+    document.addEventListener('visibilitychange',function(){
+      if(document.hidden&&G.state==='playing')pause();
     });
   }
 
@@ -134,18 +194,13 @@ window.game = (function(){
     window._settingsFrom=from;show('screen-settings');
     if(G.state==='menu')G.state='panel';
   }
-  // 设置面板关闭需返回来源
-  document.querySelector('[data-close="settings"]').addEventListener('click',function(){
-    if(window._settingsFrom==='pause'){show('screen-pause');}
-    else{show('screen-menu');refreshMenu();}
-  });
 
   function openStash(){hide('screen-menu');show('screen-stash');UI.renderStash();G.state='panel';}
 
   // ---------- 开始一局 ----------
   function startRaid(explore){
     G.exploreMode=!!explore;
-    hide('screen-stash');hide('screen-menu');hide('screen-result');hide('screen-settings');
+    hide('screen-stash');hide('screen-menu');hide('screen-result');hide('screen-settings');hide('screen-help');
     Audio2.init();Audio2.resume();Audio2.startAmbience();
     var s=Save.get();
     // 校验配置
@@ -162,19 +217,18 @@ window.game = (function(){
     Inv.takeFromStash(G.inventory,{weapon:lo.weapon,ammoBox:lo.ammoBox,mags:lo.mags||2,meds:lo.meds,armor:lo.armor,helmet:lo.helmet});
 
     Player.reset(lo,s.skills);
-    // 同步护甲/头盔到玩家
-    Player.p.armor=lo.armor?DATA.ARMOR_ITEMS[lo.armor].armor:0;
-    Player.p.helmet=lo.helmet?DATA.ARMOR_ITEMS[lo.helmet].armor:0;
+    // 同步护甲/头盔到玩家（防脏存档里的无效 id）
+    Player.p.armor=lo.armor&&DATA.ARMOR_ITEMS[lo.armor]?DATA.ARMOR_ITEMS[lo.armor].armor:0;
+    Player.p.helmet=lo.helmet&&DATA.ARMOR_ITEMS[lo.helmet]?DATA.ARMOR_ITEMS[lo.helmet].armor:0;
     // 同步弹药到武器
     if(Player.p.weapon){
-      var bDef=DATA.AMMO_BOX[lo.ammoBox];
+      var bDef=DATA.AMMO_BOX[lo.ammoBox]||DATA.AMMO_BOX.box_normal;
       Player.p.weapon.ammoType=bDef.ammo;
       Player.p.weapon.reserve=G.inventory.ammo[bDef.ammo];
     }
-    // 清理上一局敌人掉落的无实体搜刮点，并重置固定搜刮点
-    World.getLootSpots().forEach(function(sp){
-      if(sp._drop){sp.used=true;sp.mesh.visible=false;}
-    });
+    // 清理上一局敌人掉落的搜刮点（否则每次局都会累积一批幽灵掉落）
+    var spots=World.getLootSpots();
+    for(var si=spots.length-1;si>=0;si--){if(spots[si]._drop)spots.splice(si,1);}
 
     EnemyManager.clear();
     if(!G.exploreMode)EnemyManager.spawnAll();
@@ -189,33 +243,47 @@ window.game = (function(){
     World.getCamera().fov=s.settings.fov;World.getCamera().updateProjectionMatrix();
 
     show('hud');
-    if(G.touchMode){show('mobile-controls');Input.exitLock();}
-    else{hide('mobile-controls');Input.setEnabled(true);Input.requestLock(canvas);}
+    Input.resetTouch();
+    Input.setEnabled(true);
+    document.body.classList.toggle('touch-mode',G.touchMode);
+    if(G.touchMode){
+      show('mobile-controls');Input.exitLock();
+    }else{hide('mobile-controls');Input.requestLock(canvas);}
     G.state='playing';
-    if(G.exploreMode)Toast.show('探索模式：无敌人 · 自由搜刮与熟悉地图，按撤离指引突围');
-    else Toast.show('已进入云杉学院 · 看屏幕上方箭头找撤离点，搜刮后撤离');
+    if(G.exploreMode)Toast.show('探索模式 · 无敌人 · 自由搜刮');
+    else Toast.show('已进入云杉学院 · 搜刮后沿指引撤离');
+    if(G.touchMode&&!G._touchHintShown){
+      G._touchHintShown=true;
+      setTimeout(function(){Toast.show('左摇杆移动 · 右侧滑动视角 · 摇杆推满冲刺','good',2800);},1200);
+    }
     updateHUD();
   }
 
   // ---------- 暂停/恢复 ----------
   function pause(){
     if(G.state!=='playing')return;
-    G.state='paused';Input.setEnabled(false);Input.exitLock();
+    G.state='paused';Input.setEnabled(false);Input.exitLock();Input.resetTouch();
+    hide('mobile-controls');
     show('screen-pause');
   }
   function resume(){
     hide('screen-pause');hide('screen-settings');
-    G.state='playing';Input.setEnabled(true);
-    if(!G.touchMode)Input.requestLock(canvas);
+    G.state='playing';Input.setEnabled(true);Input.resetTouch();
+    if(G.touchMode)show('mobile-controls');else Input.requestLock(canvas);
     lastT=U.now();
   }
   function openInventory(){
     if(G.state!=='playing')return;
-    G.state='panel';Input.setEnabled(false);Input.exitLock();
+    G.state='panel';Input.setEnabled(false);Input.exitLock();Input.resetTouch();
+    hide('mobile-controls');
     UI.renderInventory(G);show('screen-inventory');
   }
   function resumeFromPanel(){
-    if(G.state==='panel'){G.state='playing';Input.setEnabled(true);if(!G.touchMode)Input.requestLock(canvas);lastT=U.now();}
+    if(G.state==='panel'){
+      G.state='playing';Input.setEnabled(true);Input.resetTouch();
+      if(G.touchMode)show('mobile-controls');else Input.requestLock(canvas);
+      lastT=U.now();
+    }
   }
 
   // ---------- 主循环 ----------
@@ -235,8 +303,10 @@ window.game = (function(){
       World.update(dt,G.gameTime);
       // 清理噪声
       G.noiseEvents=G.noiseEvents.filter(function(n){return (U.now()-n.time)<0.5;});
-      updateHUD();
-      renderMinimap();
+      // 触屏设备降低 DOM/小地图刷新频率，把主线程留给渲染
+      var hudEvery=G.touchMode?3:1;
+      if(G.frameCount%hudEvery===0)updateHUD();
+      if(G.frameCount%(G.touchMode?4:1)===0)renderMinimap();
     }else if(G.state==='paused'||G.state==='panel'){
       World.update(dt*0.2,G.gameTime);
     }
@@ -255,12 +325,14 @@ window.game = (function(){
     }
     // 找最近可交互对象
     var target=null,bd=3.2;
-    World.getLootSpots().forEach(function(sp){
+    // 地面容器/配电箱：在屋顶（y 高）时不能隔空互动
+    var onGroundLevel=pp.pos.y<3.5;
+    if(onGroundLevel)World.getLootSpots().forEach(function(sp){
       if(sp.used)return;
       var d=U.dist(pp.pos.x,pp.pos.z,sp.x,sp.z);
       if(d<bd){bd=d;target={type:'loot',spot:sp,dist:d};}
     });
-    DATA.MAP.levers.forEach(function(l){
+    if(onGroundLevel)DATA.MAP.levers.forEach(function(l){
       if(World.leverActivated(l.id))return;
       var d=U.dist(pp.pos.x,pp.pos.z,l.x,l.z);
       if(d<bd){bd=d;target={type:'lever',lever:l,dist:d};}
@@ -283,8 +355,9 @@ window.game = (function(){
     if(target){
       var label=target.type==='loot'?'搜刮容器':target.type==='lever'?'激活 '+target.lever.label:
         target.type==='ladderUp'?'攀爬检修梯':'沿检修梯下到地面';
-      prompt.textContent='[F] '+label;
+      prompt.textContent=(G.touchMode?'互动 · ':'[F] ')+label;
       prompt.classList.remove('hidden');
+      var ib=$('btn-interact');if(ib)ib.classList.add('hot');
       if(Input.down('KeyF')||Input.touch.interact){
         if(target.type==='loot')startLoot(target.spot);
         else if(target.type==='ladderUp'){
@@ -302,6 +375,7 @@ window.game = (function(){
       }
     }else{
       prompt.classList.add('hidden');
+      var ib2=$('btn-interact');if(ib2)ib2.classList.remove('hot');
     }
   }
   function startLoot(spot){
@@ -325,8 +399,9 @@ window.game = (function(){
       var ok=false;
       if(def.category==='ammo'){Inv.addAmmo(G.inventory,def.ammo,def.count*it.qty);ok=true;}
       else if(def.category==='med'){
+        // 医疗品只记在 meds 栏；若同时塞进 items，撤离结算会重复入库
         G.inventory.meds[it.id]=(G.inventory.meds[it.id]||0)+it.qty;
-        G.inventory.items.push({id:it.id,qty:it.qty});ok=true;
+        Inv.calcWeight(G.inventory);ok=true;
       }else ok=Inv.add(G.inventory,it.id,it.qty);
       if(ok)gained.push(def.name+'×'+it.qty);
     });
@@ -340,32 +415,39 @@ window.game = (function(){
   }
 
   // ---------- 撤离 ----------
+  function trySignal(){
+    if(G.state!=='playing'||G.signalFired)return false;
+    var pp=Player.p;
+    var roof=DATA.MAP.extracts.find(function(e){return e.id==='roof';});
+    if(!roof)return false;
+    if(U.dist(pp.pos.x,pp.pos.z,roof.x,roof.z)<10&&pp.pos.y>8){
+      G.signalFired=true;
+      Toast.show('信号弹已发射 · 屋顶撤离点开放','good');Audio2.beep(880,0.4,0.15);
+      makeNoise(pp.pos.x,pp.pos.z,80);
+      return true;
+    }
+    Toast.show('需要在体育馆屋顶发射信号弹','bad');
+    return false;
+  }
   function updateExtraction(dt){
     var pp=Player.p;
     var near=Extraction.nearest(pp.pos.x,pp.pos.z,G);
-    // 信号弹发射（在体育馆屋顶按 G）
-    if(Input.pressed('KeyG')&&!G.signalFired){
-      var roof=DATA.MAP.extracts.find(function(e){return e.id==='roof';});
-      if(U.dist(pp.pos.x,pp.pos.z,roof.x,roof.z)<10&&pp.pos.y>8){
-        G.signalFired=true;
-        Toast.show('信号弹已发射 · 屋顶撤离点开放','good');Audio2.beep(880,0.4,0.15);
-        makeNoise(pp.pos.x,pp.pos.z,80);
-      }else Toast.show('需要在体育馆屋顶发射信号弹','bad');
-    }
+    // 信号弹发射（PC 按 G / 触屏点「信号」）
+    if(Input.pressed('KeyG'))trySignal();
     if(G.extracting){
       G.extractT-=dt;
       $('extract-countdown').textContent=U.fmtTime(G.extractT);
-      if(U.dist(pp.pos.x,pp.pos.z,G.extractEx.x,G.extractEx.z)>5){
+      if(U.dist(pp.pos.x,pp.pos.z,G.extractEx.x,G.extractEx.z)>5||Math.abs(pp.pos.y-(G.extractEx.y||0))>3.5){
         G.extracting=false;$('hud-extract').classList.add('hidden');Toast.show('离开撤离区，倒计时取消','bad');
       }else if(G.extractT<=0){
         endRaid(true,'成功从'+G.extractEx.name+'撤离');
       }
       return;
     }
-    if(near.ex&&near.dist<4){
+    if(near.ex&&near.dist<4&&Math.abs(pp.pos.y-(near.ex.y||0))<3.5){
       var open=Extraction.status(near.ex,G);
       if(open){
-        if(!G._extractPrompted){Toast.show('到达 '+near.ex.name+' · 长按 F 撤离');G._extractPrompted=true;}
+        if(!G._extractPrompted){Toast.show('到达 '+near.ex.name+' · '+(G.touchMode?'点「互动」撤离':'长按 F 撤离'));G._extractPrompted=true;}
         if(Input.down('KeyF')||Input.touch.interact){
           G.extracting=true;G.extractT=6;G.extractEx=near.ex;
           $('hud-extract').classList.remove('hidden');
@@ -384,8 +466,8 @@ window.game = (function(){
   function endRaid(success,reason){
     if(G.state==='result')return;
     G.state='result';
-    Input.setEnabled(false);Input.exitLock();Audio2.stopAmbience();
-    hide('hud');hide('mobile-controls');hide('hud-extract');
+    Input.setEnabled(false);Input.exitLock();Input.resetTouch();Audio2.stopAmbience();
+    hide('hud');hide('mobile-controls');hide('hud-extract');hide('screen-pause');
 
     var s=Save.get();
     s.stats=s.stats||{};
@@ -537,6 +619,18 @@ window.game = (function(){
       var hit=World.raycast(World.getCamera().position,dir,260);
       $('scope-range').textContent=hit.hit?Math.round(hit.dist)+' m':'---- m';
     }
+    // 触控按钮状态
+    if(G.touchMode){
+      var stance=pp.prone?'趴姿':pp.crouch?'蹲姿':'站姿';
+      var sb=$('btn-stance');if(sb&&sb.textContent!==stance)sb.textContent=stance;
+      var ab=$('btn-ads');if(ab)ab.classList.toggle('on',!!pp.ads);
+      var sigBtn=$('btn-signal');
+      if(sigBtn&&!G.signalFired){
+        var roof=DATA.MAP.extracts.filter(function(e){return e.id==='roof';})[0];
+        var ok=!!roof&&pp.pos.y>8&&U.dist(pp.pos.x,pp.pos.z,roof.x,roof.z)<10;
+        sigBtn.classList.toggle('hot',ok);
+      }else if(sigBtn){sigBtn.classList.remove('hot');}
+    }
     // 快捷槽
     document.querySelectorAll('#hud-quick .slot').forEach(function(s,i){
       s.classList.toggle('active',i===pp.activeSlot);
@@ -571,56 +665,128 @@ window.game = (function(){
   }
   function toastCompass(){
     var ex=Extraction.available(G);
-    Toast.show('可用撤离点：'+ex.map(function(e){return e.name;}).join('、')||'暂无撤离点开放');
+    Toast.show('可用撤离点：'+(ex.length?ex.map(function(e){return e.name;}).join('、'):'暂无撤离点开放'));
   }
 
   // ---------- 移动端控制 ----------
   function bindMobile(){
+    var P=window.PointerEvent;
     var stick=$('stick-base'),knob=$('stick-knob');
-    var active=false,cx=0,cy=0;
-    function stickStart(e){
-      active=true;var r=stick.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;stickMove(e);
+    var stickId=null,scx=0,scy=0,smax=44;
+    function stickReset(){
+      stickId=null;knob.style.transform='';
+      Input.touch.moveX=0;Input.touch.moveY=0;Input.touch.sprint=false;
+    }
+    function stickDown(e){
+      if(G.state!=='playing'||stickId!==null)return;
+      e.preventDefault();
+      stickId=e.pointerId;
+      var r=stick.getBoundingClientRect();
+      scx=r.left+r.width/2;scy=r.top+r.height/2;smax=Math.max(28,r.width*0.38);
+      try{stick.setPointerCapture(e.pointerId);}catch(_){}
+      stickMove(e);
     }
     function stickMove(e){
-      if(!active)return;var t=e.touches?e.touches[0]:e;
-      var dx=t.clientX-cx,dy=t.clientY-cy,max=42;
-      var d=Math.hypot(dx,dy);if(d>max){dx=dx/d*max;dy=dy/d*max;}
-      knob.style.transform='translate('+dx+'px,'+dy+'px)';
-      Input.touch.moveX=dx/max;Input.touch.moveY=dy/max;
+      if(e.pointerId!==stickId)return;
+      e.preventDefault();
+      var dx=e.clientX-scx,dy=e.clientY-scy;
+      var d=Math.hypot(dx,dy);
+      if(d>smax){dx=dx/d*smax;dy=dy/d*smax;d=smax;}
+      knob.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px)';
+      Input.touch.moveX=dx/smax;Input.touch.moveY=dy/smax;
+      // 推满摇杆 = 冲刺（不额外占一个按钮）
+      Input.touch.sprint=(d/smax)>=0.92;
     }
-    function stickEnd(){active=false;knob.style.transform='';Input.touch.moveX=0;Input.touch.moveY=0;}
-    stick.addEventListener('touchstart',function(e){e.preventDefault();stickStart(e);},{passive:false});
-    stick.addEventListener('touchmove',function(e){e.preventDefault();stickMove(e);},{passive:false});
-    stick.addEventListener('touchend',stickEnd);stick.addEventListener('touchcancel',stickEnd);
-
-    var looking=false,lx=0,ly=0;
-    var look=$('look-zone');
-    look.addEventListener('touchstart',function(e){e.preventDefault();var t=e.touches[0];lx=t.clientX;ly=t.clientY;},{passive:false});
-    look.addEventListener('touchmove',function(e){e.preventDefault();var t=e.touches[0];Input.touch.lookX+=(t.clientX-lx)*1.4;Input.touch.lookY+=(t.clientY-ly)*1.4;lx=t.clientX;ly=t.clientY;},{passive:false});
-
-    function btn(id,on,off){
-      var b=$(id);
-      b.addEventListener('touchstart',function(e){e.preventDefault();b.classList.add('pressed');if(on)on();},{passive:false});
-      b.addEventListener('touchend',function(e){e.preventDefault();b.classList.remove('pressed');if(off)off();},{passive:false});
+    if(P){
+      stick.addEventListener('pointerdown',stickDown,{passive:false});
+      stick.addEventListener('pointermove',stickMove,{passive:false});
+      stick.addEventListener('pointerup',stickReset);
+      stick.addEventListener('pointercancel',stickReset);
+      stick.addEventListener('lostpointercapture',stickReset);
     }
-    btn('btn-fire',function(){Input.touch.fire=true;},function(){Input.touch.fire=false;});
-    btn('btn-ads',function(){Input.touch.ads=true;},function(){Input.touch.ads=false;});
-    btn('btn-reload',function(){Player.reload();});
-    btn('btn-crouch',function(){Player.p.crouch=!Player.p.crouch;});
-    btn('btn-prone',function(){Player.p.prone=!Player.p.prone;});
-    btn('btn-jump',function(){if(Player.p.onGround){Player.p.vy=6.2;Player.p.onGround=false;}});
-    btn('btn-interact',function(){Input.touch.interact=true;setTimeout(function(){Input.touch.interact=false;},180);});
-    btn('btn-inventory',function(){openInventory();});
-    btn('btn-view',function(){Player.toggleView();});
-    btn('btn-w1',function(){Player.switchWeapon(0);});
-    btn('btn-w2',function(){Player.switchWeapon(1);});
-    btn('btn-w3',function(){Player.switchWeapon(2);});
+
+    // 视角区：按 pointerId 跟踪，避免左手摇杆抢走右手视角（原 touches[0] 的经典 bug）
+    var look=$('look-zone'),lookId=null,lx=0,ly=0;
+    function lookDown(e){
+      if(G.state!=='playing'||lookId!==null)return;
+      e.preventDefault();lookId=e.pointerId;lx=e.clientX;ly=e.clientY;
+      try{look.setPointerCapture(e.pointerId);}catch(_){}
+    }
+    function lookMove(e){
+      if(e.pointerId!==lookId)return;
+      e.preventDefault();
+      var dx=e.clientX-lx,dy=e.clientY-ly;
+      lx=e.clientX;ly=e.clientY;
+      Input.touch.lookX+=dx*1.35;Input.touch.lookY+=dy*1.35;
+    }
+    function lookUp(e){if(e.pointerId===lookId)lookId=null;}
+    if(P){
+      look.addEventListener('pointerdown',lookDown,{passive:false});
+      look.addEventListener('pointermove',lookMove,{passive:false});
+      look.addEventListener('pointerup',lookUp);
+      look.addEventListener('pointercancel',lookUp);
+      look.addEventListener('lostpointercapture',lookUp);
+    }
+
+    // 通用按钮：按下即触发，抬起/取消都会清理，避免“卡住一直开火”
+    function mbtn(id,on,off){
+      var b=$(id);if(!b)return;
+      b.addEventListener('pointerdown',function(e){
+        if(G.state!=='playing'&&id!=='btn-pause')return;
+        e.preventDefault();e.stopPropagation();
+        b.classList.add('pressed');
+        try{b.setPointerCapture(e.pointerId);}catch(_){}
+        if(on)on();
+      },{passive:false});
+      function end(e){
+        if(e)e.stopPropagation();
+        b.classList.remove('pressed');
+        if(off)off();
+      }
+      b.addEventListener('pointerup',end);
+      b.addEventListener('pointercancel',end);
+      b.addEventListener('lostpointercapture',function(){b.classList.remove('pressed');if(off)off();});
+    }
+
+    mbtn('btn-fire',function(){Input.touch.fire=true;Audio2.resume();},function(){Input.touch.fire=false;});
+    mbtn('btn-ads',function(){
+      Input.touch.ads=!Input.touch.ads;
+      var b=$('btn-ads');if(b)b.classList.toggle('on',Input.touch.ads);
+      Audio2.beep(Input.touch.ads?520:420,0.05,0.05);
+    });
+    mbtn('btn-reload',function(){Player.reload();});
+    mbtn('btn-jump',function(){if(Player.p.onGround&&!Player.p.prone){Player.p.vy=6.2;Player.p.onGround=false;Audio2.step();}});
+    mbtn('btn-stance',function(){
+      var p=Player.p;
+      if(!p.crouch&&!p.prone)p.crouch=true;
+      else if(p.crouch){p.crouch=false;p.prone=true;}
+      else {p.prone=false;p.crouch=false;}
+      Audio2.beep(300,0.05,0.04);updateHUD();
+    });
+    mbtn('btn-interact',function(){
+      Input.touch.interact=true;
+      clearTimeout(mbtn._it);
+      mbtn._it=setTimeout(function(){Input.touch.interact=false;},200);
+    });
+
+    // 辅助功能
+    mbtn('btn-pause',function(){pause();});
+    mbtn('btn-inventory',function(){openInventory();});
+    mbtn('btn-med',function(){Player.useMed(API);});
+    mbtn('btn-signal',function(){trySignal();});
+    mbtn('btn-view',function(){Player.toggleView();});
+    mbtn('btn-weapon',function(){
+      var p=Player.p;
+      if(!p.weapons||p.weapons.length<2){Toast.show('只有一把武器，去仓库配置副武器','bad');return;}
+      Player.switchWeapon((p.activeSlot+1)%p.weapons.length);
+    });
   }
 
   // ---------- 调试：暴露给测试 ----------
   function _debug(){
     return {
-      startRaid:startRaid,endRaid:endRaid,
+      startRaid:startRaid,endRaid:endRaid,pause:pause,resume:resume,openInventory:openInventory,
+      trySignal:trySignal,closeTopPanel:closeTopPanel,
       getState:function(){return G.state;},
       getGame:function(){return G;},
       teleport:function(x,z){Player.p.pos.x=x;Player.p.pos.z=z;},

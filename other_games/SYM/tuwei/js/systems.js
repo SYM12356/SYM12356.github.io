@@ -70,7 +70,11 @@ var Inv = (function(){
   }
   // 带回并存入库存
   function bankToStash(inv){
-    inv.items.forEach(function(it){Save.addItem(it.id,it.qty);});
+    inv.items.forEach(function(it){
+      var def=DATA.ITEMS[it.id];
+      if(def&&def.category==='med')return; // 医疗品统一走下面的 meds 栏，避免重复
+      Save.addItem(it.id,it.qty);
+    });
     for(var m in inv.meds){if(inv.meds[m]>0)Save.addItem(m,inv.meds[m]);}
     if(inv.armor)Save.addItem(inv.armor,1);
     if(inv.helmet)Save.addItem(inv.helmet,1);
@@ -268,6 +272,10 @@ var UI = (function(){
     var inv=game.inventory;
     var html='';
     inv.items.forEach(function(it,i){html+=itemCard(it.id,it.qty,false,"UI.invAction("+i+")");});
+    // 医疗品单独计数，也要在背包里可见
+    for(var md in inv.meds){
+      if(inv.meds[md]>0&&DATA.MEDS[md])html+=itemCard(md,inv.meds[md],false,'');
+    }
     // 弹药显示
     for(var a in inv.ammo){
       if(inv.ammo[a]<=0)continue;
@@ -292,7 +300,7 @@ var UI = (function(){
     if(Player.p.status.bleed)st.push('出血');if(Player.p.status.pain)st.push('疼痛');if(Player.p.status.fracture)st.push('骨折');
     hp+='<div style="margin-top:8px;font-size:11px">状态：'+(st.join('、')||'正常')+'</div>';
     hp+='<div style="font-size:11px;margin-top:6px">生命 '+Math.round(Player.p.hp)+' / '+Player.p.maxHp+'</div>';
-    hp+='<div style="margin-top:8px"><button class="btn-ghost small" onclick="Player.useMed(window.game)">使用医疗品 (H)</button></div>';
+    hp+='<div style="margin-top:8px"><button class="btn-ghost small" onclick="Player.useMed(window.game)">使用医疗品'+(game.touchMode?'':' (H)')+'</button></div>';
     hp+='<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px"><b style="color:var(--accent)">任务</b>'+Progress.renderQuestPanel()+'</div>';
     $('inv-health').innerHTML=hp;
   }
@@ -310,7 +318,11 @@ var UI = (function(){
       Toast.show('已存入医疗栏');renderInventory(window.game);return;
     }
     if(d.category==='armor'){
-      if(it.id.indexOf('helmet')>=0)inv.helmet=it.id;else inv.armor=it.id;
+      if(it.id.indexOf('helmet')>=0){
+        inv.helmet=it.id;Player.p.helmet=DATA.ARMOR_ITEMS[it.id].armor;
+      }else{
+        inv.armor=it.id;Player.p.armor=DATA.ARMOR_ITEMS[it.id].armor;
+      }
       Inv.remove(inv,it.id,1);Toast.show('已装备 '+d.name,'good');renderInventory(window.game);return;
     }
     if(d.category==='ammo'){

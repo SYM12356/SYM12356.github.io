@@ -132,27 +132,39 @@ var Save = (function(){
       loadout:{weapon:'w_pistol',ammoType:'normal',mags:2,meds:{m_bandage:2,m_medkit:1},armor:'g_vest1',helmet:null},
       quests:{q1:0,q2:0,q3:0,q4:0},questsDone:[],
       stats:{extracts:0,deaths:0,kills:0,elites:0,loot:0,totalCash:0},
-      version:2,
-      settings:{quality:'medium',fov:75,sens:8,volume:60,control:'auto'}
+      version:3,
+      settings:{quality:'medium',qualityChosen:false,fov:75,sens:8,volume:60,control:'auto',assist:true}
     };
   };
   var data=null;
   function load(){
+    var d=def();
     try{
       var raw=localStorage.getItem(KEY);
-      data=raw?JSON.parse(raw):def();
-    }catch(e){data=def();}
-    // 补齐字段
-    var d=def();
+      data=raw?JSON.parse(raw):d;
+    }catch(e){data=d;}
+    if(!data||typeof data!=='object')data=d;
+    // 补齐字段（逐层合并，避免老存档/损坏存档缺字段导致整页无法启动）
     for(var k in d)if(data[k]===undefined)data[k]=d[k];
+    if(!Array.isArray(data.stash))data.stash=d.stash;
+    if(!Array.isArray(data.questsDone))data.questsDone=[];
+    if(!data.quests||typeof data.quests!=='object')data.quests=d.quests;
+    if(!data.skills||typeof data.skills!=='object')data.skills={};
     for(var s in d.skills)if(data.skills[s]===undefined)data.skills[s]=0;
+    if(!data.stats||typeof data.stats!=='object')data.stats=d.stats;
+    for(var st in d.stats)if(data.stats[st]===undefined)data.stats[st]=d.stats[st];
+    if(!data.settings||typeof data.settings!=='object')data.settings={};
+    for(var se in d.settings)if(data.settings[se]===undefined)data.settings[se]=d.settings[se];
+    if(!data.loadout||typeof data.loadout!=='object')data.loadout=d.loadout;
+    for(var lo in d.loadout)if(data.loadout[lo]===undefined)data.loadout[lo]=d.loadout[lo];
     // 版本迁移：v1 老存档补发狙击枪套装
     if(!data.version||data.version<2){
       ['w_sniper','box_ap','a_scope4'].forEach(function(id){
-        if(!data.stash.some(function(x){return x.id===id;}))data.stash.push({id:id,qty:id==='w_sniper'?1:id==='box_ap'?1:1});
+        if(!data.stash.some(function(x){return x.id===id;}))data.stash.push({id:id,qty:1});
       });
       data.version=2;save();
     }
+    if(data.version<3){data.version=3;save();}
     return data;
   }
   function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}}
@@ -190,7 +202,7 @@ var Input = (function(){
   var keys={}, justPressed={};
   var mouse={dx:0,dy:0,left:false,right:false,leftJust:false,rightJust:false};
   var locked=false, enabled=false;
-  var touch={moveX:0,moveY:0,lookX:0,lookY:0,fire:false,ads:false};
+  var touch={moveX:0,moveY:0,lookX:0,lookY:0,fire:false,ads:false,interact:false,sprint:false};
 
   function onKey(e,down){
     var k=e.code||e.key;
@@ -225,10 +237,15 @@ var Input = (function(){
   function clearJust(){justPressed={};mouse.leftJust=false;mouse.rightJust=false;}
   function setEnabled(v){enabled=v;if(!v){mouse.left=false;mouse.right=false;}}
   function isLocked(){return locked;}
+  function resetTouch(){
+    touch.moveX=0;touch.moveY=0;touch.lookX=0;touch.lookY=0;
+    touch.fire=false;touch.ads=false;touch.interact=false;touch.sprint=false;
+  }
 
   return {
     keys:keys,justPressed:justPressed,mouse:mouse,touch:touch,
     clearJust:clearJust,setEnabled:setEnabled,requestLock:requestLock,exitLock:exitLock,isLocked:isLocked,
+    resetTouch:resetTouch,
     down:function(k){return !!keys[k];},
     pressed:function(k){return !!justPressed[k];}
   };
@@ -236,3 +253,8 @@ var Input = (function(){
 
 // ---------- 输入设备检测 ----------
 var IS_TOUCH = (('ontouchstart' in window)||navigator.maxTouchPoints>0);
+// 手持设备：有触摸 + 粗指针（或移动 UA）。触屏笔记本仍按键鼠处理，可在设置里手动切触控。
+var IS_HANDHELD = IS_TOUCH&&((window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||''));
+// 阻止 iOS 双指缩放 / 长按菜单干扰游戏操作
+document.addEventListener('gesturestart',function(e){e.preventDefault();},false);
+document.addEventListener('contextmenu',function(e){e.preventDefault();},false);
