@@ -2825,7 +2825,7 @@ body.mobile .ui-mode-icon::after {
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.2.7</div>
+          <div class="title-ver">v1.2.8</div>
         </div>
       </div>
     </div>
@@ -3152,7 +3152,7 @@ body.mobile .ui-mode-icon::after {
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.7</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.8</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -8703,7 +8703,7 @@ body.mobile .ui-mode-icon::after {
     async create() {
       const Peer = await loadPeer2();
       this.code = code4();
-      this.players = [{ id: "host", name: this.name, team: "student", hero: "messi", host: true, connected: true }];
+      this.players = [{ id: "host", name: this.name, team: "student", hero: "messi", host: true, connected: true, picked: true }];
       this.cb.onLobby(this.players);
       return new Promise((resolve, reject) => {
         this.peer = new Peer(`lx3-${this.code}`, peerConfig);
@@ -8782,7 +8782,7 @@ body.mobile .ui-mode-icon::after {
             existing.connected = true;
             existing.name = String(data.name ?? existing.name).slice(0, 12);
           } else {
-            this.players.push({ id, name: String(data.name ?? "\u73A9\u5BB6").slice(0, 12), team: "student", hero: "laokao", host: false, connected: true });
+            this.players.push({ id, name: String(data.name ?? "\u73A9\u5BB6").slice(0, 12), team: "student", hero: "laokao", host: false, connected: true, picked: false });
           }
           this.broadcastLobby();
           this.cb.onConnected();
@@ -8813,6 +8813,7 @@ body.mobile .ui-mode-icon::after {
       if (!p) return;
       if (this.players.filter((x) => x.team === team).length >= 3 && p.team !== team) return;
       p.team = team;
+      p.picked = true;
       const used = new Set(this.players.filter((x) => x.team === team && x.id !== id).map((x) => x.hero));
       const pool = team === "student" ? ["messi", "laokao", "zhaoze", "dazhuang", "atai", "chaoran", "nianqingren", "huohua", "ming", "jiao"] : ["shitang", "wuhongchang", "liji", "xiangpiaopiao", "chengyaojin", "wangdi", "zhonggang", "dajiuma", "erjiu", "fan"];
       if (!pool.includes(p.hero) || used.has(p.hero)) p.hero = this.autoHero(team, used);
@@ -8826,6 +8827,7 @@ body.mobile .ui-mode-icon::after {
       if (!pool.includes(hero)) return;
       if (this.players.some((x) => x.team === p.team && x.id !== id && x.hero === hero)) return;
       p.hero = hero;
+      p.picked = true;
       this.broadcastLobby();
     }
     autoHero(team, used) {
@@ -12496,14 +12498,26 @@ body.mobile .ui-mode-icon::after {
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.2.7";
+  var CURRENT_VERSION = "1.2.8";
   var CHANGELOG = [
+    {
+      version: "1.2.8",
+      date: "2026.12.04",
+      title: "\u5F00\u5C40\u524D\u786E\u8BA4\u9009\u4EBA",
+      tags: ["\u8054\u673A", "\u4FEE\u590D"],
+      latest: true,
+      items: [
+        "1v1 \u623F\u4E3B\u5FC5\u987B\u7B49\u5BF9\u624B\u9009\u597D\u82F1\u96C4\u540E\u624D\u80FD\u70B9\u5F00\u59CB\u3002",
+        "3v3 \u623F\u4E3B\u5FC5\u987B\u7B49\u6240\u6709\u771F\u4EBA\u73A9\u5BB6\u9009\u597D\u82F1\u96C4\u540E\u624D\u80FD\u5F00\u59CB\u3002",
+        "\u672A\u9009\u4EBA\u7684\u73A9\u5BB6\u4F1A\u5728\u5927\u5385\u770B\u5230\u300C\u8BF7\u9009\u62E9\u82F1\u96C4\u300D\u63D0\u793A\u3002",
+        "\u5F00\u59CB\u6309\u94AE\u5728\u9009\u4EBA\u786E\u8BA4\u524D\u7F6E\u7070\uFF0C\u907F\u514D\u5F00\u5C40\u540E\u624D\u53D1\u73B0\u89D2\u8272\u4E0D\u5BF9\u3002"
+      ]
+    },
     {
       version: "1.2.7",
       date: "2026.12.04",
       title: "\u8054\u673A\u5927\u5385\u72EC\u7ACB\u9875\u9762",
       tags: ["\u8054\u673A", "\u754C\u9762"],
-      latest: true,
       items: [
         "\u8054\u673A 1v1 / 3v3 \u5927\u5385\u4ECE\u5F39\u7A97\u6539\u4E3A\u72EC\u7ACB\u9875\u9762\uFF0C\u4E0D\u518D\u6709\u70B9\u80CC\u666F\u8BEF\u5173\u623F\u95F4\u7684\u95EE\u9898\u3002",
         "\u5927\u5385\u9876\u90E8\u63D0\u4F9B\u660E\u786E\u7684\u300C\u8FD4\u56DE\u6807\u9898\u300D\u6309\u94AE\uFF0C\u623F\u95F4\u5185\u9000\u51FA\u4ECD\u9700\u70B9\u300C\u9000\u51FA\u623F\u95F4\u300D\u3002",
@@ -14436,6 +14450,9 @@ body.mobile .ui-mode-icon::after {
   var onlineLastAppliedTick = 0;
   var onlineRtt = 0;
   var onlineNetState = "\u540C\u6B65";
+  var onlineHostPicked = false;
+  var onlineClientPicked = false;
+  var onlineMyPicked = false;
   var onlineTransport = "--";
   var onlineHistory = [];
   var onlinePingTimer = 0;
@@ -15259,6 +15276,16 @@ body.mobile .ui-mode-icon::after {
     if (el) el.textContent = code;
     const begin = document.getElementById("online-begin");
     if (begin) begin.classList.toggle("hidden", !canStart);
+    onlineRefreshBegin();
+  }
+  function onlineRefreshBegin() {
+    if (!onlineHost) return;
+    const begin = document.getElementById("online-begin");
+    if (!begin) return;
+    const ready = onlineConnected && onlineHostPicked && onlineClientPicked;
+    begin.classList.toggle("hidden", !ready);
+    begin.disabled = !ready;
+    if (onlineConnected) onlineStatus(ready ? "\u53CC\u65B9\u5DF2\u9009\u597D\uFF0C\u53EF\u4EE5\u5F00\u59CB" : "\u7B49\u5F85\u5BF9\u624B\u9009\u62E9\u82F1\u96C4");
   }
   function closeOnlineSession() {
     if (onlineTimer) {
@@ -15298,6 +15325,9 @@ body.mobile .ui-mode-icon::after {
     onlineLastPongAt = 0;
     onlineTransport = "--";
     onlineNetState = "\u540C\u6B65";
+    onlineHostPicked = false;
+    onlineClientPicked = false;
+    onlineMyPicked = false;
     document.getElementById("online-hud")?.classList.add("hidden");
     document.body.classList.remove("online-mode");
   }
@@ -15532,7 +15562,10 @@ body.mobile .ui-mode-icon::after {
     } else if (data.t === "pick" && !onlineActive) {
       const hero = String(data.hero ?? "");
       if (onlineHost) {
-        if (heroesOf("teacher").some((h) => h.id === hero)) onlineClientHero = hero;
+        if (heroesOf("teacher").some((h) => h.id === hero)) {
+          onlineClientHero = hero;
+          onlineClientPicked = true;
+        }
       } else if (heroesOf("student").some((h) => h.id === hero)) {
         onlineHostHero = hero;
       }
@@ -15654,6 +15687,7 @@ body.mobile .ui-mode-icon::after {
     if (!wrap) return;
     const team = onlineHost ? "student" : "teacher";
     const mine = onlineMyHero || (onlineHost ? onlineHostHero : onlineClientHero);
+    const minePicked = onlineHost ? onlineHostPicked : onlineMyPicked;
     const opp = onlineHost ? onlineClientHero : onlineHostHero;
     const label = document.getElementById("online-team-label");
     if (label) label.textContent = `\u4F60\u7684\u82F1\u96C4 \xB7 ${team === "student" ? "\u5B66\u751F" : "\u6559\u5E08"}`;
@@ -15663,7 +15697,7 @@ body.mobile .ui-mode-icon::after {
       op.textContent = `\u5BF9\u624B\uFF1A${def?.name ?? "--"}`;
     }
     wrap.innerHTML = heroesOf(team).map((h) => `
-    <button type="button" class="online-pick ${h.id === mine ? "active" : ""}" data-hero="${h.id}">
+    <button type="button" class="online-pick ${h.id === mine && minePicked ? "active" : ""}" data-hero="${h.id}">
       <b>${h.name}</b><span>${h.role ?? ""}</span>
     </button>`).join("");
     wrap.querySelectorAll("[data-hero]").forEach((btn) => {
@@ -15673,13 +15707,20 @@ body.mobile .ui-mode-icon::after {
   function onlineChooseHero(id) {
     const team = onlineHost ? "student" : "teacher";
     if (!heroesOf(team).some((h) => h.id === id)) return;
-    if (onlineHost) onlineHostHero = id;
-    else onlineClientHero = id;
+    if (onlineHost) {
+      onlineHostHero = id;
+      onlineHostPicked = true;
+    } else {
+      onlineClientHero = id;
+      onlineClientPicked = true;
+    }
     onlineMyHero = id;
+    onlineMyPicked = true;
     onlineSession?.send({ t: "pick", hero: id });
     onlineRenderPicks();
+    onlineRefreshBegin();
     const def = HERO_LIST.find((h) => h.id === id);
-    onlineStatus(`\u5DF2\u9009\u62E9 ${def?.name ?? id}\uFF0C\u7B49\u5F85\u5BF9\u624B`);
+    onlineStatus(onlineHost ? `\u5DF2\u9009\u62E9 ${def?.name ?? id}\uFF0C\u7B49\u5F85\u5BF9\u624B` : `\u5DF2\u9009\u62E9 ${def?.name ?? id}\uFF0C\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB`);
   }
   function hideOnlineScreen() {
     const screen = document.getElementById("screen-online");
@@ -15725,6 +15766,8 @@ body.mobile .ui-mode-icon::after {
       document.getElementById("online-connect-view")?.classList.add("hidden");
       document.getElementById("online-room-view")?.classList.remove("hidden");
       onlineHost = true;
+      onlineHostPicked = true;
+      onlineMyPicked = true;
       onlineMyHero = onlineHostHero;
       onlineRenderPicks();
       onlineSession = new OnlineDuel("host", {
@@ -15737,10 +15780,11 @@ body.mobile .ui-mode-icon::after {
             updateOnlineHud();
             return;
           }
-          onlineStatus("\u5BF9\u624B\u5DF2\u8FDE\u63A5\uFF0C\u53EF\u4EE5\u5F00\u59CB");
-          onlineRoomCode(onlineSession?.code ?? "", true);
+          onlineStatus("\u5BF9\u624B\u5DF2\u8FDE\u63A5\uFF0C\u7B49\u5F85\u5BF9\u624B\u9009\u62E9\u82F1\u96C4");
+          onlineRoomCode(onlineSession?.code ?? "", false);
           onlineSession?.send({ t: "pick", hero: onlineHostHero });
           onlineRenderPicks();
+          onlineRefreshBegin();
         },
         onData: onlineHandleData,
         onClosed: (reason) => {
@@ -15773,15 +15817,17 @@ body.mobile .ui-mode-icon::after {
       document.getElementById("online-connect-view")?.classList.add("hidden");
       document.getElementById("online-room-view")?.classList.remove("hidden");
       onlineHost = false;
+      onlineClientPicked = false;
+      onlineMyPicked = false;
       onlineMyHero = onlineClientHero;
       onlineRenderPicks();
       onlineSession = new OnlineDuel("client", {
         onStatus: onlineStatus,
         onConnected: () => {
           onlineConnected = true;
-          onlineStatus("\u5DF2\u8FDE\u63A5\uFF0C\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB");
-          onlineSession?.send({ t: "pick", hero: onlineClientHero });
+          if (onlineMyPicked) onlineSession?.send({ t: "pick", hero: onlineClientHero });
           onlineRenderPicks();
+          onlineStatus(onlineMyPicked ? "\u5DF2\u63D0\u4EA4\u9009\u62E9\uFF0C\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB" : "\u8BF7\u5148\u9009\u62E9\u4F60\u7684\u82F1\u96C4");
         },
         onData: onlineHandleData,
         onClosed: (reason) => {
@@ -15803,6 +15849,10 @@ body.mobile .ui-mode-icon::after {
     });
     modal.querySelector("#online-begin")?.addEventListener("click", () => {
       if (!onlineHost || !onlineSession || !onlineConnected) return;
+      if (!onlineHostPicked || !onlineClientPicked) {
+        onlineStatus("\u53CC\u65B9\u90FD\u9009\u597D\u82F1\u96C4\u540E\u624D\u80FD\u5F00\u59CB");
+        return;
+      }
       const seed = Math.floor(Math.random() * 1e9);
       onlineSession.send({ t: "start", seed, hostHero: onlineHostHero, clientHero: onlineClientHero });
       startOnlineWorld(seed, onlineHostHero, onlineClientHero);
@@ -15853,8 +15903,9 @@ body.mobile .ui-mode-icon::after {
     box.innerHTML = slots.map((p, i) => p ? `<div class="room-slot ${p.team} ${p.id === room?.localId ? "me" : ""}"><span>${i + 1}</span><b>${p.host ? "\u623F\u4E3B" : p.name}${p.connected ? "" : " \xB7 \u6389\u7EBF"}${p.id === room?.localId ? " \xB7 \u4F60" : ""}</b><em>${p.team === "student" ? "\u5B66\u751F" : "\u6559\u5E08"}</em><strong>${HERO_LIST.find((h) => h.id === p.hero)?.name ?? p.hero}</strong></div>` : `<div class="room-slot empty"><span>${i + 1}</span><b>AI \u8865\u4F4D</b><em>\u2014</em><strong>\u2014</strong></div>`).join("");
     const count = document.getElementById("room3-count");
     if (count) count.textContent = `${humans.length} / 6 \u771F\u4EBA \xB7 \u7A7A\u4F4D AI \u8865\u6EE1 3v3`;
+    const allPicked = humans.every((p) => p.picked);
     const start = document.getElementById("room3-start");
-    if (start) start.disabled = humans.length < 2;
+    if (start) start.disabled = humans.length < 2 || !allPicked;
     const me = humans.find((p) => p.id === room?.localId);
     if (me) {
       roomLocalTeam = me.team;
@@ -15866,7 +15917,9 @@ body.mobile .ui-mode-icon::after {
         sel.innerHTML = list.map((h) => `<option value="${h.id}" ${h.id === me.hero ? "selected" : ""}>${h.name} \xB7 ${h.roleLabel}</option>`).join("");
       }
     }
-    roomStatus(roomHost ? "\u4F60\u662F\u623F\u4E3B\uFF0C\u81F3\u5C11 2 \u540D\u771F\u4EBA\u540E\u5F00\u59CB" : "\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB");
+    if (humans.length < 2) roomStatus("\u81F3\u5C11\u9700\u8981 2 \u540D\u771F\u4EBA");
+    else if (!allPicked) roomStatus("\u7B49\u5F85\u6240\u6709\u73A9\u5BB6\u9009\u597D\u82F1\u96C4");
+    else roomStatus(roomHost ? "\u6240\u6709\u4EBA\u5DF2\u9009\u597D\uFF0C\u53EF\u4EE5\u5F00\u59CB" : "\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB");
   }
   function roomChoose(team, hero) {
     if (!room) return;
@@ -16328,6 +16381,10 @@ body.mobile .ui-mode-icon::after {
       if (!room || !roomHost) return;
       if (room.players.length < 2) {
         roomStatus("\u81F3\u5C11\u9700\u8981 2 \u540D\u771F\u4EBA");
+        return;
+      }
+      if (room.players.some((p) => !p.picked)) {
+        roomStatus("\u7B49\u5F85\u6240\u6709\u73A9\u5BB6\u9009\u597D\u82F1\u96C4");
         return;
       }
       const cfg = room.start();
