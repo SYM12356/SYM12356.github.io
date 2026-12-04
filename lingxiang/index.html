@@ -2761,7 +2761,7 @@ body.mobile #clock:active { opacity: .6; }
             <button id="btn-changelog" class="title-tool">更新日志</button>
             <button id="btn-history" class="title-tool">战绩</button>
           </div>
-          <div class="title-ver">v1.2.4</div>
+          <div class="title-ver">v1.2.5</div>
         </div>
       </div>
     </div>
@@ -3085,7 +3085,7 @@ body.mobile #clock:active { opacity: .6; }
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.4</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.5</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -12429,8 +12429,20 @@ body.mobile #clock:active { opacity: .6; }
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.2.4";
+  var CURRENT_VERSION = "1.2.5";
   var CHANGELOG = [
+    {
+      version: "1.2.5",
+      date: "2026.12.04",
+      title: "\u89E6\u6478\u8BBE\u5907\u754C\u9762\u5224\u5B9A",
+      tags: ["\u79FB\u52A8\u7AEF", "\u4FEE\u590D"],
+      latest: true,
+      items: [
+        "\u7EAF\u89E6\u6478\u8BBE\u5907\uFF08\u5B66\u6821\u89E6\u6478\u5927\u5C4F\u3001\u5E73\u677F\u3001\u624B\u673A\uFF09\u663E\u793A\u79FB\u52A8\u7AEF UI\u3002",
+        "\u540C\u65F6\u6709\u9F20\u6807/\u89E6\u63A7\u677F\u7684\u89E6\u6478\u5C4F\u7535\u8111\u663E\u793A\u684C\u9762 UI\u3002",
+        "\u4FDD\u7559 ?desktop=1 / ?mobile=1 \u624B\u52A8\u8986\u76D6\u3002"
+      ]
+    },
     {
       version: "1.2.4",
       date: "2026.12.04",
@@ -14254,8 +14266,9 @@ body.mobile #clock:active { opacity: .6; }
   // src/main.ts
   var params = new URLSearchParams(location.search);
   var coarsePointer = !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  var finePointer = !!window.matchMedia && window.matchMedia("(any-pointer: fine)").matches;
   var hasTouch = navigator.maxTouchPoints > 0;
-  var isTouchDevice = params.get("desktop") === "1" ? false : params.get("mobile") === "1" || coarsePointer && hasTouch && window.innerWidth < 1100;
+  var isTouchDevice = params.get("desktop") === "1" ? false : params.get("mobile") === "1" || coarsePointer && hasTouch && !finePointer;
   var isPhoneInner = params.get("phoneinner") === "1";
   if (isTouchDevice) document.body.classList.add("mobile");
   var canvas = document.getElementById("game");
