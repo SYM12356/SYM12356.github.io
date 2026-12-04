@@ -2761,7 +2761,7 @@ body.mobile #clock:active { opacity: .6; }
             <button id="btn-changelog" class="title-tool">更新日志</button>
             <button id="btn-history" class="title-tool">战绩</button>
           </div>
-          <div class="title-ver">v1.2.3</div>
+          <div class="title-ver">v1.2.4</div>
         </div>
       </div>
     </div>
@@ -3085,7 +3085,7 @@ body.mobile #clock:active { opacity: .6; }
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.3</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.4</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -12429,14 +12429,24 @@ body.mobile #clock:active { opacity: .6; }
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.2.3";
+  var CURRENT_VERSION = "1.2.4";
   var CHANGELOG = [
+    {
+      version: "1.2.4",
+      date: "2026.12.04",
+      title: "\u89E6\u6478\u5927\u5C4F\u9002\u914D",
+      tags: ["\u684C\u9762\u7AEF", "\u4FEE\u590D"],
+      items: [
+        "\u5B66\u6821\u89E6\u6478\u5927\u5C4F\u3001\u89E6\u6478\u4E00\u4F53\u673A\u7B49\u5BBD\u5EA6 1100px \u4EE5\u4E0A\u7684\u8BBE\u5907\u5F3A\u5236\u4F7F\u7528\u684C\u9762 UI\u3002",
+        "\u624B\u673A\u548C\u5E73\u677F\u4ECD\u6309\u89E6\u6478\u65B9\u5F0F\u542F\u7528\u79FB\u52A8\u7AEF UI\u3002",
+        "\u4FDD\u7559 ?desktop=1 / ?mobile=1 \u624B\u52A8\u8986\u76D6\u3002"
+      ]
+    },
     {
       version: "1.2.3",
       date: "2026.12.04",
       title: "\u684C\u9762\u89E6\u6478\u5C4F\u4FEE\u590D",
       tags: ["\u684C\u9762\u7AEF", "\u4FEE\u590D"],
-      latest: true,
       items: [
         "\u4FEE\u590D\u5E26\u89E6\u6478\u5C4F\u7684\u53F0\u5F0F\u673A/\u7B14\u8BB0\u672C\u88AB\u8BEF\u5224\u4E3A\u624B\u673A\u7AEF\u3001\u663E\u793A\u624B\u673A UI \u7684\u95EE\u9898\u3002",
         "\u53EA\u6709\u4E3B\u6307\u9488\u4E3A\u89E6\u6478\u65F6\u624D\u542F\u7528\u624B\u673A\u754C\u9762\uFF1B\u9F20\u6807\u4E3A\u4E3B\u6307\u9488\u7684\u89E6\u6478\u5C4F\u7535\u8111\u4FDD\u6301\u684C\u9762 UI\u3002",
@@ -14245,7 +14255,7 @@ body.mobile #clock:active { opacity: .6; }
   var params = new URLSearchParams(location.search);
   var coarsePointer = !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
   var hasTouch = navigator.maxTouchPoints > 0;
-  var isTouchDevice = params.get("desktop") === "1" ? false : params.get("mobile") === "1" || coarsePointer && hasTouch;
+  var isTouchDevice = params.get("desktop") === "1" ? false : params.get("mobile") === "1" || coarsePointer && hasTouch && window.innerWidth < 1100;
   var isPhoneInner = params.get("phoneinner") === "1";
   if (isTouchDevice) document.body.classList.add("mobile");
   var canvas = document.getElementById("game");
