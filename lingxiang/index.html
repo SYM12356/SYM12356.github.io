@@ -2582,6 +2582,16 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
   .rp-row span { min-width: 56px; }
 }
 
+/* 移动端点顶部时间查看记分板 */
+.board-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.board-head h3 { margin: 0; }
+.board-head .btn { padding: 4px 10px; font-size: 11px; }
+body.mobile #clock { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+body.mobile #clock:active { opacity: .6; }
+@media (max-width: 620px) {
+  .board-head .btn { min-width: 48px; }
+}
+
 </style>
 </head>
 <body>
@@ -2751,7 +2761,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
             <button id="btn-changelog" class="title-tool">更新日志</button>
             <button id="btn-history" class="title-tool">战绩</button>
           </div>
-          <div class="title-ver">v1.2.1</div>
+          <div class="title-ver">v1.2.2</div>
         </div>
       </div>
     </div>
@@ -2869,7 +2879,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
   <!-- ===================== 记分板 ===================== -->
   <div id="modal-board" class="modal hidden">
     <div class="sheet wide">
-      <h3>记分板 <span class="tiny">（按住 Tab 查看）</span></h3>
+      <div class="board-head"><h3>记分板 <span class="tiny">（按住 Tab 或点顶部时间）</span></h3><button id="btn-board-close" class="btn ghost">关闭</button></div>
       <div id="board-content"></div>
     </div>
   </div>
@@ -2900,7 +2910,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
                 <li><kbd>B</kbd> 回城（4 秒引导，受击打断）</li>
                 <li><kbd>P</kbd> 小卖部，<kbd>Tab</kbd> 记分板，<kbd>Esc</kbd> 暂停</li>
                 <li><kbd>Alt</kbd> 显示全部塔范围；默认只显示附近/正在锁你的塔</li>
-                <li>手机：左下摇杆，右下 J/K/L/U 自动瞄准；「范围」按钮切换全部塔范围；暂停页可调镜头</li>
+                <li>手机：左下摇杆，右下 J/K/L/U 自动瞄准；点顶部时间查看记分板；「范围」按钮切换全部塔范围；暂停页可调镜头</li>
                 <li>手机：暂停页「自定义手机按键」，或点技能上方的「布局」，可拖动摇杆/技能/动作按钮</li>
                 <li><kbd>Esc</kbd> → 暂停页可开「护眼模式」：暖纸色、降低网格和迷雾对比</li>
               </ul>
@@ -3074,7 +3084,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.1</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.2</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -12418,14 +12428,25 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.2.1";
+  var CURRENT_VERSION = "1.2.2";
   var CHANGELOG = [
+    {
+      version: "1.2.2",
+      date: "2026.12.04",
+      title: "\u79FB\u52A8\u7AEF\u8BB0\u5206\u677F",
+      tags: ["\u79FB\u52A8\u7AEF", "\u4F53\u9A8C"],
+      latest: true,
+      items: [
+        "\u79FB\u52A8\u7AEF\u70B9\u51FB\u9876\u90E8\u65F6\u95F4\u53EF\u4EE5\u6253\u5F00/\u5173\u95ED\u8BB0\u5206\u677F\u3002",
+        "\u8BB0\u5206\u677F\u589E\u52A0\u624B\u673A\u53EF\u7528\u7684\u5173\u95ED\u6309\u94AE\u3002",
+        "Esc \u4F1A\u4F18\u5148\u5173\u95ED\u8BB0\u5206\u677F\u3002"
+      ]
+    },
     {
       version: "1.2.1",
       date: "2026.12.03",
       title: "\u8054\u673A\u72B6\u6001\u6821\u51C6",
       tags: ["\u8054\u673A", "\u4FEE\u590D"],
-      latest: true,
       items: [
         "\u623F\u4E3B\u6BCF 30 \u4E2A tick \u53D1\u9001\u82F1\u96C4\u72B6\u6001\u5FEB\u7167\uFF0C\u5BA2\u6237\u7AEF\u81EA\u52A8\u6821\u51C6\u8840\u91CF\u3001\u6B7B\u4EA1\u3001\u91D1\u5E01\u3001\u88C5\u5907\u548C\u6280\u80FD\u51B7\u5374\u3002",
         "1v1 \u589E\u52A0 tick \u8DF3\u53F7\u68C0\u6D4B\uFF1A\u53D1\u73B0\u6F0F\u5305\u65F6\u8BF7\u6C42\u5FEB\u7167\uFF0C\u4E0D\u518D\u5E26\u7740\u7F3A\u5931\u72B6\u6001\u7EE7\u7EED\u6A21\u62DF\u3002",
@@ -13169,6 +13190,7 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
       $("btn-changelog").addEventListener("click", () => this.showChangelog(true));
       $("btn-history").addEventListener("click", () => this.showHistory());
       $("btn-history-close").addEventListener("click", () => $("modal-history").classList.add("hidden"));
+      $("btn-board-close").addEventListener("click", () => this.showBoard(false));
       $("btn-settings-close").addEventListener("click", () => this.showSettings(false));
       $("btn-settings-layout").addEventListener("click", () => this.handlers.onLayout());
       $("btn-five").addEventListener("click", () => this.handlers.onFive());
@@ -16314,6 +16336,10 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
         finishTouchLayout(false);
         return;
       }
+      if (!document.getElementById("modal-board")?.classList.contains("hidden")) {
+        ui.showBoard(false);
+        return;
+      }
       if (shopOpen) {
         toggleShop(false);
         return;
@@ -16692,6 +16718,14 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
     useItem(world, p, chosen);
     ui.toast(`\u4F7F\u7528 ${def.name}`);
   }
+  function toggleMobileBoard() {
+    if (!isTouchDevice || layoutEditing || !world) return;
+    const modal = document.getElementById("modal-board");
+    if (!modal) return;
+    const open = !modal.classList.contains("hidden");
+    if (open) ui.showBoard(false);
+    else ui.showBoard(true, world);
+  }
   function bindTouchControls() {
     const joy = document.getElementById("joystick");
     const knob = document.getElementById("joystick-knob");
@@ -16803,6 +16837,12 @@ body.mobile.landscape #killfeed { top: calc(env(safe-area-inset-top, 0px) + 192p
     });
     onTap("touch-item", () => {
       useMobileItem();
+    });
+    document.getElementById("clock")?.addEventListener("pointerdown", (e) => {
+      if (!isTouchDevice || layoutEditing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      toggleMobileBoard();
     });
     canvas.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "touch") return;
