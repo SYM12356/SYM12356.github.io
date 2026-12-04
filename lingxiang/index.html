@@ -2624,6 +2624,37 @@ body.mobile .ui-mode-icon::after {
   border-radius: 50%;
 }
 
+/* 联机大厅：独立页面，不做背景点击关闭 */
+.online-screen {
+  justify-content: flex-start;
+  padding: 22px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  gap: 10px;
+}
+.online-screen-inner {
+  width: min(760px, 94vw);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.online-screen .online-back {
+  align-self: flex-start;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.online-screen .sheet {
+  width: 100%;
+  max-height: none;
+  margin: 0;
+}
+@media (max-width: 620px) {
+  .online-screen { padding: 12px 10px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .online-screen-inner { width: 100%; }
+  .online-screen .sheet { padding: 16px 14px; }
+  .online-screen .sheet-head h3 { font-size: 22px; }
+}
+
 </style>
 </head>
 <body>
@@ -2794,11 +2825,14 @@ body.mobile .ui-mode-icon::after {
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.2.6</div>
+          <div class="title-ver">v1.2.7</div>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- ===================== 联机大厅 ===================== -->
+  <div id="screen-online" class="screen online-screen hidden"></div>
 
   <!-- ===================== 选边 ===================== -->
   <div id="screen-side" class="screen hidden">
@@ -3118,7 +3152,7 @@ body.mobile .ui-mode-icon::after {
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.6</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.7</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -12462,14 +12496,25 @@ body.mobile .ui-mode-icon::after {
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.2.6";
+  var CURRENT_VERSION = "1.2.7";
   var CHANGELOG = [
+    {
+      version: "1.2.7",
+      date: "2026.12.04",
+      title: "\u8054\u673A\u5927\u5385\u72EC\u7ACB\u9875\u9762",
+      tags: ["\u8054\u673A", "\u754C\u9762"],
+      latest: true,
+      items: [
+        "\u8054\u673A 1v1 / 3v3 \u5927\u5385\u4ECE\u5F39\u7A97\u6539\u4E3A\u72EC\u7ACB\u9875\u9762\uFF0C\u4E0D\u518D\u6709\u70B9\u80CC\u666F\u8BEF\u5173\u623F\u95F4\u7684\u95EE\u9898\u3002",
+        "\u5927\u5385\u9876\u90E8\u63D0\u4F9B\u660E\u786E\u7684\u300C\u8FD4\u56DE\u6807\u9898\u300D\u6309\u94AE\uFF0C\u623F\u95F4\u5185\u9000\u51FA\u4ECD\u9700\u70B9\u300C\u9000\u51FA\u623F\u95F4\u300D\u3002",
+        "\u624B\u673A\u7AEF\u5927\u5385\u6539\u4E3A\u6574\u9875\u6EDA\u52A8\uFF0C\u623F\u95F4\u69FD\u4F4D\u3001\u9009\u8FB9\u548C\u9009\u82F1\u96C4\u4E0D\u518D\u6324\u5728\u5F39\u7A97\u91CC\u3002"
+      ]
+    },
     {
       version: "1.2.6",
       date: "2026.12.04",
       title: "\u754C\u9762\u5207\u6362\u56FE\u6807",
       tags: ["\u79FB\u52A8\u7AEF", "\u684C\u9762\u7AEF"],
-      latest: true,
       items: [
         "\u6807\u9898\u9875\u5E95\u90E8\u65B0\u589E\u754C\u9762\u5207\u6362\u56FE\u6807\uFF1A\u624B\u673A\u56FE\u6807 / \u663E\u793A\u5668\u56FE\u6807\u3002",
         "\u70B9\u51FB\u540E\u8BB0\u4F4F\u9009\u62E9\u5E76\u5237\u65B0\u9875\u9762\uFF0C\u5728\u79FB\u52A8\u7AEF UI \u548C\u684C\u9762\u7AEF UI \u4E4B\u95F4\u5207\u6362\u3002",
@@ -13422,7 +13467,7 @@ body.mobile .ui-mode-icon::after {
       }
     }
     hideAll() {
-      for (const id of ["screen-title", "screen-side", "screen-story", "screen-hero", "screen-result"]) $(id).classList.add("hidden");
+      for (const id of ["screen-title", "screen-online", "screen-side", "screen-story", "screen-hero", "screen-result"]) $(id).classList.add("hidden");
       $("hud").classList.add("hidden");
       $("modal-pause").classList.add("hidden");
       $("modal-board").classList.add("hidden");
@@ -15257,8 +15302,16 @@ body.mobile .ui-mode-icon::after {
     document.body.classList.remove("online-mode");
   }
   function onlineCloseLobby() {
-    document.getElementById("online-modal")?.remove();
-    if (!onlineActive) closeOnlineSession();
+    if (onlineActive) return;
+    closeOnlineSession();
+    hideOnlineScreen();
+    ui.showTitle(true);
+  }
+  function roomCloseLobby() {
+    if (roomActive) return;
+    closeRoom();
+    hideOnlineScreen();
+    ui.showTitle(true);
   }
   function onlineHandleError(text) {
     onlineStatus(text);
@@ -15397,7 +15450,7 @@ body.mobile .ui-mode-icon::after {
   }
   function startOnlineWorld(seed, hostHero = "messi", clientHero = "shitang") {
     if (!onlineSession) return;
-    document.getElementById("online-modal")?.remove();
+    hideOnlineScreen();
     onlineActive = true;
     onlineStarting = true;
     startMatch("student", hostHero, seed, makeOnlineStory(clientHero));
@@ -15628,13 +15681,22 @@ body.mobile .ui-mode-icon::after {
     const def = HERO_LIST.find((h) => h.id === id);
     onlineStatus(`\u5DF2\u9009\u62E9 ${def?.name ?? id}\uFF0C\u7B49\u5F85\u5BF9\u624B`);
   }
+  function hideOnlineScreen() {
+    const screen = document.getElementById("screen-online");
+    if (!screen) return;
+    screen.classList.add("hidden");
+    screen.innerHTML = "";
+  }
   function showOnlineModal() {
-    if (document.getElementById("online-modal")) return;
-    const modal = document.createElement("div");
-    modal.id = "online-modal";
-    modal.className = "modal";
+    if (onlineActive || roomActive) return;
+    const modal = document.getElementById("screen-online");
+    if (!modal) return;
+    ui.hideAll();
+    modal.classList.remove("hidden");
     modal.innerHTML = `
-    <div class="sheet online-sheet">
+    <div class="online-screen-inner">
+      <button id="online-close" class="btn ghost online-back">\u2190 \u8FD4\u56DE\u6807\u9898</button>
+      <div class="sheet online-sheet">
       <h3>\u8054\u673A 1v1</h3>
       <p class="tiny">\u623F\u95F4\u7801\u8054\u673A \xB7 \u53CC\u65B9\u5404\u9009\u4E00\u540D\u82F1\u96C4 \xB7 \u72EC\u7ACB\u5355\u6311\u64C2\u53F0<br/>\u53CC\u65B9\u90FD\u9700\u8981\u4FDD\u6301\u9875\u9762\u6253\u5F00\u3002</p>
       <div id="online-connect-view">
@@ -15652,14 +15714,10 @@ body.mobile .ui-mode-icon::after {
         <div id="online-status" class="online-status">\u6B63\u5728\u8FDE\u63A5\u2026</div>
         <button id="online-begin" class="btn primary hidden">\u5F00\u59CB\u5BF9\u5C40</button>
       </div>
-      <button id="online-close" class="btn ghost">\u5173\u95ED</button>
       <p class="tiny online-tip">\u623F\u4E3B\u5148\u521B\u5EFA\uFF0C\u53E6\u4E00\u65B9\u8F93\u5165\u623F\u95F4\u7801\u52A0\u5165\uFF1B\u623F\u4E3B\u70B9\u5F00\u59CB\u3002</p>
+      </div>
     </div>`;
-    document.body.appendChild(modal);
     modal.querySelector("#online-close")?.addEventListener("click", onlineCloseLobby);
-    modal.addEventListener("pointerdown", (e) => {
-      if (e.target === modal) onlineCloseLobby();
-    });
     modal.querySelector("#online-create")?.addEventListener("click", (e) => {
       e.preventDefault();
       const btn = e.currentTarget;
@@ -16009,7 +16067,7 @@ body.mobile .ui-mode-icon::after {
     document.getElementById("online-hud")?.classList.remove("hidden");
     updateOnlineHud();
     ui.updateHud(world);
-    document.getElementById("room3-modal")?.remove();
+    hideOnlineScreen();
     ui.announce(roomHost ? "3v3 \u623F\u95F4\uFF1A\u4F60\u662F\u623F\u4E3B" : "3v3 \u623F\u95F4\uFF1A\u5DF2\u8FDB\u5165\u5BF9\u5C40");
     if (roomHost) {
       roomReady.add(room.localId);
@@ -16189,13 +16247,16 @@ body.mobile .ui-mode-icon::after {
     tryOnce();
   }
   function showRoomModal() {
-    if (document.getElementById("room3-modal")) return;
-    const modal = document.createElement("div");
-    modal.id = "room3-modal";
-    modal.className = "modal";
+    if (onlineActive || roomActive) return;
+    const modal = document.getElementById("screen-online");
+    if (!modal) return;
+    ui.hideAll();
+    modal.classList.remove("hidden");
     modal.innerHTML = `
-    <div class="sheet wide room-sheet">
-      <div class="sheet-head"><div><h3>\u8054\u673A 3v3</h3><p>2\u20136 \u540D\u771F\u4EBA \xB7 \u81EA\u7531\u9009\u8FB9 \xB7 \u7A7A\u4F4D AI \u8865\u6EE1</p></div><button id="room3-close">\xD7</button></div>
+    <div class="online-screen-inner">
+      <button id="room3-back" class="btn ghost online-back">\u2190 \u8FD4\u56DE\u6807\u9898</button>
+      <div class="sheet wide room-sheet">
+      <div class="sheet-head"><div><h3>\u8054\u673A 3v3</h3><p>2\u20136 \u540D\u771F\u4EBA \xB7 \u81EA\u7531\u9009\u8FB9 \xB7 \u7A7A\u4F4D AI \u8865\u6EE1</p></div></div>
       <div id="room3-connect">
         <button id="room3-create" class="btn primary">\u521B\u5EFA\u623F\u95F4</button>
         <div class="online-or">\u6216</div>
@@ -16213,22 +16274,10 @@ body.mobile .ui-mode-icon::after {
         <button id="room3-start" class="btn primary hidden">\u5F00\u59CB 3v3</button>
         <button id="room3-exit" class="btn ghost room-exit">\u9000\u51FA\u623F\u95F4</button>
       </div>
+      </div>
     </div>`;
-    document.body.appendChild(modal);
-    modal.querySelector("#room3-close")?.addEventListener("click", () => {
-      modal.remove();
-      if (!roomActive) closeRoom();
-    });
-    modal.querySelector("#room3-exit")?.addEventListener("click", () => {
-      modal.remove();
-      closeRoom();
-    });
-    modal.addEventListener("pointerdown", (e) => {
-      if (e.target === modal) {
-        modal.remove();
-        if (!roomActive) closeRoom();
-      }
-    });
+    modal.querySelector("#room3-back")?.addEventListener("click", roomCloseLobby);
+    modal.querySelector("#room3-exit")?.addEventListener("click", roomCloseLobby);
     modal.querySelector("#room3-create")?.addEventListener("click", () => {
       document.getElementById("room3-connect")?.classList.add("hidden");
       document.getElementById("room3-room")?.classList.remove("hidden");
