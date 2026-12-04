@@ -2655,6 +2655,71 @@ body.mobile .ui-mode-icon::after {
   .online-screen .sheet-head h3 { font-size: 22px; }
 }
 
+/* 移动端大普攻键 */
+#touch-attack {
+  display: none;
+  position: absolute;
+  left: calc(50% - 10px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  transform: translateX(-50%);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 0 rgba(46,42,36,.16);
+  pointer-events: auto;
+  touch-action: manipulation;
+  z-index: 2;
+}
+#touch-attack:active { transform: translateX(-50%) translateY(2px); box-shadow: none; }
+body.mobile #touch-attack { display: block; }
+@media (max-width: 380px) {
+  #touch-attack {
+    width: 56px;
+    height: 56px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+    font-size: 14px;
+  }
+}
+
+/* 小卖部分组 */
+.shop-section-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 4px 0 -4px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-family: var(--serif);
+  font-size: 14px;
+  letter-spacing: .08em;
+  color: var(--ink-soft);
+}
+.shop-section-head:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.shop-section-head em { font-style: normal; font-family: ui-monospace, monospace; font-size: 10px; color: var(--muted); }
+.shop-section-head.hero { color: var(--red-deep); }
+.shop-item.hero-item { border-color: rgba(217,79,61,.28); }
+.shop-item.mine { background: #fff8e8; border-color: var(--gold); }
+.si-hero {
+  grid-column: 1 / -1;
+  justify-self: start;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--red-deep);
+  border: 1px solid rgba(217,79,61,.35);
+  border-radius: 99px;
+  padding: 0 5px;
+  margin-top: -3px;
+}
+.shop-item.mine .si-hero { color: #8a5a12; border-color: rgba(201,162,39,.55); }
+
 </style>
 </head>
 <body>
@@ -2739,7 +2804,9 @@ body.mobile .ui-mode-icon::after {
         <button id="touch-ranges" class="touch-btn active" aria-pressed="true">范围</button>
         <button id="touch-recall" class="touch-btn">回城</button>
         <button id="touch-item" class="touch-btn" disabled>药</button>
+        <button id="touch-auto" class="touch-btn active" aria-pressed="true">自动</button>
       </div>
+      <button id="touch-attack" aria-label="普攻">普攻</button>
       <div id="rotate-hint">横屏体验更好</div>
     </div>
     <div id="touch-edit-shade" class="hidden"></div>
@@ -2823,7 +2890,7 @@ body.mobile .ui-mode-icon::after {
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.2.9</div>
+          <div class="title-ver">v1.3.0</div>
         </div>
       </div>
     </div>
@@ -3093,6 +3160,7 @@ body.mobile .ui-mode-icon::after {
       <label class="toggle"><input id="set-talents" type="checkbox" /> 局内天赋 <span class="tiny">3/6/9 级三选一 / 默认关闭</span></label>
       <label class="volume">音量 <input id="set-volume" type="range" min="0" max="100" value="60" /></label>
       <label class="volume">镜头 <input id="set-zoom" type="range" min="100" max="160" value="128" /> <span id="set-zoom-val" class="tiny">1.28x</span></label>
+      <label class="toggle"><input id="set-auto-attack" type="checkbox" checked /> 自动普攻 <span class="tiny">关闭后按空格 / 普攻键出手</span></label>
       <div class="settings-section">
         <div class="settings-section-head">PC 键位 <button id="keybind-reset" class="settings-link">恢复默认</button></div>
         <div id="keybind-list" class="keybind-list"></div>
@@ -3146,7 +3214,7 @@ body.mobile .ui-mode-icon::after {
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.9</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.3.0</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -3769,7 +3837,8 @@ body.mobile .ui-mode-icon::after {
       price: 1e3,
       color: "#d97a4a",
       desc: "+8% \u79FB\u901F\u3001+120 \u751F\u547D\uFF1B\u6770\u4E13\u5C5E\uFF1AE \u8DDD\u79BB/\u4F24\u5BB3 +20%\uFF0CE \u51B7\u5374 -30%",
-      stats: { speed: 0.08, hp: 120 }
+      stats: { speed: 0.08, hp: 120 },
+      heroId: "liji"
     },
     {
       id: "chaoran_suit",
@@ -3778,7 +3847,8 @@ body.mobile .ui-mode-icon::after {
       price: 1e3,
       color: "#8b6fd8",
       desc: "+35 \u62A4\u7532\u3001+220 \u751F\u547D\uFF1B\u8D85\u7136\u4E13\u5C5E\uFF1AR \u65A9\u6740\u7EBF 45%\uFF0C\u4F24\u5BB3 \xD71.8\uFF0C\u51FB\u6740\u8FD4\u8FD8 30% \u51B7\u5374",
-      stats: { armor: 35, hp: 220 }
+      stats: { armor: 35, hp: 220 },
+      heroId: "chaoran"
     },
     {
       id: "laokao_gate",
@@ -8263,7 +8333,8 @@ body.mobile .ui-mode-icon::after {
     t: "\u6280\u80FD 4",
     recall: "\u56DE\u57CE",
     shop: "\u5546\u5E97",
-    scoreboard: "\u8BB0\u5206\u677F"
+    scoreboard: "\u8BB0\u5206\u677F",
+    attack: "\u666E\u653B"
   };
   var DEFAULT_KEYMAP = {
     up: "KeyW",
@@ -8276,7 +8347,8 @@ body.mobile .ui-mode-icon::after {
     t: "KeyU",
     recall: "KeyB",
     shop: "KeyP",
-    scoreboard: "Tab"
+    scoreboard: "Tab",
+    attack: "Space"
   };
   var STORAGE_KEY = "lx-keymap-v1";
   var current = loadKeymap();
@@ -11729,6 +11801,8 @@ body.mobile .ui-mode-icon::after {
         else if (cmd.type === "release") releaseChannel(w, u);
         else if (cmd.type === "item") useItem(w, u, cmd.slot);
         else if (cmd.type === "buy") buyItem(w, u, cmd.itemId);
+        else if (cmd.type === "attack") manualAttack(w, u);
+        else if (cmd.type === "auto") u.autoAttack = cmd.on;
         else if (cmd.type === "sell") sellItem(w, u, cmd.slot);
       }
     }
@@ -11910,9 +11984,15 @@ body.mobile .ui-mode-icon::after {
     if (isStunned(u) || isDisarmed(u)) return;
     if (u.atkCd > 0) return;
     const range = eff(w, u, "range");
+    const manual = u.autoAttack === false;
+    if (manual && !u.targetId) return;
     let t = getUnit(w, u.targetId);
     if (t && !isVisibleToTeam(w, u.team, t)) t = void 0;
     if (!t || t.dead || t.invulnerable || dist(u.pos, t.pos) > range + t.radius + 8) {
+      if (manual) {
+        u.targetId = null;
+        return;
+      }
       t = nearestEnemy(w, u, range) ?? void 0;
       if (!t && u.kind === "hero") t = nearestCamp(w, u, range) ?? void 0;
       u.targetId = t?.id ?? null;
@@ -11942,6 +12022,16 @@ body.mobile .ui-mode-icon::after {
     } else {
       resolveAutoHit(w, u, t);
     }
+    if (manual) u.targetId = null;
+  }
+  function manualAttack(w, u) {
+    if (u.dead || u.channel || u.recallUntil || u.carrying) return false;
+    const range = eff(w, u, "range");
+    let t = nearestEnemy(w, u, range + 24);
+    if (!t) t = nearestCamp(w, u, range + 24);
+    if (!t) return false;
+    u.targetId = t.id;
+    return true;
   }
   function resolveAutoHit(w, u, t) {
     if (t.dead || u.dead) return;
@@ -12492,14 +12582,27 @@ body.mobile .ui-mode-icon::after {
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.2.9";
+  var CURRENT_VERSION = "1.3.0";
   var CHANGELOG = [
+    {
+      version: "1.3.0",
+      date: "2026.12.04",
+      title: "\u666E\u653B\u4E0E\u5C0F\u5356\u90E8\u6574\u7406",
+      tags: ["\u64CD\u4F5C", "\u88C5\u5907"],
+      latest: true,
+      items: [
+        "\u65B0\u589E\u81EA\u52A8\u666E\u653B\u5F00\u5173\uFF1A\u8BBE\u7F6E\u91CC\u53EF\u5173\uFF0C\u624B\u673A\u64CD\u4F5C\u680F\u300C\u81EA\u52A8\u300D\u6309\u94AE\u53EF\u5207\u6362\u3002",
+        "\u5173\u95ED\u81EA\u52A8\u666E\u653B\u540E\uFF0C\u7535\u8111\u6309\u7A7A\u683C\u3001\u624B\u673A\u6309\u5927\u300C\u666E\u653B\u300D\u952E\u51FA\u624B\u3002",
+        "\u624B\u673A\u65B0\u589E\u72EC\u7ACB\u7684\u5706\u5F62\u5927\u666E\u653B\u6309\u94AE\u3002",
+        "\u5C0F\u5356\u90E8\u6309\u300C\u901A\u7528 / \u672C\u547D\u4E13\u5C5E / \u5176\u4ED6\u82F1\u96C4\u4E13\u5C5E\u300D\u5206\u7EC4\uFF0C\u5E76\u65B0\u589E\u300C\u672C\u547D\u300D\u5206\u7C7B\u3002",
+        "\u6770\u7684\u7535\u74F6\u8F66\u3001\u8D85\u7136\u7684\u5957\u6B63\u786E\u5F52\u5165\u82F1\u96C4\u4E13\u5C5E\uFF0C\u4E0D\u518D\u6DF7\u5728\u901A\u7528\u88C5\u5907\u91CC\u3002"
+      ]
+    },
     {
       version: "1.2.9",
       date: "2026.12.04",
       title: "\u6807\u9898\u9875\u6574\u7406",
       tags: ["\u754C\u9762", "\u6574\u7406"],
-      latest: true,
       items: [
         "\u79FB\u9664\u6807\u9898\u9875\u7684\u6BCF\u65E5\u6311\u6218\u5757\uFF0C\u6807\u9898\u9875\u6062\u590D\u5E72\u51C0\u3002",
         "\u6807\u9898\u9875\u300C\u5E2E\u52A9\u300D\u73B0\u5728\u53EF\u4EE5\u76F4\u63A5\u6253\u5F00\u6218\u573A\u6307\u5357\u3002",
@@ -13349,6 +13452,7 @@ body.mobile .ui-mode-icon::after {
       $("btn-duel-pick").addEventListener("click", () => this.handlers.onDuelSelect());
       document.getElementById("set-bgm")?.addEventListener("change", (e) => this.handlers.onBgm(e.target.checked));
       document.getElementById("set-talents")?.addEventListener("change", (e) => this.handlers.onTalents(e.target.checked));
+      document.getElementById("set-auto-attack")?.addEventListener("change", (e) => this.handlers.onAutoAttack(e.target.checked));
       $("keybind-reset").addEventListener("click", () => {
         resetKeymap();
         this.renderKeybinds();
@@ -13802,6 +13906,16 @@ body.mobile .ui-mode-icon::after {
       const shopIcon = document.querySelector("#btn-shop .icon");
       if (shopIcon) shopIcon.innerHTML = iconSvg("bag", 15);
     }
+    setAutoAttack(on) {
+      const cb = document.getElementById("set-auto-attack");
+      if (cb) cb.checked = on;
+      const btn = document.getElementById("touch-auto");
+      if (btn) {
+        btn.textContent = on ? "\u81EA\u52A8" : "\u624B\u52A8";
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", String(on));
+      }
+    }
     updateHud(w) {
       const p = playerOf(w);
       if (!p) return;
@@ -13993,6 +14107,7 @@ body.mobile .ui-mode-icon::after {
       const full = (p.itemIds?.length ?? 0) >= 6;
       const tabs = [
         ["all", "\u5168\u90E8"],
+        ["hero", "\u672C\u547D"],
         ["attack", "\u653B\u51FB"],
         ["defense", "\u9632\u5FA1"],
         ["magic", "\u6CD5\u5F3A"],
@@ -14016,18 +14131,35 @@ body.mobile .ui-mode-icon::after {
         if (!def) return "";
         return `<span class="rec-item ${owned.has(id) ? "owned" : id === next ? "next" : ""}" title="${def.name}">${iconSvg(iconForItem(def.short, !!def.active), 14)}<span>${def.name}</span></span>`;
       }).join("")}` : "";
-      const list = ITEMS.filter((def) => this.shopCategory === "all" || itemCategory(def) === this.shopCategory);
-      $("shop-grid").innerHTML = list.map((def) => {
+      const card = (def) => {
         const can = !full && p.gold >= def.price;
-        return `<button class="shop-item ${can ? "" : "disabled"}" data-item="${def.id}" aria-label="${def.name}\uFF0C${def.price} \u91D1\u5E01">
+        const mine = !!def.heroId && def.heroId === p.heroId;
+        const hero = !!def.heroId;
+        return `<button class="shop-item ${can ? "" : "disabled"} ${hero ? "hero-item" : ""} ${mine ? "mine" : ""}" data-item="${def.id}" aria-label="${def.name}\uFF0C${def.price} \u91D1\u5E01">
         <span class="si-icon" style="background:${def.color}">${iconSvg(iconForItem(def.short, !!def.active), 21)}</span>
         <span class="si-name">${def.name}</span>
         <span class="si-price">${def.price}</span>
         ${def.active ? '<span class="si-active">\u4E3B\u52A8</span>' : ""}
+        ${hero ? `<span class="si-hero">${mine ? "\u672C\u547D\u4E13\u5C5E" : "\u82F1\u96C4\u4E13\u5C5E"}</span>` : ""}
         <span class="si-desc">${def.desc}</span>
       </button>`;
-      }).join("");
-      if (!list.length) $("shop-grid").innerHTML = '<div class="shop-empty">\u8FD9\u4E2A\u5206\u7C7B\u6682\u65F6\u6CA1\u6709\u88C5\u5907</div>';
+      };
+      let html = "";
+      if (this.shopCategory === "all") {
+        const generic = ITEMS.filter((def) => !def.heroId);
+        const mine = ITEMS.filter((def) => def.heroId === p.heroId);
+        const other = ITEMS.filter((def) => def.heroId && def.heroId !== p.heroId);
+        html += `<div class="shop-section-head">\u901A\u7528\u88C5\u5907 <em>${generic.length}</em></div>${generic.map(card).join("")}`;
+        if (mine.length) html += `<div class="shop-section-head hero">\u672C\u547D\u4E13\u5C5E <em>${mine.length}</em></div>${mine.map(card).join("")}`;
+        if (other.length) html += `<div class="shop-section-head">\u5176\u4ED6\u82F1\u96C4\u4E13\u5C5E <em>${other.length}</em></div>${other.map(card).join("")}`;
+      } else if (this.shopCategory === "hero") {
+        const mine = ITEMS.filter((def) => def.heroId === p.heroId);
+        html = mine.length ? `<div class="shop-section-head hero">${HEROES[p.heroId ?? ""]?.name ?? "\u672C\u547D"}\u7684\u4E13\u5C5E\u88C5\u5907 <em>${mine.length}</em></div>${mine.map(card).join("")}` : '<div class="shop-empty">\u8FD9\u540D\u82F1\u96C4\u6682\u65F6\u6CA1\u6709\u4E13\u5C5E\u88C5\u5907</div>';
+      } else {
+        const list = ITEMS.filter((def) => !def.heroId && itemCategory(def) === this.shopCategory);
+        html = list.length ? list.map(card).join("") : '<div class="shop-empty">\u8FD9\u4E2A\u5206\u7C7B\u6682\u65F6\u6CA1\u6709\u88C5\u5907</div>';
+      }
+      $("shop-grid").innerHTML = html;
       const ids = p.itemIds ?? [];
       $("shop-owned-count").textContent = `${ids.length} / 6`;
       $("shop-owned").innerHTML = ids.length ? ids.map((id, i) => {
@@ -14271,7 +14403,7 @@ body.mobile .ui-mode-icon::after {
     syncKeyLabels() {
       const km = getKeymap();
       const hint = document.getElementById("hint");
-      if (hint) hint.textContent = `${keyLabel(km.up)}${keyLabel(km.left)}${keyLabel(km.down)}${keyLabel(km.right)} \u79FB\u52A8 \xB7 ${keyLabel(km.q)}/${keyLabel(km.e)}/${keyLabel(km.r)}/${keyLabel(km.t)} \u6280\u80FD \xB7 ${keyLabel(km.shop)} \u5546\u5E97 \xB7 ${keyLabel(km.scoreboard)} \u8BB0\u5206\u677F \xB7 Alt \u5854\u8303\u56F4 \xB7 Esc \u6307\u5357`;
+      if (hint) hint.textContent = `${keyLabel(km.up)}${keyLabel(km.left)}${keyLabel(km.down)}${keyLabel(km.right)} \u79FB\u52A8 \xB7 ${keyLabel(km.q)}/${keyLabel(km.e)}/${keyLabel(km.r)}/${keyLabel(km.t)} \u6280\u80FD \xB7 ${keyLabel(km.attack)} \u666E\u653B \xB7 ${keyLabel(km.shop)} \u5546\u5E97 \xB7 ${keyLabel(km.scoreboard)} \u8BB0\u5206\u677F \xB7 Alt \u5854\u8303\u56F4`;
       for (const slot of ["q", "e", "r", "t"]) {
         const key = document.querySelector(`.skill[data-slot="${slot}"] .key`);
         if (key) key.textContent = keyLabel(km[slot]);
@@ -14449,6 +14581,13 @@ body.mobile .ui-mode-icon::after {
   var onlineInfoTimer = 0;
   var onlineHudAt = 0;
   var shopDirty = false;
+  var autoAttackEnabled = (() => {
+    try {
+      return localStorage.getItem("lx-auto-attack") !== "0";
+    } catch {
+      return true;
+    }
+  })();
   var onlineResyncAt = 0;
   var roomResyncAt = 0;
   var zeroInput = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 };
@@ -14760,6 +14899,7 @@ body.mobile .ui-mode-icon::after {
         ui.updateHud(world);
       }
     },
+    onAutoAttack: (on) => setAutoAttack(on),
     onUseItem: (slot) => {
       if (!world || paused) return;
       if (onlineQueue({ type: "item", slot }) || roomQueue({ type: "item", slot })) return;
@@ -14893,7 +15033,11 @@ body.mobile .ui-mode-icon::after {
     if (world.config.teamSize === 5) ui.announce("5v5 \u56E2\u6218\uFF1A5 \u540D\u5B66\u751F vs 5 \u540D\u6559\u5E08");
     pendingTeamSize = 3;
     applyTouchLayout(readTouchLayout());
-    if (p) ui.setHero(p);
+    if (p) {
+      p.autoAttack = autoAttackEnabled;
+      ui.setHero(p);
+    }
+    ui.setAutoAttack(autoAttackEnabled);
     setBgm(story?.id === "tutorial" ? "tutorial" : story?.id === "duel" ? "battle" : story ? "story" : "battle");
     if (story) ui.announce(story.intro);
     speed = Number(params.get("speed")) || 1;
@@ -15497,6 +15641,9 @@ body.mobile .ui-mode-icon::after {
     onlineRemoteCmds = [];
     onlineRemoteInput = { ...zeroInput };
     world.config.talents = false;
+    if (onlineHost) a.autoAttack = autoAttackEnabled;
+    else b.autoAttack = autoAttackEnabled;
+    onlineLocalCmds.push({ type: "auto", on: autoAttackEnabled });
     a.ai = false;
     b.ai = false;
     a.netInput = { ...zeroInput };
@@ -16087,6 +16234,8 @@ body.mobile .ui-mode-icon::after {
     const localUnit = roomHumanUnits.get(localHuman.id);
     if (localUnit) {
       localUnit.isPlayer = true;
+      localUnit.autoAttack = autoAttackEnabled;
+      roomLocalCmds.push({ type: "auto", on: autoAttackEnabled });
       world.playerId = localUnit.id;
       world.playerTeam = localUnit.team;
       world.input = { ...zeroInput };
@@ -16550,6 +16699,11 @@ body.mobile .ui-mode-icon::after {
       return;
     }
     if (paused) return;
+    if (code === km.attack) {
+      e.preventDefault();
+      doManualAttack();
+      return;
+    }
     if (e.key === "Alt" || code === "AltLeft" || code === "AltRight") {
       keys.add("alt");
       e.preventDefault();
@@ -16686,7 +16840,7 @@ body.mobile .ui-mode-icon::after {
     };
     add2("joystick", document.getElementById("joystick"));
     for (const slot of ["q", "e", "r", "t"]) add2(`skill-${slot}`, document.querySelector(`.tskill[data-slot="${slot}"]`));
-    for (const id of ["touch-pause", "touch-shop", "touch-recall", "touch-item"]) add2(id, document.getElementById(id));
+    for (const id of ["touch-pause", "touch-shop", "touch-auto", "touch-ranges", "touch-recall", "touch-item", "touch-attack"]) add2(id, document.getElementById(id));
     return out;
   }
   function readTouchLayout() {
@@ -16922,6 +17076,28 @@ body.mobile .ui-mode-icon::after {
     if (open) ui.showBoard(false);
     else ui.showBoard(true, world);
   }
+  function setAutoAttack(on) {
+    autoAttackEnabled = on;
+    try {
+      localStorage.setItem("lx-auto-attack", on ? "1" : "0");
+    } catch {
+    }
+    if (world) {
+      const p = playerOf(world);
+      if (p) p.autoAttack = on;
+    }
+    if (onlineQueue({ type: "auto", on }) || roomQueue({ type: "auto", on })) {
+    }
+    ui.setAutoAttack(on);
+    ui.toast(on ? "\u81EA\u52A8\u666E\u653B\uFF1A\u5F00" : "\u81EA\u52A8\u666E\u653B\uFF1A\u5173\uFF0C\u6309\u666E\u653B\u952E\u51FA\u624B");
+  }
+  function doManualAttack() {
+    if (!world || paused || shopOpen || layoutEditing) return;
+    const p = playerOf(world);
+    if (!p || p.dead) return;
+    if (onlineQueue({ type: "attack" }) || roomQueue({ type: "attack" })) return;
+    manualAttack(world, p);
+  }
   function bindTouchControls() {
     const joy = document.getElementById("joystick");
     const knob = document.getElementById("joystick-knob");
@@ -17034,6 +17210,8 @@ body.mobile .ui-mode-icon::after {
     onTap("touch-item", () => {
       useMobileItem();
     });
+    onTap("touch-auto", () => setAutoAttack(!autoAttackEnabled));
+    onTap("touch-attack", () => doManualAttack());
     document.getElementById("clock")?.addEventListener("pointerdown", (e) => {
       if (!isTouchDevice || layoutEditing) return;
       e.preventDefault();
