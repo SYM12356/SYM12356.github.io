@@ -2592,6 +2592,38 @@ body.mobile #clock:active { opacity: .6; }
   .board-head .btn { min-width: 48px; }
 }
 
+/* 标题页切换移动端 / 桌面端图标 */
+.icon-tool { min-width: 30px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; }
+.ui-mode-icon {
+  display: inline-block;
+  position: relative;
+  width: 15px;
+  height: 11px;
+  border: 1.4px solid currentColor;
+  border-radius: 2px;
+}
+.ui-mode-icon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 5px;
+  height: 1.4px;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+body.mobile .ui-mode-icon {
+  width: 9px;
+  height: 15px;
+  border-radius: 2.5px;
+}
+body.mobile .ui-mode-icon::after {
+  bottom: -3px;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+}
+
 </style>
 </head>
 <body>
@@ -2760,8 +2792,9 @@ body.mobile #clock:active { opacity: .6; }
             <button id="btn-help" class="title-tool">帮助</button>
             <button id="btn-changelog" class="title-tool">更新日志</button>
             <button id="btn-history" class="title-tool">战绩</button>
+            <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.2.5</div>
+          <div class="title-ver">v1.2.6</div>
         </div>
       </div>
     </div>
@@ -3085,7 +3118,7 @@ body.mobile #clock:active { opacity: .6; }
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.5</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.6</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -12429,14 +12462,25 @@ body.mobile #clock:active { opacity: .6; }
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.2.5";
+  var CURRENT_VERSION = "1.2.6";
   var CHANGELOG = [
+    {
+      version: "1.2.6",
+      date: "2026.12.04",
+      title: "\u754C\u9762\u5207\u6362\u56FE\u6807",
+      tags: ["\u79FB\u52A8\u7AEF", "\u684C\u9762\u7AEF"],
+      latest: true,
+      items: [
+        "\u6807\u9898\u9875\u5E95\u90E8\u65B0\u589E\u754C\u9762\u5207\u6362\u56FE\u6807\uFF1A\u624B\u673A\u56FE\u6807 / \u663E\u793A\u5668\u56FE\u6807\u3002",
+        "\u70B9\u51FB\u540E\u8BB0\u4F4F\u9009\u62E9\u5E76\u5237\u65B0\u9875\u9762\uFF0C\u5728\u79FB\u52A8\u7AEF UI \u548C\u684C\u9762\u7AEF UI \u4E4B\u95F4\u5207\u6362\u3002",
+        "\u81EA\u52A8\u5224\u5B9A\u4ECD\u4FDD\u7559\uFF0C\u624B\u52A8\u9009\u62E9\u4F18\u5148\u3002"
+      ]
+    },
     {
       version: "1.2.5",
       date: "2026.12.04",
       title: "\u89E6\u6478\u8BBE\u5907\u754C\u9762\u5224\u5B9A",
       tags: ["\u79FB\u52A8\u7AEF", "\u4FEE\u590D"],
-      latest: true,
       items: [
         "\u7EAF\u89E6\u6478\u8BBE\u5907\uFF08\u5B66\u6821\u89E6\u6478\u5927\u5C4F\u3001\u5E73\u677F\u3001\u624B\u673A\uFF09\u663E\u793A\u79FB\u52A8\u7AEF UI\u3002",
         "\u540C\u65F6\u6709\u9F20\u6807/\u89E6\u63A7\u677F\u7684\u89E6\u6478\u5C4F\u7535\u8111\u663E\u793A\u684C\u9762 UI\u3002",
@@ -14268,9 +14312,34 @@ body.mobile #clock:active { opacity: .6; }
   var coarsePointer = !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
   var finePointer = !!window.matchMedia && window.matchMedia("(any-pointer: fine)").matches;
   var hasTouch = navigator.maxTouchPoints > 0;
-  var isTouchDevice = params.get("desktop") === "1" ? false : params.get("mobile") === "1" || coarsePointer && hasTouch && !finePointer;
+  var savedUiMode = (() => {
+    try {
+      return localStorage.getItem("lx-ui-mode");
+    } catch {
+      return null;
+    }
+  })();
+  var isTouchDevice = params.get("mobile") === "1" ? true : params.get("desktop") === "1" ? false : savedUiMode === "mobile" ? true : savedUiMode === "desktop" ? false : coarsePointer && hasTouch && !finePointer;
   var isPhoneInner = params.get("phoneinner") === "1";
   if (isTouchDevice) document.body.classList.add("mobile");
+  var uiModeBtn = document.getElementById("btn-ui-mode");
+  if (uiModeBtn) {
+    const label = isTouchDevice ? "\u5207\u6362\u684C\u9762\u7AEF\u754C\u9762" : "\u5207\u6362\u79FB\u52A8\u7AEF\u754C\u9762";
+    uiModeBtn.setAttribute("aria-label", label);
+    uiModeBtn.title = label;
+    uiModeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        localStorage.setItem("lx-ui-mode", isTouchDevice ? "desktop" : "mobile");
+      } catch {
+      }
+      const url = new URL(location.href);
+      url.searchParams.delete("mobile");
+      url.searchParams.delete("desktop");
+      location.href = url.toString();
+    });
+  }
   var canvas = document.getElementById("game");
   var ctx = canvas.getContext("2d");
   var minimap = document.getElementById("minimap");
