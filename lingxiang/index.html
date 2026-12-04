@@ -2720,6 +2720,51 @@ body.mobile #touch-attack { display: block; }
 }
 .shop-item.mine .si-hero { color: #8a5a12; border-color: rgba(201,162,39,.55); }
 
+/* 移动端最终布局：普攻在右下角，四个技能围在周围 */
+body.mobile #touch-skills {
+  right: calc(env(safe-area-inset-right, 0px) + 8px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  width: 244px;
+  height: 160px;
+  display: block;
+  gap: 0;
+}
+body.mobile #touch-skills .tskill {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+}
+body.mobile #touch-skills .tskill[data-slot="q"] { right: 96px; bottom: 0; }
+body.mobile #touch-skills .tskill[data-slot="e"] { right: 0; bottom: 88px; }
+body.mobile #touch-skills .tskill[data-slot="r"] { right: 96px; bottom: 88px; }
+body.mobile #touch-skills .tskill[data-slot="t"] { right: 192px; bottom: 0; }
+body.mobile #touch-attack {
+  left: auto;
+  right: calc(env(safe-area-inset-right, 0px) + 8px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  transform: none;
+  width: 72px;
+  height: 72px;
+  z-index: 3;
+}
+body.mobile #touch-attack:active { transform: translateY(2px); }
+body.mobile #touch-actions {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 220px);
+  justify-content: flex-end;
+}
+body.mobile.landscape #touch-actions { bottom: calc(env(safe-area-inset-bottom, 0px) + 210px); }
+@media (max-width: 380px) {
+  body.mobile #touch-skills { width: 196px; height: 148px; }
+  body.mobile #touch-skills .tskill { width: 52px; height: 52px; }
+  body.mobile #touch-skills .tskill[data-slot="q"] { right: 80px; bottom: 0; }
+  body.mobile #touch-skills .tskill[data-slot="e"] { right: 0; bottom: 80px; }
+  body.mobile #touch-skills .tskill[data-slot="r"] { right: 80px; bottom: 80px; }
+  body.mobile #touch-skills .tskill[data-slot="t"] { right: 136px; bottom: 0; }
+  body.mobile #touch-attack { right: calc(env(safe-area-inset-right, 0px) + 8px); bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); width: 56px; height: 56px; font-size: 14px; }
+  body.mobile #touch-actions { bottom: calc(env(safe-area-inset-bottom, 0px) + 205px); }
+}
+
 </style>
 </head>
 <body>
@@ -2801,10 +2846,8 @@ body.mobile #touch-attack { display: block; }
       <div id="touch-actions">
         <button id="touch-pause" class="touch-btn">暂停</button>
         <button id="touch-shop" class="touch-btn">商店</button>
-        <button id="touch-ranges" class="touch-btn active" aria-pressed="true">范围</button>
         <button id="touch-recall" class="touch-btn">回城</button>
         <button id="touch-item" class="touch-btn" disabled>药</button>
-        <button id="touch-auto" class="touch-btn active" aria-pressed="true">自动</button>
       </div>
       <button id="touch-attack" aria-label="普攻">普攻</button>
       <div id="rotate-hint">横屏体验更好</div>
@@ -2890,7 +2933,7 @@ body.mobile #touch-attack { display: block; }
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.3.0</div>
+          <div class="title-ver">v1.3.1</div>
         </div>
       </div>
     </div>
@@ -3161,6 +3204,7 @@ body.mobile #touch-attack { display: block; }
       <label class="volume">音量 <input id="set-volume" type="range" min="0" max="100" value="60" /></label>
       <label class="volume">镜头 <input id="set-zoom" type="range" min="100" max="160" value="128" /> <span id="set-zoom-val" class="tiny">1.28x</span></label>
       <label class="toggle"><input id="set-auto-attack" type="checkbox" checked /> 自动普攻 <span class="tiny">关闭后按空格 / 普攻键出手</span></label>
+      <label class="toggle"><input id="set-ranges" type="checkbox" checked /> 显示全部塔范围 <span class="tiny">关闭后只显示附近塔</span></label>
       <div class="settings-section">
         <div class="settings-section-head">PC 键位 <button id="keybind-reset" class="settings-link">恢复默认</button></div>
         <div id="keybind-list" class="keybind-list"></div>
@@ -3214,7 +3258,7 @@ body.mobile #touch-attack { display: block; }
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.3.0</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.3.1</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -12582,14 +12626,26 @@ body.mobile #touch-attack { display: block; }
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.3.0";
+  var CURRENT_VERSION = "1.3.1";
   var CHANGELOG = [
+    {
+      version: "1.3.1",
+      date: "2026.12.04",
+      title: "\u79FB\u52A8\u7AEF\u6309\u952E\u91CD\u6392",
+      tags: ["\u79FB\u52A8\u7AEF", "\u64CD\u4F5C"],
+      latest: true,
+      items: [
+        "\u666E\u653B\u952E\u79FB\u5230\u53F3\u4E0B\u89D2\uFF0C\u56DB\u4E2A\u6280\u80FD\u56F4\u7ED5\u666E\u653B\u5E03\u7F6E\u3002",
+        "\u624B\u673A\u64CD\u4F5C\u680F\u53EA\u4FDD\u7559\u6682\u505C\u3001\u5546\u5E97\u3001\u56DE\u57CE\u3001\u836F\uFF0C\u5E76\u6574\u4F53\u4E0A\u79FB\u3002",
+        "\u5220\u9664\u624B\u673A\u300C\u81EA\u52A8\u300D\u6309\u94AE\uFF0C\u81EA\u52A8\u666E\u653B\u7EDF\u4E00\u5230\u8BBE\u7F6E\u3002",
+        "\u5220\u9664\u624B\u673A\u300C\u8303\u56F4\u300D\u6309\u94AE\uFF0C\u5854\u8303\u56F4\u7EDF\u4E00\u5230\u8BBE\u7F6E\u3002"
+      ]
+    },
     {
       version: "1.3.0",
       date: "2026.12.04",
       title: "\u666E\u653B\u4E0E\u5C0F\u5356\u90E8\u6574\u7406",
       tags: ["\u64CD\u4F5C", "\u88C5\u5907"],
-      latest: true,
       items: [
         "\u65B0\u589E\u81EA\u52A8\u666E\u653B\u5F00\u5173\uFF1A\u8BBE\u7F6E\u91CC\u53EF\u5173\uFF0C\u624B\u673A\u64CD\u4F5C\u680F\u300C\u81EA\u52A8\u300D\u6309\u94AE\u53EF\u5207\u6362\u3002",
         "\u5173\u95ED\u81EA\u52A8\u666E\u653B\u540E\uFF0C\u7535\u8111\u6309\u7A7A\u683C\u3001\u624B\u673A\u6309\u5927\u300C\u666E\u653B\u300D\u952E\u51FA\u624B\u3002",
@@ -13453,6 +13509,7 @@ body.mobile #touch-attack { display: block; }
       document.getElementById("set-bgm")?.addEventListener("change", (e) => this.handlers.onBgm(e.target.checked));
       document.getElementById("set-talents")?.addEventListener("change", (e) => this.handlers.onTalents(e.target.checked));
       document.getElementById("set-auto-attack")?.addEventListener("change", (e) => this.handlers.onAutoAttack(e.target.checked));
+      document.getElementById("set-ranges")?.addEventListener("change", (e) => this.handlers.onTowerRanges(e.target.checked));
       $("keybind-reset").addEventListener("click", () => {
         resetKeymap();
         this.renderKeybinds();
@@ -13906,15 +13963,13 @@ body.mobile #touch-attack { display: block; }
       const shopIcon = document.querySelector("#btn-shop .icon");
       if (shopIcon) shopIcon.innerHTML = iconSvg("bag", 15);
     }
+    setTowerRanges(on) {
+      const cb = document.getElementById("set-ranges");
+      if (cb) cb.checked = on;
+    }
     setAutoAttack(on) {
       const cb = document.getElementById("set-auto-attack");
       if (cb) cb.checked = on;
-      const btn = document.getElementById("touch-auto");
-      if (btn) {
-        btn.textContent = on ? "\u81EA\u52A8" : "\u624B\u52A8";
-        btn.classList.toggle("active", on);
-        btn.setAttribute("aria-pressed", String(on));
-      }
     }
     updateHud(w) {
       const p = playerOf(w);
@@ -14527,7 +14582,13 @@ body.mobile #touch-attack { display: block; }
   var tutorial = null;
   var camera = createCamera();
   var zoomLevel = isTouchDevice ? 1.15 : 1.28;
-  var touchTowerRanges = isTouchDevice;
+  var touchTowerRanges = (() => {
+    try {
+      return localStorage.getItem("lx-tower-ranges") !== "0";
+    } catch {
+      return isTouchDevice;
+    }
+  })();
   var touchItemCursor = 0;
   var cssW = window.innerWidth;
   var cssH = window.innerHeight;
@@ -14900,6 +14961,7 @@ body.mobile #touch-attack { display: block; }
       }
     },
     onAutoAttack: (on) => setAutoAttack(on),
+    onTowerRanges: (on) => setTowerRanges(on),
     onUseItem: (slot) => {
       if (!world || paused) return;
       if (onlineQueue({ type: "item", slot }) || roomQueue({ type: "item", slot })) return;
@@ -14907,6 +14969,8 @@ body.mobile #touch-attack { display: block; }
       if (p) useItem(world, p, slot);
     }
   });
+  ui.setAutoAttack(autoAttackEnabled);
+  ui.setTowerRanges(touchTowerRanges);
   function toggleShop(force) {
     if (!world || world.state !== "playing") return;
     const next = force ?? !shopOpen;
@@ -15038,11 +15102,12 @@ body.mobile #touch-attack { display: block; }
       ui.setHero(p);
     }
     ui.setAutoAttack(autoAttackEnabled);
+    ui.setTowerRanges(touchTowerRanges);
     setBgm(story?.id === "tutorial" ? "tutorial" : story?.id === "duel" ? "battle" : story ? "story" : "battle");
     if (story) ui.announce(story.intro);
     speed = Number(params.get("speed")) || 1;
     if (isTouchDevice) window.setTimeout(() => {
-      if (world && !paused) ui.toast("\u5DE6\u4E0B\u6447\u6746\u79FB\u52A8 \xB7 \u53F3\u4E0B\u6280\u80FD\u81EA\u52A8\u7784\u51C6 \xB7 \u836F/\u56DE\u57CE/\u5546\u5E97\u5728\u6280\u80FD\u4E0A\u65B9");
+      if (world && !paused) ui.toast("\u5DE6\u4E0B\u6447\u6746\u79FB\u52A8 \xB7 \u53F3\u4E0B\u666E\u653B/\u6280\u80FD \xB7 \u836F/\u56DE\u57CE/\u5546\u5E97\u5728\u6280\u80FD\u4E0A\u65B9");
     }, 700);
     if (params.get("autoplay") === "1" || selftestActive) {
       for (const u of world.units) if (u.kind === "hero") {
@@ -16840,7 +16905,7 @@ body.mobile #touch-attack { display: block; }
     };
     add2("joystick", document.getElementById("joystick"));
     for (const slot of ["q", "e", "r", "t"]) add2(`skill-${slot}`, document.querySelector(`.tskill[data-slot="${slot}"]`));
-    for (const id of ["touch-pause", "touch-shop", "touch-auto", "touch-ranges", "touch-recall", "touch-item", "touch-attack"]) add2(id, document.getElementById(id));
+    for (const id of ["touch-pause", "touch-shop", "touch-recall", "touch-item", "touch-attack"]) add2(id, document.getElementById(id));
     return out;
   }
   function readTouchLayout() {
@@ -17076,6 +17141,14 @@ body.mobile #touch-attack { display: block; }
     if (open) ui.showBoard(false);
     else ui.showBoard(true, world);
   }
+  function setTowerRanges(on) {
+    touchTowerRanges = on;
+    try {
+      localStorage.setItem("lx-tower-ranges", on ? "1" : "0");
+    } catch {
+    }
+    ui.setTowerRanges(on);
+  }
   function setAutoAttack(on) {
     autoAttackEnabled = on;
     try {
@@ -17195,13 +17268,6 @@ body.mobile #touch-attack { display: block; }
       if (shopOpen) toggleShop(false);
       else if (!paused) toggleShop(true);
     });
-    onTap("touch-ranges", () => {
-      touchTowerRanges = !touchTowerRanges;
-      const btn = document.getElementById("touch-ranges");
-      btn?.classList.toggle("active", touchTowerRanges);
-      btn?.setAttribute("aria-pressed", String(touchTowerRanges));
-      ui.toast(touchTowerRanges ? "\u663E\u793A\u5168\u90E8\u5854\u8303\u56F4" : "\u53EA\u663E\u793A\u9644\u8FD1\u5854\u8303\u56F4");
-    });
     onTap("touch-recall", () => {
       if (!world || paused) return;
       if (onlineQueue({ type: "recall" }) || roomQueue({ type: "recall" })) return;
@@ -17210,7 +17276,6 @@ body.mobile #touch-attack { display: block; }
     onTap("touch-item", () => {
       useMobileItem();
     });
-    onTap("touch-auto", () => setAutoAttack(!autoAttackEnabled));
     onTap("touch-attack", () => doManualAttack());
     document.getElementById("clock")?.addEventListener("pointerdown", (e) => {
       if (!isTouchDevice || layoutEditing) return;
