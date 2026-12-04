@@ -2765,6 +2765,19 @@ body.mobile.landscape #touch-actions { bottom: calc(env(safe-area-inset-bottom, 
   body.mobile #touch-actions { bottom: calc(env(safe-area-inset-bottom, 0px) + 205px); }
 }
 
+
+/* 四个技能围成圆弧，普攻在圆心右下 */
+body.mobile #touch-skills .tskill[data-slot="q"] { right: 15px; bottom: 135px; }
+body.mobile #touch-skills .tskill[data-slot="e"] { right: 75px; bottom: 119px; }
+body.mobile #touch-skills .tskill[data-slot="r"] { right: 119px; bottom: 75px; }
+body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
+@media (max-width: 380px) {
+  body.mobile #touch-skills .tskill[data-slot="q"] { right: 10px; bottom: 110px; }
+  body.mobile #touch-skills .tskill[data-slot="e"] { right: 60px; bottom: 97px; }
+  body.mobile #touch-skills .tskill[data-slot="r"] { right: 97px; bottom: 60px; }
+  body.mobile #touch-skills .tskill[data-slot="t"] { right: 110px; bottom: 10px; }
+}
+
 </style>
 </head>
 <body>
@@ -2933,7 +2946,7 @@ body.mobile.landscape #touch-actions { bottom: calc(env(safe-area-inset-bottom, 
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.3.1</div>
+          <div class="title-ver">v1.3.2</div>
         </div>
       </div>
     </div>
@@ -3258,7 +3271,7 @@ body.mobile.landscape #touch-actions { bottom: calc(env(safe-area-inset-bottom, 
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.3.1</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.3.2</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -12626,14 +12639,24 @@ body.mobile.landscape #touch-actions { bottom: calc(env(safe-area-inset-bottom, 
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.3.1";
+  var CURRENT_VERSION = "1.3.2";
   var CHANGELOG = [
+    {
+      version: "1.3.2",
+      date: "2026.12.04",
+      title: "\u6280\u80FD\u5706\u5F27\u6392\u5217",
+      tags: ["\u79FB\u52A8\u7AEF", "\u64CD\u4F5C"],
+      items: [
+        "\u56DB\u4E2A\u6280\u80FD\u56F4\u7ED5\u666E\u653B\u6539\u4E3A\u5706\u5F27\u6392\u5217\uFF0C\u4E0D\u518D\u6324\u6210\u65B9\u9635\u3002",
+        "\u666E\u653B\u4FDD\u6301\u5728\u53F3\u4E0B\u89D2\uFF0C\u6280\u80FD\u4ECE\u5DE6\u5230\u4E0A\u4F9D\u6B21\u5C55\u5F00\u3002",
+        "\u624B\u673A\u64CD\u4F5C\u680F\u4ECD\u53EA\u4FDD\u7559\u6682\u505C\u3001\u5546\u5E97\u3001\u56DE\u57CE\u3001\u836F\u3002"
+      ]
+    },
     {
       version: "1.3.1",
       date: "2026.12.04",
       title: "\u79FB\u52A8\u7AEF\u6309\u952E\u91CD\u6392",
       tags: ["\u79FB\u52A8\u7AEF", "\u64CD\u4F5C"],
-      latest: true,
       items: [
         "\u666E\u653B\u952E\u79FB\u5230\u53F3\u4E0B\u89D2\uFF0C\u56DB\u4E2A\u6280\u80FD\u56F4\u7ED5\u666E\u653B\u5E03\u7F6E\u3002",
         "\u624B\u673A\u64CD\u4F5C\u680F\u53EA\u4FDD\u7559\u6682\u505C\u3001\u5546\u5E97\u3001\u56DE\u57CE\u3001\u836F\uFF0C\u5E76\u6574\u4F53\u4E0A\u79FB\u3002",
