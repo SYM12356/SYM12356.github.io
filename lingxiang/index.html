@@ -2815,8 +2815,6 @@ body.mobile .ui-mode-icon::after {
           </div>
         </section>
 
-        <div id="title-daily" class="title-daily hidden"></div>
-
         <div class="title-bottom">
           <div class="title-tools">
             <button id="btn-settings" class="title-tool">设置</button>
@@ -2825,7 +2823,7 @@ body.mobile .ui-mode-icon::after {
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.2.8</div>
+          <div class="title-ver">v1.2.9</div>
         </div>
       </div>
     </div>
@@ -3095,10 +3093,6 @@ body.mobile .ui-mode-icon::after {
       <label class="toggle"><input id="set-talents" type="checkbox" /> 局内天赋 <span class="tiny">3/6/9 级三选一 / 默认关闭</span></label>
       <label class="volume">音量 <input id="set-volume" type="range" min="0" max="100" value="60" /></label>
       <label class="volume">镜头 <input id="set-zoom" type="range" min="100" max="160" value="128" /> <span id="set-zoom-val" class="tiny">1.28x</span></label>
-      <div class="settings-actions">
-        <button id="btn-settings-changelog" class="btn">更新日志</button>
-        <button id="btn-settings-help" class="btn ghost">帮助</button>
-      </div>
       <div class="settings-section">
         <div class="settings-section-head">PC 键位 <button id="keybind-reset" class="settings-link">恢复默认</button></div>
         <div id="keybind-list" class="keybind-list"></div>
@@ -3152,7 +3146,7 @@ body.mobile .ui-mode-icon::after {
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.8</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.2.9</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -12498,14 +12492,25 @@ body.mobile .ui-mode-icon::after {
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.2.8";
+  var CURRENT_VERSION = "1.2.9";
   var CHANGELOG = [
+    {
+      version: "1.2.9",
+      date: "2026.12.04",
+      title: "\u6807\u9898\u9875\u6574\u7406",
+      tags: ["\u754C\u9762", "\u6574\u7406"],
+      latest: true,
+      items: [
+        "\u79FB\u9664\u6807\u9898\u9875\u7684\u6BCF\u65E5\u6311\u6218\u5757\uFF0C\u6807\u9898\u9875\u6062\u590D\u5E72\u51C0\u3002",
+        "\u6807\u9898\u9875\u300C\u5E2E\u52A9\u300D\u73B0\u5728\u53EF\u4EE5\u76F4\u63A5\u6253\u5F00\u6218\u573A\u6307\u5357\u3002",
+        "\u5220\u9664\u8BBE\u7F6E\u91CC\u91CD\u590D\u7684\u300C\u5E2E\u52A9\u300D\u548C\u300C\u66F4\u65B0\u65E5\u5FD7\u300D\u6309\u94AE\uFF1B\u6218\u573A\u6307\u5357\u4ECE\u6807\u9898\u9875\u8FDB\u5165\uFF0C\u66F4\u65B0\u65E5\u5FD7\u4FDD\u7559\u6807\u9898\u9875\u5165\u53E3\u3002"
+      ]
+    },
     {
       version: "1.2.8",
       date: "2026.12.04",
       title: "\u5F00\u5C40\u524D\u786E\u8BA4\u9009\u4EBA",
       tags: ["\u8054\u673A", "\u4FEE\u590D"],
-      latest: true,
       items: [
         "1v1 \u623F\u4E3B\u5FC5\u987B\u7B49\u5BF9\u624B\u9009\u597D\u82F1\u96C4\u540E\u624D\u80FD\u70B9\u5F00\u59CB\u3002",
         "3v3 \u623F\u4E3B\u5FC5\u987B\u7B49\u6240\u6709\u771F\u4EBA\u73A9\u5BB6\u9009\u597D\u82F1\u96C4\u540E\u624D\u80FD\u5F00\u59CB\u3002",
@@ -13325,6 +13330,7 @@ body.mobile .ui-mode-icon::after {
       });
       $("btn-settings").addEventListener("click", () => this.showSettings(true));
       $("btn-changelog").addEventListener("click", () => this.showChangelog(true));
+      $("btn-help").addEventListener("click", () => this.showHowTo(true));
       $("btn-history").addEventListener("click", () => this.showHistory());
       $("btn-history-close").addEventListener("click", () => $("modal-history").classList.add("hidden"));
       $("btn-board-close").addEventListener("click", () => this.showBoard(false));
@@ -13348,14 +13354,6 @@ body.mobile .ui-mode-icon::after {
         this.renderKeybinds();
         this.syncKeyLabels();
         this.toast("PC \u952E\u4F4D\u5DF2\u6062\u590D\u9ED8\u8BA4");
-      });
-      $("btn-settings-help").addEventListener("click", () => {
-        this.showSettings(false);
-        this.showHowTo(true);
-      });
-      $("btn-settings-changelog").addEventListener("click", () => {
-        this.showSettings(false);
-        this.showChangelog(true);
       });
       document.querySelectorAll(".side-card").forEach((el) => {
         el.addEventListener("click", () => {
@@ -13550,7 +13548,6 @@ body.mobile .ui-mode-icon::after {
       $("screen-title").classList.add("entered");
       document.getElementById("btn-enter")?.classList.add("hidden");
       $("title-menu").classList.remove("hidden");
-      this.renderDaily();
     }
     showSide(teamSize = 3) {
       this.hideAll();
@@ -14196,19 +14193,6 @@ body.mobile .ui-mode-icon::after {
       $("result-stats").innerHTML = stats2.map(([k, v]) => `<div class="rs-item"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
       this.renderProgressSummary(summary);
       $("screen-result").classList.remove("hidden");
-    }
-    renderDaily() {
-      const el = document.getElementById("title-daily");
-      if (!el) return;
-      const p = loadProgress();
-      const d = ensureDaily(p);
-      const done = d.items.filter((i) => i.done).length;
-      el.innerHTML = `
-      <div class="daily-head"><span>\u6BCF\u65E5\u6311\u6218</span><em>${done} / ${d.items.length}</em></div>
-      <div class="daily-list">
-        ${d.items.map((i) => `<div class="daily-row ${i.done ? "done" : ""}"><span>${i.title}</span><b>${Math.min(i.progress, i.target)} / ${i.target}</b></div>`).join("")}
-      </div>`;
-      el.classList.remove("hidden");
     }
     renderProgressSummary(summary) {
       const el = document.getElementById("result-progress");
