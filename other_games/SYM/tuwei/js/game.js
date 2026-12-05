@@ -93,6 +93,12 @@ window.game = (function(){
     var open=document.querySelector('.screen:not(.hidden)');
     if(open&&['screen-menu','screen-loading','screen-pause'].indexOf(open.id)<0){
       if(open.id==='screen-inventory'){hide('screen-inventory');resumeFromPanel();return;}
+      if(open.id==='screen-map'){hide('screen-map');resumeFromPanel();return;}
+      if(open.id==='screen-skills'){
+        hide('screen-skills');
+        G.state=window._skillsFrom==='stash'?'panel':'menu';
+        return;
+      }
       if(open.id==='screen-settings'){
         hide('screen-settings');
         if(window._settingsFrom==='pause'){show('screen-pause');G.state='paused';}
@@ -111,6 +117,8 @@ window.game = (function(){
     $('btn-start').onclick=function(){Audio2.init();Audio2.resume();openStash();};
     $('btn-explore').onclick=function(){Audio2.init();Audio2.resume();startRaid(true);};
     $('btn-stash-menu').onclick=function(){Audio2.init();openStash();};
+    $('btn-skills-menu').onclick=function(){openSkills('menu');};
+    $('btn-skills-stash').onclick=function(){openSkills('stash');};
     $('btn-help').onclick=function(){show('screen-help');};
     $('btn-settings').onclick=function(){openSettings('menu');};
     $('btn-go-deploy').onclick=function(){startRaid();};
@@ -138,6 +146,11 @@ window.game = (function(){
         var which=b.getAttribute('data-close');
         hide('screen-'+which);
         if(which==='inventory'){resumeFromPanel();return;}
+        if(which==='map'){resumeFromPanel();return;}
+        if(which==='skills'){
+          if(window._skillsFrom==='stash')G.state='panel';else G.state='menu';
+          return;
+        }
         if(which==='settings'){
           if(window._settingsFrom==='pause'){show('screen-pause');G.state='paused';}
           else backToMenu();
@@ -181,7 +194,15 @@ window.game = (function(){
     document.addEventListener('keydown',function(e){
       if(e.code==='Escape'){closeTopPanel();}
       if(e.code==='Tab'&&G.state==='playing'){e.preventDefault();openInventory();}
-      if(e.code==='KeyM'&&G.state==='playing'){toastCompass();}
+      if(e.code==='KeyM'){
+        if(G.state==='playing')openMap();
+        else if(G.state==='panel'&&!$('screen-map').classList.contains('hidden'))closeMap();
+      }
+    });
+
+    // 指针锁丢失后，点画面重新锁定（地图/面板关闭后键鼠可继续操作）
+    canvas.addEventListener('click',function(){
+      if(G.state==='playing'&&!G.touchMode&&!Input.isLocked())Input.requestLock(canvas);
     });
 
     // 切后台自动暂停，避免手机锁屏/切应用时被打死
@@ -193,6 +214,26 @@ window.game = (function(){
   function openSettings(from){
     window._settingsFrom=from;show('screen-settings');
     if(G.state==='menu')G.state='panel';
+  }
+
+  function openMap(){
+    if(G.state!=='playing')return;
+    G.state='panel';Input.setEnabled(false);Input.exitLock();Input.resetTouch();
+    hide('mobile-controls');
+    TacticalMap.render($('map-canvas'),API);
+    var pp=Player.p;
+    var near=Extraction.nearest(pp.pos.x,pp.pos.z,G);
+    $('map-note').textContent=near.ex?('最近撤离点：'+near.ex.name+' '+Math.round(near.dist)+' m'):'暂无可用撤离点';
+    show('screen-map');
+  }
+  function closeMap(){
+    hide('screen-map');
+    if(G.state==='panel')resumeFromPanel();
+  }
+  function openSkills(from){
+    window._skillsFrom=from||'menu';
+    UI.renderSkills();
+    show('screen-skills');
   }
 
   function openStash(){hide('screen-menu');show('screen-stash');UI.renderStash();G.state='panel';}
@@ -774,7 +815,7 @@ window.game = (function(){
     mbtn('btn-inventory',function(){openInventory();});
     mbtn('btn-med',function(){Player.useMed(API);});
     mbtn('btn-signal',function(){trySignal();});
-    mbtn('btn-view',function(){Player.toggleView();});
+    mbtn('btn-map',function(){openMap();});
     mbtn('btn-weapon',function(){
       var p=Player.p;
       if(!p.weapons||p.weapons.length<2){Toast.show('只有一把武器，去仓库配置副武器','bad');return;}
@@ -786,7 +827,7 @@ window.game = (function(){
   function _debug(){
     return {
       startRaid:startRaid,endRaid:endRaid,pause:pause,resume:resume,openInventory:openInventory,
-      trySignal:trySignal,closeTopPanel:closeTopPanel,
+      trySignal:trySignal,closeTopPanel:closeTopPanel,openMap:openMap,openSkills:openSkills,
       getState:function(){return G.state;},
       getGame:function(){return G;},
       teleport:function(x,z){Player.p.pos.x=x;Player.p.pos.z=z;},

@@ -12,6 +12,7 @@ var World = (function(){
   var quality='medium';
   var buildingGroup;
   var sunLight=null,canvasEl=null;
+  var zoneRooms={}, zoneEntrances={};
 
   function viewWidth(){return (canvasEl&&canvasEl.clientWidth)||window.innerWidth||1;}
   function viewHeight(){return (canvasEl&&canvasEl.clientHeight)||window.innerHeight||1;}
@@ -257,22 +258,48 @@ var World = (function(){
   function buildGround(){
     var g=new THREE.Mesh(new THREE.PlaneGeometry(260,260),MAT.ground);
     g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
-    // 主干道
-    var roadMat=MAT.asphalt;
-    var road1=new THREE.Mesh(new THREE.PlaneGeometry(16,220),roadMat);road1.rotation.x=-Math.PI/2;road1.position.set(0,0.02,0);road1.receiveShadow=true;scene.add(road1);
-    var road2=new THREE.Mesh(new THREE.PlaneGeometry(220,14),roadMat);road2.rotation.x=-Math.PI/2;road2.position.set(0,0.02,10);road2.receiveShadow=true;scene.add(road2);
-    // 黄色虚线（几何体，避免贴图污染）
+    // 道路网（数据驱动）
+    DATA.MAP.roads.forEach(function(r){
+      var mat=r.main?MAT.asphalt:MAT.roadPlain;
+      var road=new THREE.Mesh(new THREE.PlaneGeometry(r.w,r.d),mat);
+      road.rotation.x=-Math.PI/2;road.position.set(r.x,0.02,r.z);road.receiveShadow=true;scene.add(road);
+      if(r.main){
+        // 人行道：主路两侧各 2m
+        var swMat=MAT.roadPlain;
+        if(r.w<r.d){
+          [-1,1].forEach(function(s){
+            var sw=new THREE.Mesh(new THREE.PlaneGeometry(2,r.d),swMat);
+            sw.rotation.x=-Math.PI/2;sw.position.set(r.x+s*(r.w/2+1),0.024,r.z);sw.receiveShadow=true;scene.add(sw);
+          });
+        }else{
+          [-1,1].forEach(function(s){
+            var sw=new THREE.Mesh(new THREE.PlaneGeometry(r.w,2),swMat);
+            sw.rotation.x=-Math.PI/2;sw.position.set(r.x,0.024,r.z+s*(r.d/2+1));sw.receiveShadow=true;scene.add(sw);
+          });
+        }
+      }
+    });
+    // 黄色中线虚线（南北主路 + 东西主路）
     var lineMat=new THREE.MeshBasicMaterial({color:0xb99a46});
-    var dashGeo=new THREE.PlaneGeometry(0.28,6);
+    var dashNS=new THREE.PlaneGeometry(0.28,6);
     for(var d=-104;d<104;d+=12){
-      var dash=new THREE.Mesh(dashGeo,lineMat);
-      dash.rotation.x=-Math.PI/2;dash.position.set(0,0.035,d);scene.add(dash);
+      var dash=new THREE.Mesh(dashNS,lineMat);
+      dash.rotation.x=-Math.PI/2;dash.position.set(0,0.04,d);scene.add(dash);
     }
-    // 广场铺装
-    var plaza=new THREE.Mesh(new THREE.PlaneGeometry(36,36),MAT.concrete);plaza.rotation.x=-Math.PI/2;plaza.position.set(0,0.03,-5);plaza.receiveShadow=true;scene.add(plaza);
-    // 草坪
-    var lawn=new THREE.Mesh(new THREE.PlaneGeometry(30,24),MAT.green);lawn.rotation.x=-Math.PI/2;lawn.position.set(70,0.02,55);lawn.receiveShadow=true;scene.add(lawn);
-    // 人行道（建筑周边）
+    var dashEW=new THREE.PlaneGeometry(6,0.28);
+    for(var e=-104;e<104;e+=12){
+      var dash2=new THREE.Mesh(dashEW,lineMat);
+      dash2.rotation.x=-Math.PI/2;dash2.position.set(e,0.04,0);scene.add(dash2);
+    }
+    // 广场铺装 + 草坪
+    DATA.MAP.zones.forEach(function(z){
+      if(z.type!=='open')return;
+      var plaza=new THREE.Mesh(new THREE.PlaneGeometry(z.w,z.d),MAT.concrete);
+      plaza.rotation.x=-Math.PI/2;plaza.position.set(z.x,0.03,z.z);plaza.receiveShadow=true;scene.add(plaza);
+    });
+    var lawn=new THREE.Mesh(new THREE.PlaneGeometry(30,24),MAT.green);
+    lawn.rotation.x=-Math.PI/2;lawn.position.set(78,0.021,45);lawn.receiveShadow=true;scene.add(lawn);
+    // 建筑周边铺装
     DATA.MAP.zones.forEach(function(z){
       if(z.type==='open')return;
       var path=new THREE.Mesh(new THREE.PlaneGeometry(z.w+5,z.d+5),MAT.roadPlain);
@@ -280,32 +307,68 @@ var World = (function(){
       var inner=new THREE.Mesh(new THREE.PlaneGeometry(z.w,z.d),MAT.concrete);
       inner.rotation.x=-Math.PI/2;inner.position.set(z.x,0.018,z.z);inner.receiveShadow=true;scene.add(inner);
     });
-    // 地面细节：落叶、碎石、裂缝
+    // 斑马线（广场四周）
+    var zebraMat=new THREE.MeshBasicMaterial({color:0xcfd3c8});
+    [[-24,0,'v'],[24,0,'v'],[0,-22,'h'],[0,22,'h']].forEach(function(p){
+      for(var i=-2;i<=2;i++){
+        var stripe=new THREE.Mesh(p[2]==='v'?new THREE.PlaneGeometry(1.1,0.6):new THREE.PlaneGeometry(0.6,1.1),zebraMat);
+        stripe.rotation.x=-Math.PI/2;
+        stripe.position.set(p[0]+(p[2]==='v'?0:i*1.5),0.045,p[1]+(p[2]==='v'?i*1.5:0));
+        scene.add(stripe);
+      }
+    });
+    // 地面细节：落叶、碎石
     var rng=mulberry(31415);
     var detailGeo=new THREE.PlaneGeometry(0.5,0.35);
     var leafMats=[new THREE.MeshStandardMaterial({color:0x6b5a35,roughness:1,side:THREE.DoubleSide}),
                   new THREE.MeshStandardMaterial({color:0x7a4030,roughness:1,side:THREE.DoubleSide}),
                   new THREE.MeshStandardMaterial({color:0x4a5238,roughness:1,side:THREE.DoubleSide})];
-    var detailCount=quality==='low'?80:quality==='medium'?160:260;
-    for(var i=0;i<detailCount;i++){
+    var detailCount=quality==='low'?70:quality==='medium'?140:230;
+    for(var n=0;n<detailCount;n++){
       var x=(rng()-0.5)*200,z=(rng()-0.5)*200;
       var leaf=new THREE.Mesh(detailGeo,leafMats[Math.floor(rng()*leafMats.length)]);
       leaf.rotation.x=-Math.PI/2;leaf.rotation.z=rng()*Math.PI;
-      leaf.position.set(x,0.04,z);leaf.scale.setScalar(0.5+rng());scene.add(leaf);
+      leaf.position.set(x,0.05,z);leaf.scale.setScalar(0.5+rng());scene.add(leaf);
     }
   }
 
   // ---------- 围墙 ----------
   function buildPerimeter(){
     var s=110,t=2,h=6;
-    addWall(-s,0,0,t,s*2,h,MAT.brick); // 西
-    addWall(s,0,0,t,s*2,h,MAT.brick);  // 东
-    addWall(0,-s,s*2,t,h,MAT.brick);   // 北
-    addWall(0,s,s*2,t,h,MAT.brick);    // 南
-    // 校门柱
-    [[-98,-10],[98,0]].forEach(function(p){
-      var p1=new THREE.Mesh(new THREE.BoxGeometry(3,8,3),MAT.concrete);
-      p1.position.set(p[0],4,p[1]);p1.castShadow=true;scene.add(p1);
+    // 东西墙在校门处留 20m 缺口，南北墙完整
+    [[-1,-60,100],[-1,60,100],[1,-60,100],[1,60,100]].forEach(function(seg){
+      addWall(seg[0]*s,seg[1],t,seg[2],h,MAT.brick); // 东西墙分段
+    });
+    addWall(0,-s,s*2,t,h,MAT.brick); // 北
+    addWall(0,s,s*2,t,h,MAT.brick);  // 南
+    // 校门：门柱 + 门楣 + 敞开的门扇
+    DATA.MAP.gates.forEach(function(g){
+      var side=g.side==='east'?1:-1;
+      var gx=side*s;
+      [-1,1].forEach(function(k){
+        var pz=k*g.w/2;
+        var pillar=new THREE.Mesh(new THREE.BoxGeometry(3,9,3),MAT.concrete);
+        pillar.position.set(gx,4.5,pz);pillar.castShadow=true;scene.add(pillar);
+        addCollider(gx,pz,3,3,0,9);
+        var cap=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.4,3.6),MAT.stripe);
+        cap.position.set(gx,9.1,pz);scene.add(cap);
+      });
+      var beam=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.0,g.w+2),MAT.metal);
+      beam.position.set(gx,8.3,0);beam.castShadow=true;scene.add(beam);
+      // 敞开的门扇（斜向外侧）
+      [-1,1].forEach(function(k){
+        var leaf=new THREE.Mesh(new THREE.BoxGeometry(0.25,4.2,g.w/2-1),MAT.metal);
+        leaf.position.set(gx-side*1.2,2.2,k*(g.w/2-1)/1.6);
+        leaf.rotation.y=side*k*0.9;
+        leaf.castShadow=true;scene.add(leaf);
+      });
+      // 门牌
+      var sign=new THREE.Mesh(new THREE.PlaneGeometry(6,1.2),new THREE.MeshBasicMaterial({map:makeSignTexture(g.name),transparent:true}));
+      sign.position.set(gx-side*1.4,7.0,0);sign.rotation.y=side>0?-Math.PI/2:Math.PI/2;scene.add(sign);
+      // 门卫岗亭
+      var booth=new THREE.Mesh(new THREE.BoxGeometry(4,3,4),MAT.metal);
+      booth.position.set(gx-side*8,1.5,-g.w/2-4);booth.castShadow=true;scene.add(booth);
+      addCollider(gx-side*8,-g.w/2-4,4,4,0,3);
     });
   }
 
@@ -313,8 +376,8 @@ var World = (function(){
   function buildSpawnArea(){
     var sx=DATA.MAP.spawn.x, sz=DATA.MAP.spawn.z; // (-88, 88)
     var sb=MAT.sandbag||MAT.concrete;
-    // 北侧矮掩体（防来自地图内部的火力），留出东侧缺口
-    addWall(sx,sz-9,12,1.4,1.25,sb);
+    // 北侧矮掩体（防来自地图内部的火力），中间留出通往主路的缺口
+    addWall(sx-8,sz-9,8,1.4,1.25,sb);
     // 东侧矮掩体（L 形），北侧留缺口便于出击
     addWall(sx+9,sz-2,1.4,10,1.25,sb);
     // 角落沙袋堆
@@ -323,8 +386,8 @@ var World = (function(){
       b.position.set(p[0],0.5,p[1]);b.castShadow=true;b.receiveShadow=true;buildingGroup.add(b);
       addCollider(p[0],p[1],2.4,1.4,0,1.0);
     });
-    // 补给木箱
-    [[sx-3,sz+2],[sx+2,sz+5]].forEach(function(p){
+    // 补给木箱（避开出生点向北的通道）
+    [[sx-7,sz+2],[sx+7,sz+5]].forEach(function(p){
       var c=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.2,1.4),MAT.crate);
       c.position.set(p[0],0.6,p[1]);c.castShadow=true;buildingGroup.add(c);
       addCollider(p[0],p[1],1.4,1.4,0,1.2);
@@ -352,117 +415,220 @@ var World = (function(){
   function addCollider(x,z,w,d,minY,maxY){
     colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,minY:minY||0,maxY:maxY||3});
   }
+  // 位置是否空旷（不与建筑/道具重叠），用于掉落点、掩体、敌人刷新
+  function isFree(x,z,r){
+    r=r||0.6;
+    if(x<-106||x>106||z<-106||z>106)return false;
+    for(var i=0;i<colliders.length;i++){
+      var c=colliders[i];
+      if(c.maxY<=0.35)continue;
+      var cx=U.clamp(x,c.minX,c.maxX),cz=U.clamp(z,c.minZ,c.maxZ);
+      var dx=x-cx,dz=z-cz;
+      if(dx*dx+dz*dz<r*r)return false;
+    }
+    return true;
+  }
+  function findFree(x,z,r,tries){
+    tries=tries||16;
+    if(isFree(x,z,r))return {x:x,z:z};
+    for(var i=0;i<tries;i++){
+      var a=Math.random()*Math.PI*2,d=2+Math.random()*6;
+      var nx=x+Math.cos(a)*d,nz=z+Math.sin(a)*d;
+      if(isFree(nx,nz,r))return {x:nx,z:nz};
+    }
+    return null;
+  }
 
   // ---------- 建筑生成 ----------
   function buildZones(){
     DATA.MAP.zones.forEach(function(z){
-      if(z.type==='open'){buildOpenZone(z);return;}
-      buildBuilding(z);
+      if(z.type==='open')buildOpenZone(z);
+      else if(z.id==='gym')buildGym();
+      else buildBuilding(z);
     });
-    // 体育馆独立处理（屋顶撤离）
-    buildGym();
+  }
+
+  function localToWorld(z,u,v,side){
+    if(side==='north')return {x:z.x+u,z:z.z+v};
+    if(side==='east')return {x:z.x-v,z:z.z+u};
+    if(side==='west')return {x:z.x+v,z:z.z+u};
+    return {x:z.x+u,z:z.z-v}; // south：+v 朝建筑内部（-z）
+  }
+  function localDims(side,w,d){
+    return (side==='east'||side==='west')?{w:d,d:w}:{w:w,d:d};
+  }
+  function addLocalWall(z,u,v,w,d,h,side,mat,y){
+    var p=localToWorld(z,u,v,side);
+    var dd=localDims(side,w,d);
+    return addWall(p.x,p.z,dd.w,dd.d,h,mat,y);
+  }
+  function makeSignTexture(text,sub){
+    var c=document.createElement('canvas');c.width=512;c.height=128;
+    var ctx=c.getContext('2d');
+    ctx.fillStyle='rgba(12,16,13,.92)';ctx.fillRect(0,0,512,128);
+    ctx.strokeStyle='#8a6b28';ctx.lineWidth=4;ctx.strokeRect(4,4,504,120);
+    ctx.fillStyle='#c8a24a';ctx.font='bold 54px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(text,256,sub?50:64);
+    if(sub){
+      ctx.fillStyle='#8b9588';ctx.font='22px "Menlo",monospace';
+      ctx.fillText(sub,256,96);
+    }
+    var tex=new THREE.CanvasTexture(c);tex.anisotropy=4;
+    return tex;
   }
 
   function buildBuilding(z){
-    var hw=z.w/2,hd=z.d/2;
-    var floors=z.id==='teach'?3:(z.id==='admin'?2:1);
-    var fh=4.2;
-    // 地板基座
-    var base=new THREE.Mesh(new THREE.BoxGeometry(z.w,0.6,z.d),MAT.concrete);
-    base.position.set(z.x,0.3,z.z);base.receiveShadow=true;buildingGroup.add(base);
-    for(var f=0;f<floors;f++){
-      var y=f*fh;
-      // 外墙（正确尺寸；南墙留 4m 门洞可进入）
-      addWall(z.x,z.z-hd,z.w,0.6,fh,MAT.wall,y);      // 北墙：整幅
-      var segW=(z.w-4)/2;
-      addWall(z.x-2-segW/2,z.z+hd,segW,0.6,fh,MAT.wall,y); // 南墙左段
-      addWall(z.x+2+segW/2,z.z+hd,segW,0.6,fh,MAT.wall,y); // 南墙右段
-      addWall(z.x-hw,z.z,0.6,z.d,fh,MAT.wall,y);      // 西墙：整幅
-      addWall(z.x+hw,z.z,0.6,z.d,fh,MAT.wall,y);      // 东墙：整幅
-      // 添加门窗（视觉）
-      addWindows(z,y,fh);
-      // 内部隔墙（迷宫感）
-      addInteriorWalls(z,y,fh,f);
-      // 楼板
-      if(f<floors-1){
-        var slab=new THREE.Mesh(new THREE.BoxGeometry(z.w,0.3,z.d),MAT.concrete);
-        slab.position.set(z.x,y+fh,z.z);slab.receiveShadow=true;buildingGroup.add(slab);
-        // 楼梯
-        buildStairs(z,y,fh);
-      }
-    }
-    // 屋顶
+    var side=z.entrance||'south';
+    var h=z.h||5.5;
+    // 局部坐标：u 沿正面宽度，v 朝建筑内部。东西朝向时宽深互换
+    var rotated=(side==='east'||side==='west');
+    var LW=rotated?z.d:z.w, LD=rotated?z.w:z.d;
+    var hwL=LW/2, hdL=LD/2;
+    // 基座
+    var base=new THREE.Mesh(new THREE.BoxGeometry(z.w,0.12,z.d),MAT.concrete);
+    base.position.set(z.x,0.06,z.z);base.receiveShadow=true;buildingGroup.add(base);
+    // 外墙：正面留 6m 门洞
+    var doorW=6,seg=(LW-doorW)/2;
+    addLocalWall(z,-(doorW/2+seg/2),-hdL,seg,0.6,h,side,MAT.wall);
+    addLocalWall(z,+(doorW/2+seg/2),-hdL,seg,0.6,h,side,MAT.wall);
+    addLocalWall(z,0,hdL,LW,0.6,h,side,MAT.wall);
+    addLocalWall(z,-hwL,0,0.6,LD,h,side,MAT.wall);
+    addLocalWall(z,hwL,0,0.6,LD,h,side,MAT.wall);
+    // 门楣
+    var lp=localToWorld(z,0,-hdL,side),ld=localDims(side,doorW,0.8);
+    var lintel=new THREE.Mesh(new THREE.BoxGeometry(ld.w,1.2,ld.d),MAT.wall);
+    lintel.position.set(lp.x,h-0.6,lp.z);buildingGroup.add(lintel);
+    // 房间 + 入口 + 窗
+    buildInterior(z,h,side,LW,LD);
+    addWindows(z,h,side);
+    addEntrance(z,side,h);
+    // 屋顶（世界尺寸）+ 女儿墙 + 空调
     var roof=new THREE.Mesh(new THREE.BoxGeometry(z.w+1,0.5,z.d+1),MAT.roof);
-    roof.position.set(z.x,floors*fh+0.25,z.z);roof.castShadow=true;roof.receiveShadow=true;buildingGroup.add(roof);
-    // 门洞（南侧开一个入口，通过移除碰撞简化为缺口视觉）
-    addEntrance(z);
-  }
-
-  function addWindows(z,y,fh){
+    roof.position.set(z.x,h+0.25,z.z);roof.castShadow=true;roof.receiveShadow=true;roof.userData.isRoof=true;buildingGroup.add(roof);
     var hw=z.w/2,hd=z.d/2;
-    var winCount=Math.max(2,Math.floor(z.w/8));
-    for(var i=1;i<winCount;i++){
-      var wx=z.x-hw+(z.w/winCount)*i;
-      var win=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.8),MAT.glass);
-      win.position.set(wx,y+2.4,z.z-hd+0.32);buildingGroup.add(win);
-      var win2=win.clone();win2.position.z=z.z+hd-0.32;win2.rotation.y=Math.PI;buildingGroup.add(win2);
+    [[0,-hd],[0,hd]].forEach(function(p){
+      var par=new THREE.Mesh(new THREE.BoxGeometry(z.w+1,0.8,0.4),MAT.concrete);
+      par.position.set(z.x+p[0],h+0.9,z.z+p[1]);buildingGroup.add(par);
+    });
+    [[-hw,0],[hw,0]].forEach(function(p){
+      var par=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.8,z.d+1),MAT.concrete);
+      par.position.set(z.x+p[0],h+0.9,z.z+p[1]);buildingGroup.add(par);
+    });
+    for(var k=0;k<2;k++){
+      var ac=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.1,1.1),MAT.metal);
+      ac.position.set(z.x+(k?1:-1)*(z.w/2-4),h+1.05,z.z+(k?-1:1)*(z.d/2-4));
+      ac.castShadow=true;buildingGroup.add(ac);
     }
   }
 
-  function addInteriorWalls(z,y,fh,floor){
-    var rng=mulberry(seedFrom(z.id)+floor*13);
-    var hw=z.w/2-3,hd=z.d/2-3;
-    var n=3+Math.floor(rng()*3);
-    for(var i=0;i<n;i++){
-      var wx=z.x+(rng()-0.5)*hw*1.6;
-      var wz=z.z+(rng()-0.5)*hd*1.6;
-      var horiz=rng()>0.5;
-      var len=6+rng()*8;
-      var w=horiz?len:0.5,d=horiz?0.5:len;
-      // 避免完全封死：留间隙，隔墙较短
-      addWall(wx,wz,w,d,fh*0.85,MAT.wall,y);
+  // 房间：中间走廊 + 两侧各两间房，门洞对齐房间中心
+  function buildInterior(z,h,side,LW,LD){
+    var hwL=LW/2,hdL=LD/2,C=4.2,gap=2.6;
+    var vFront=-hdL+0.6,vBack=hdL-0.6;
+    var v1=-LD/4,v2=LD/4;
+    [-1,1].forEach(function(sgn){
+      var u=sgn*C/2;
+      [[vFront,v1-gap/2],[v1+gap/2,v2-gap/2],[v2+gap/2,vBack]].forEach(function(seg){
+        var len=seg[1]-seg[0];
+        if(len>0.5)addLocalWall(z,u,(seg[0]+seg[1])/2,0.4,len,h,side,MAT.wall);
+      });
+      var uOuter=sgn*(hwL-0.3);
+      var len2=Math.abs(uOuter-u);
+      if(len2>0.5)addLocalWall(z,(u+uOuter)/2,0,len2,0.4,h,side,MAT.wall);
+    });
+    var roomU=(C/2+hwL)/2;
+    zoneRooms[z.id]=[
+      localToWorld(z,-roomU,-LD/4,side),
+      localToWorld(z, roomU,-LD/4,side),
+      localToWorld(z,-roomU, LD/4,side),
+      localToWorld(z, roomU, LD/4,side),
+      localToWorld(z,0,vBack-2,side),
+      localToWorld(z,0,vFront+2.5,side)
+    ];
+  }
+
+  function addWindows(z,h,side){
+    var hw=z.w/2,hd=z.d/2;
+    var winMat=MAT.glass;
+    var count=Math.max(2,Math.floor(z.w/7));
+    for(var i=1;i<count;i++){
+      var wx=z.x-hw+(z.w/count)*i;
+      var south=side==='south'&&Math.abs(wx-z.x)<4;
+      var north=side==='north'&&Math.abs(wx-z.x)<4;
+      if(!south){var w1=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.8),winMat);w1.position.set(wx,2.4,z.z+hd+0.31);w1.rotation.y=Math.PI;buildingGroup.add(w1);}
+      if(!north){var w2=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.8),winMat);w2.position.set(wx,2.4,z.z-hd-0.31);buildingGroup.add(w2);}
+    }
+    count=Math.max(2,Math.floor(z.d/7));
+    for(var j=1;j<count;j++){
+      var wz=z.z-hd+(z.d/count)*j;
+      var east=side==='east'&&Math.abs(wz-z.z)<4;
+      var west=side==='west'&&Math.abs(wz-z.z)<4;
+      if(!east){var w3=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.8),winMat);w3.position.set(z.x+hw+0.31,2.4,wz);w3.rotation.y=Math.PI/2;buildingGroup.add(w3);}
+      if(!west){var w4=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.8),winMat);w4.position.set(z.x-hw-0.31,2.4,wz);w4.rotation.y=-Math.PI/2;buildingGroup.add(w4);}
     }
   }
 
-  function buildStairs(z,y,fh){
-    // 建筑内侧一段阶梯（视觉 + 可行走斜坡碰撞由高度场处理简化）
-    var sx=z.x+z.w/2-2.5,sz=z.z;
-    for(var s=0;s<7;s++){
-      var st=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.3,1.0),MAT.concrete);
-      st.position.set(sx,y+0.3+s*(fh/7),sz-3+s*1.0);st.castShadow=true;buildingGroup.add(st);
+  function addEntrance(z,side,h){
+    var vertical=(side==='east'||side==='west');
+    var off=vertical?z.w/2:z.d/2;
+    var p=localToWorld(z,0,-off-1.6,side);
+    var mat=new THREE.Mesh(new THREE.PlaneGeometry(vertical?3:4.4,vertical?4.4:3),MAT.mark);
+    mat.rotation.x=-Math.PI/2;mat.position.set(p.x,0.07,p.z);scene.add(mat);
+    // 门口台阶
+    for(var i=0;i<2;i++){
+      var step=new THREE.Mesh(new THREE.BoxGeometry(vertical?2.4:5,0.14,vertical?5:2.4),MAT.concrete);
+      step.position.set(p.x,0.07+i*0.14,p.z);step.receiveShadow=true;scene.add(step);
     }
-  }
-
-  function addEntrance(z){
-    // 门口地垫标识
-    var mat=new THREE.Mesh(new THREE.PlaneGeometry(4,2),MAT.mark);
-    mat.rotation.x=-Math.PI/2;mat.position.set(z.x,0.06,z.z+z.d/2+1.2);scene.add(mat);
+    // 门牌
+    var sp=localToWorld(z,0,-off-0.45,side);
+    var sign=new THREE.Mesh(new THREE.PlaneGeometry(6,1.5),new THREE.MeshBasicMaterial({map:makeSignTexture(z.name),transparent:true}));
+    sign.position.set(sp.x,h-1.15,sp.z);
+    if(side==='south')sign.rotation.y=0;
+    else if(side==='north')sign.rotation.y=Math.PI;
+    else if(side==='east')sign.rotation.y=Math.PI/2;
+    else sign.rotation.y=-Math.PI/2;
+    scene.add(sign);
+    // 记录入口（供敌人/地图使用）
+    var outside=localToWorld(z,0,-off-5,side);
+    zoneEntrances[z.id]={x:p.x,z:p.z,outsideX:outside.x,outsideZ:outside.z,side:side};
   }
 
   function buildOpenZone(z){
-    // 中央广场喷泉
     var fountain=new THREE.Mesh(new THREE.CylinderGeometry(4,4.5,0.8,20),MAT.concrete);
     fountain.position.set(z.x,0.4,z.z);fountain.receiveShadow=true;scene.add(fountain);
     var water=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,0.1,20),MAT.glass);
     water.position.set(z.x,0.85,z.z);scene.add(water);
     addCollider(z.x,z.z,8,8,0,1);
+    // 四周花坛
+    [[-14,-12],[14,-12],[-14,12],[14,12]].forEach(function(p){
+      var box=new THREE.Mesh(new THREE.BoxGeometry(3,0.8,3),MAT.concrete);
+      box.position.set(z.x+p[0],0.4,z.z+p[1]);box.receiveShadow=true;scene.add(box);
+      var bush=new THREE.Mesh(new THREE.SphereGeometry(1.1,8,6),MAT.leaf);
+      bush.position.set(z.x+p[0],1.2,z.z+p[1]);scene.add(bush);
+      addCollider(z.x+p[0],z.z+p[1],3,3,0,1);
+    });
+    zoneRooms[z.id]=[
+      {x:z.x-10,z:z.z-8},{x:z.x+10,z:z.z-8},
+      {x:z.x-10,z:z.z+8},{x:z.x+10,z:z.z+8},
+      {x:z.x,z:z.z-14},{x:z.x,z:z.z+14}
+    ];
+    zoneEntrances[z.id]={x:z.x,z:z.z,outsideX:z.x,outsideZ:z.z+16,side:'south'};
   }
 
   function buildGym(){
     var z=DATA.MAP.zones.find(function(x){return x.id==='gym';});
-    var hw=z.w/2,hd=z.d/2;
-    var h=12;
-    // 三面整墙
-    addWall(z.x,z.z-hd,z.w,0.8,h,MAT.brick,0);          // 北
-    addWall(z.x-hw,z.z,0.8,z.d,h,MAT.brick,0);          // 西
-    addWall(z.x+hw,z.z,0.8,z.d,h,MAT.brick,0);          // 东
-    // 南墙留 6m 大门（可进入体育馆内部）
-    var doorW=6,segW=(z.w-doorW)/2;
-    addWall(z.x-(doorW/2+segW/2),z.z+hd,segW,0.8,h,MAT.brick,0);
-    addWall(z.x+(doorW/2+segW/2),z.z+hd,segW,0.8,h,MAT.brick,0);
+    var hw=z.w/2,hd=z.d/2,h=z.h||12;
+    // 西墙留 6m 入口，其余三面整墙
+    var doorW=6,seg=(z.d-doorW)/2;
+    addWall(z.x-hw,z.z-(doorW/2+seg/2),0.8,seg,h,MAT.brick,0);
+    addWall(z.x-hw,z.z+(doorW/2+seg/2),0.8,seg,h,MAT.brick,0);
+    addWall(z.x+hw,z.z,0.8,z.d,h,MAT.brick,0);
+    addWall(z.x,z.z-hd,z.w,0.8,h,MAT.brick,0);
+    addWall(z.x,z.z+hd,z.w,0.8,h,MAT.brick,0);
     // 门楣（视觉）
-    var lintel=new THREE.Mesh(new THREE.BoxGeometry(doorW,2.5,0.8),MAT.brick);
-    lintel.position.set(z.x,h-1.25,z.z+hd);lintel.castShadow=true;scene.add(lintel);
+    var lintel=new THREE.Mesh(new THREE.BoxGeometry(0.8,2.2,doorW),MAT.brick);
+    lintel.position.set(z.x-hw,h-1.1,z.z);lintel.castShadow=true;scene.add(lintel);
     // 地板
     var floor=new THREE.Mesh(new THREE.BoxGeometry(z.w,0.4,z.d),MAT.wood);
     floor.position.set(z.x,0.2,z.z);floor.receiveShadow=true;scene.add(floor);
@@ -471,10 +637,10 @@ var World = (function(){
       var stand=new THREE.Mesh(new THREE.BoxGeometry(z.w-4,0.6+i*0.6,2),MAT.concrete);
       stand.position.set(z.x,0.3+i*0.3,z.z-hd+3+i*2);stand.receiveShadow=true;scene.add(stand);
     }
-    // 全幅屋顶（撤离点在屋顶，整片可站立）
+    // 屋顶
     var roof=new THREE.Mesh(new THREE.BoxGeometry(z.w,0.5,z.d),MAT.roof);
-    roof.position.set(z.x,h+0.25,z.z);roof.castShadow=true;roof.receiveShadow=true;scene.add(roof);
-    // 屋顶护栏（视觉，不挡路）
+    roof.position.set(z.x,h+0.25,z.z);roof.castShadow=true;roof.receiveShadow=true;roof.userData.isRoof=true;scene.add(roof);
+    // 屋顶护栏
     [[z.x,z.z-hd+0.4,z.w,0.2],[z.x,z.z+hd-0.4,z.w,0.2]].forEach(function(p){
       var r=new THREE.Mesh(new THREE.BoxGeometry(p[2],0.8,p[3]),MAT.metal);
       r.position.set(p[0],h+0.9,p[1]);scene.add(r);
@@ -486,39 +652,54 @@ var World = (function(){
     for(var r=0;r<h;r++){
       var rung=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.08,0.08),MAT.metal);rung.position.set(0,0.5+r,0);ladder.add(rung);
     }
-    var lx=z.x+hw+1.3, lz=z.z;
+    var lx=z.x+hw+1.3,lz=z.z;
     ladder.position.set(lx,0,lz);scene.add(ladder);
     worldLadder={x:lx,z:lz,topX:z.x+hw-3,topY:h,topZ:lz};
+    // 门牌 + 地面标识
+    var sign=new THREE.Mesh(new THREE.PlaneGeometry(7,1.8),new THREE.MeshBasicMaterial({map:makeSignTexture(z.name,'SPORTS HALL'),transparent:true}));
+    sign.position.set(z.x-hw-0.45,h-2.2,z.z);sign.rotation.y=-Math.PI/2;scene.add(sign);
+    var mat=new THREE.Mesh(new THREE.PlaneGeometry(4,6),MAT.mark);
+    mat.rotation.x=-Math.PI/2;mat.position.set(z.x-hw-2,0.07,z.z);scene.add(mat);
+    zoneRooms[z.id]=[
+      {x:z.x-10,z:z.z-8},{x:z.x+10,z:z.z-8},
+      {x:z.x-10,z:z.z+8},{x:z.x+10,z:z.z+8},
+      {x:z.x,z:z.z}
+    ];
+    zoneEntrances[z.id]={x:z.x-hw,z:z.z,outsideX:z.x-hw-6,outsideZ:z.z,side:'west'};
   }
 
   // ---------- 掩体道具 ----------
   function buildCoverProps(){
     var rng=mulberry(7788);
-    // 各处箱子、课桌、障碍
+    // 室内：每个房间放 1–2 个掩体，位置校验，避免堵门/卡墙
     DATA.MAP.zones.forEach(function(z){
       if(z.type==='open')return;
-      var count=z.type==='indoor'?Math.floor(z.w*z.d/90):4;
-      for(var i=0;i<count;i++){
-        var px=z.x+(rng()-0.5)*(z.w-6);
-        var pz=z.z+(rng()-0.5)*(z.d-6);
-        var type=rng();
-        var w,d,h,mat;
-        if(type<0.35){w=2.4;d=1.2;h=1.1;mat=MAT.wood;}       // 课桌
-        else if(type<0.6){w=1.4;d=1.4;h=1.6;mat=MAT.crate;}  // 箱子
-        else if(type<0.8){w=2.0;d=0.9;h=1.9;mat=MAT.metal;}  // 柜子
-        else {w=1.0;d=1.0;h=1.2;mat=MAT.concrete;}            // 障碍墩
-        var m=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),mat);
-        m.position.set(px,h/2,pz);m.castShadow=true;m.receiveShadow=true;buildingGroup.add(m);
-        addCollider(px,pz,w,d,0,h);
-      }
+      var rooms=zoneRooms[z.id]||[];
+      rooms.slice(0,4).forEach(function(pt){
+        var n=z.type==='indoor'?2:1;
+        for(var k=0;k<n;k++){
+          var px=pt.x+(rng()-0.5)*7,pz=pt.z+(rng()-0.5)*7;
+          if(!isFree(px,pz,1.3))continue;
+          var type=rng(),w,d,h,mat;
+          if(type<0.4){w=2.4;d=1.2;h=1.1;mat=MAT.wood;}
+          else if(type<0.68){w=1.4;d=1.4;h=1.6;mat=MAT.crate;}
+          else if(type<0.86){w=2.0;d=0.9;h=1.9;mat=MAT.metal;}
+          else {w=1.0;d=1.0;h=1.2;mat=MAT.concrete;}
+          var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+          m.position.set(px,h/2,pz);m.castShadow=true;m.receiveShadow=true;buildingGroup.add(m);
+          addCollider(px,pz,w,d,0,h);
+        }
+      });
     });
-    // 街道上的废弃车辆
-    var cars=[[-30,10],[38,10],[-6,-40],[6,60],[-70,-10],[80,30]];
-    cars.forEach(function(p){buildCar(p[0],p[1],rng()*Math.PI);});
-    // 路障
-    [[-20,10],[26,10],[0,-28],[0,34]].forEach(function(p){
+    // 街道废弃车辆（靠路边停放）
+    [[-30,11.5],[38,11.5],[-11.5,-40],[11.5,60],[-70,11.5],[92,-12]].forEach(function(p){
+      buildCar(p[0],p[1],rng()*Math.PI);
+    });
+    // 广场四周路障
+    [[-20,20],[20,20],[-20,-20],[20,-20]].forEach(function(p){
       var b=new THREE.Mesh(new THREE.BoxGeometry(4,1.1,0.8),MAT.concrete);
-      b.position.set(p[0],0.55,p[1]);b.castShadow=true;scene.add(b);addCollider(p[0],p[1],4,0.8,0,1.1);
+      b.position.set(p[0],0.55,p[1]);b.castShadow=true;scene.add(b);
+      addCollider(p[0],p[1],4,0.8,0,1.1);
     });
   }
 
@@ -539,23 +720,31 @@ var World = (function(){
   // ---------- 搜刮点 ----------
   function buildLootSpots(){
     var rng=mulberry(4455);
+    function tierFor(z){
+      if(z.id==='admin'||z.id==='lab')return 4;
+      if(z.id==='teach'||z.id==='library'||z.id==='dorm')return 3;
+      return 2;
+    }
     DATA.MAP.zones.forEach(function(z){
-      if(z.type==='open')return;
+      var pts=(zoneRooms[z.id]||[]).slice();
+      if(!pts.length)return;
       for(var i=0;i<z.loot;i++){
-        var px=z.x+(rng()-0.5)*(z.w-10);
-        var pz=z.z+(rng()-0.5)*(z.d-10);
-        var container=makeContainer(px,pz,rng()>0.5);
-        lootSpots.push({x:px,z:pz,mesh:container,used:false,
-          tier:z.id==='admin'||z.id==='lab'?4:z.id==='teach'?3:2});
+        var base=pts[i%pts.length];
+        var spot=findFree(base.x+(rng()-0.5)*4,base.z+(rng()-0.5)*4,1.3,14);
+        if(!spot)continue;
+        var container=makeContainer(spot.x,spot.z,rng()>0.5);
+        lootSpots.push({x:spot.x,z:spot.z,mesh:container,used:false,tier:tierFor(z),zone:z.id});
       }
     });
-    // 广场散落
-    for(var k=0;k<3;k++){
-      var px=-14+k*14,pz=-18;
-      var c=makeContainer(px,pz,false);
-      lootSpots.push({x:px,z:pz,mesh:c,used:false,tier:2});
-    }
+    // 室外补给点（路边/出生点附近，保证有基础物资）
+    [[-95,30,2],[22,-24,2],[-20,34,3],[54,36,2]].forEach(function(p){
+      var spot=findFree(p[0],p[1],1.4,10);
+      if(!spot)return;
+      var c=makeContainer(spot.x,spot.z,false);
+      lootSpots.push({x:spot.x,z:spot.z,mesh:c,used:false,tier:p[2]});
+    });
   }
+
   function makeContainer(x,z,tall){
     var g=new THREE.Group();
     var body=new THREE.Mesh(new THREE.BoxGeometry(tall?1.2:1.6,tall?2:1.0,tall?1.0:1.2),tall?MAT.metal:MAT.wood);
@@ -613,23 +802,30 @@ var World = (function(){
     var sc=0.85+rng()*0.4;g.scale.setScalar(sc);
     g.position.set(x,0,z);scene.add(g);
   }
+  function onRoad(x,z,pad){
+    pad=pad||0;
+    return DATA.MAP.roads.some(function(r){
+      return Math.abs(x-r.x)<=r.w/2+pad&&Math.abs(z-r.z)<=r.d/2+pad;
+    });
+  }
   function buildDecor(){
     var rng=mulberry(99887);
     var treeCount=quality==='low'?16:quality==='medium'?28:40;
     for(var i=0;i<treeCount;i++){
       var x=(rng()-0.5)*205,z=(rng()-0.5)*205;
-      if(Math.abs(x)<12||Math.abs(z-10)<10)continue;
+      if(onRoad(x,z,3))continue;
       if(inAnyZone(x,z))continue;
       makeTree(x,z,rng);
     }
-    // 路灯（带暖色发光灯头）
+    // 路灯：沿东西主路南侧 + 南北主路东侧
     var lampMat=new THREE.MeshStandardMaterial({color:0xfff0c0,emissive:0xffd98a,emissiveIntensity:0.9,roughness:0.4});
-    for(var j=0;j<9;j++){
-      var lx=-84+j*21,lz=-2;
+    function addLamp(lx,lz,rot){
       var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.15,7,8),MAT.metal);pole.position.set(lx,3.5,lz);pole.castShadow=true;scene.add(pole);
-      var arm=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.1,0.1),MAT.metal);arm.position.set(lx+0.6,6.95,lz);scene.add(arm);
-      var lamp=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.14,0.5),lampMat);lamp.position.set(lx+1.2,6.9,lz);scene.add(lamp);
+      var arm=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.1,0.1),MAT.metal);arm.position.set(lx,6.95,lz);arm.rotation.y=rot;scene.add(arm);
+      var lamp=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.14,0.5),lampMat);lamp.position.set(lx+Math.cos(rot)*1.2,6.9,lz-Math.sin(rot)*1.2);scene.add(lamp);
     }
+    for(var j=0;j<9;j++)addLamp(-88+j*22,11.5,Math.PI);
+    for(var k2=0;k2<5;k2++)addLamp(11.5,-80+k2*40,-Math.PI/2);
     buildCampusProps(rng);
   }
   // 学院环境道具：旗杆、横幅、标语牌、长椅、垃圾桶、栅栏、空调外机
@@ -643,7 +839,7 @@ var World = (function(){
       flag.position.set(p[0]+1.6,9.6,p[1]);scene.add(flag);
     });
     // 长椅（道路两侧）
-    [[-40,8],[-26,14],[30,8],[44,14],[0,20]].forEach(function(p){
+    [[-40,11.8],[-26,11.8],[30,11.8],[44,11.8],[9.5,20]].forEach(function(p){
       var g=new THREE.Group();
       var seat=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.12,0.7),MAT.wood);seat.position.y=0.55;g.add(seat);
       var back=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.6,0.1),MAT.wood);back.position.set(0,0.9,-0.3);g.add(back);
@@ -668,18 +864,6 @@ var World = (function(){
       bin.position.set(p[0],0.55,p[1]);bin.castShadow=true;scene.add(bin);
       var lid=new THREE.Mesh(new THREE.CylinderGeometry(0.46,0.46,0.12,10),MAT.dark);
       lid.position.set(p[0],1.15,p[1]);scene.add(lid);
-    });
-    // 建筑屋顶空调外机（增加天际线细节）
-    var acGeo=new THREE.BoxGeometry(1.4,1,1);
-    DATA.MAP.zones.forEach(function(z){
-      if(z.type==='open'||z.id==='gym')return;
-      var floors=z.id==='teach'?3:(z.id==='admin'?2:1);
-      var roofY=floors*4.2+0.5;
-      for(var k=0;k<3;k++){
-        var ac=new THREE.Mesh(acGeo,MAT.metal);
-        ac.position.set(z.x+(rng()-0.5)*(z.w-6),roofY+0.5,z.z+(rng()-0.5)*(z.d-6));
-        ac.castShadow=true;scene.add(ac);
-      }
     });
     // 围墙铁丝网顶部（视觉）
     var wireMat=new THREE.MeshBasicMaterial({color:0x3a403a});
@@ -757,9 +941,24 @@ var World = (function(){
     ctx.fillStyle='#252c25';
     DATA.MAP.zones.forEach(function(z){ctx.fillRect(tx(z.x-z.w/2),tz(z.z-z.d/2),z.w*scale,z.d*scale);});
     // 道路
-    ctx.fillStyle='#1e231e';ctx.fillRect(tx(-8),0,16*scale,H);ctx.fillRect(0,tz(3),W,14*scale);
-    // 围墙
-    ctx.strokeStyle='#4a5247';ctx.strokeRect(tx(-110),tz(-110),220*scale,220*scale);
+    ctx.fillStyle='#1b201b';
+    DATA.MAP.roads.forEach(function(r){
+      ctx.fillRect(tx(r.x-r.w/2),tz(r.z-r.d/2),r.w*scale,r.d*scale);
+    });
+    // 围墙（东西校门留缺口）
+    ctx.strokeStyle='#4a5247';ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(tx(-110),tz(-110));ctx.lineTo(tx(110),tz(-110));
+    ctx.moveTo(tx(110),tz(-110));ctx.lineTo(tx(110),tz(-10));
+    ctx.moveTo(tx(110),tz(10));ctx.lineTo(tx(110),tz(110));
+    ctx.moveTo(tx(110),tz(110));ctx.lineTo(tx(-110),tz(110));
+    ctx.moveTo(tx(-110),tz(110));ctx.lineTo(tx(-110),tz(10));
+    ctx.moveTo(tx(-110),tz(-10));ctx.lineTo(tx(-110),tz(-110));
+    ctx.stroke();
+    // 配电站
+    DATA.MAP.levers.forEach(function(l){
+      ctx.fillStyle='#6ea8a0';ctx.fillRect(tx(l.x)-3,tz(l.z)-3,6,6);
+    });
     // 撤离点
     DATA.MAP.extracts.forEach(function(ex){
       ctx.fillStyle='#c8a24a';ctx.beginPath();ctx.arc(tx(ex.x),tz(ex.z),4,0,Math.PI*2);ctx.fill();
@@ -801,7 +1000,9 @@ var World = (function(){
     drawMinimap:drawMinimap,setLootUsed:setLootUsed,activateLever:activateLever,
     getScene:function(){return scene;},getCamera:function(){return camera;},getRenderer:function(){return renderer;},
     getColliders:function(){return colliders;},getLootSpots:function(){return lootSpots;},
-    groundHeightAt:groundHeightAt,
+    groundHeightAt:groundHeightAt,isFree:isFree,
+    getZoneRooms:function(id){return zoneRooms[id]||[];},
+    getZoneEntrance:function(id){return zoneEntrances[id]||null;},
     leverActivated:function(id){return leverMeshes[id]&&leverMeshes[id].activated;},
     getLadder:function(){return worldLadder;},
     resize:onResize,applyQuality:applyQuality,

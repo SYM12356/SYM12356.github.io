@@ -334,12 +334,39 @@ body.touch-mode #scope-breath{display:none}
 .settings-list span{font-family:var(--mono);color:var(--accent);width:30px;text-align:right}
 
 /* ============ Toast ============ */
-#toast-layer{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);z-index:40;
+#toast-layer{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);z-index:15;
   display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
 .toast{background:rgba(10,14,10,.9);border:1px solid var(--accent2);border-left:3px solid var(--accent);
   padding:8px 16px;font-size:12px;color:var(--ink);animation:toastIn .25s ease;white-space:nowrap}
 .toast.bad{border-left-color:var(--danger)}.toast.good{border-left-color:var(--good)}
 @keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ============ 战术地图 ============ */
+.map-panel{width:min(720px,94vw)}
+.map-wrap{padding:12px 14px}
+#map-canvas{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:60dvh;
+  aspect-ratio:1/1;background:#0b0f0c;border:1px solid var(--line)}
+.map-legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 16px;font-size:10px;
+  color:var(--ink-dim);border-top:1px solid var(--line)}
+.map-legend span{display:inline-flex;align-items:center;gap:5px}
+.map-legend i{width:8px;height:8px;display:inline-block}
+#map-note{color:var(--accent)}
+
+/* ============ 技能成长 ============ */
+.skill-head{display:flex;justify-content:space-between;padding:12px 20px;font-family:var(--mono);
+  font-size:12px;color:var(--accent);border-bottom:1px solid var(--line)}
+.skill-list{padding:10px 16px;display:flex;flex-direction:column;gap:8px;max-height:56vh;
+  max-height:56dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+.skill-row{display:grid;grid-template-columns:1fr 104px;grid-template-rows:auto auto auto;
+  gap:3px 12px;align-items:center;background:var(--panel2);border:1px solid var(--line);padding:10px 12px}
+.skill-row.max{border-color:var(--accent2)}
+.skill-row .s-name{font-size:13px;color:var(--ink);grid-column:1;grid-row:1}
+.skill-row .s-dots{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:2px;grid-column:1;grid-row:2}
+.skill-row .s-desc{font-size:10px;color:var(--ink-dim);line-height:1.5;grid-column:1;grid-row:3}
+.skill-row .s-cost{font-size:10px;color:var(--ink-dim);text-align:right}
+.skill-row button{border:1px solid var(--accent2);background:rgba(200,162,74,.1);color:var(--accent);
+  font-size:11px;padding:7px 8px;white-space:nowrap;grid-column:2;grid-row:1/4;width:100%;align-self:center}
+.skill-row button:disabled{opacity:.35;border-color:var(--line);color:var(--ink-dim);background:transparent}
 
 /* ============ 响应式（窄屏 / 横屏矮屏） ============ */
 @media (max-width:360px){
@@ -369,6 +396,11 @@ body.touch-mode #scope-breath{display:none}
   .menu-buttons{max-width:300px}
   .btn-primary,.btn-ghost{min-height:46px}
   .item-card{min-height:70px}
+  .map-wrap{padding:8px}
+  .map-legend{font-size:9px;gap:5px 10px;padding:8px 10px}
+  .skill-head{padding:10px 12px}
+  .skill-list{padding:8px 10px;max-height:50dvh}
+  .skill-row{padding:8px 10px}
 }
 /* 小屏竖屏（iPhone SE 等）：整体再压缩一档 */
 @media (orientation:portrait) and (max-height:680px){
@@ -387,6 +419,13 @@ body.touch-mode #scope-breath{display:none}
 @media (max-height:700px){
   .menu-note{display:none}
 }
+@media (orientation:landscape) and (max-height:520px){
+  #map-canvas{max-height:46dvh}
+  .map-wrap{padding:6px}
+  .map-legend{font-size:9px;padding:6px 10px}
+  #screen-map .panel-foot{font-size:10px;padding:8px 12px}
+}
+
 @media (max-height:560px){
   .screen{padding:14px 0}
   .game-logo{margin-bottom:10px}

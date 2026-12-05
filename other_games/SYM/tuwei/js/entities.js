@@ -340,11 +340,13 @@ var Player = (function(){
     var dir=new THREE.Vector3();camera.getWorldDirection(dir);
     var baseSpread=def.spread*(1+p.spreadBloom*0.25)*(p.ads?0.35:1)*(p.status.pain?1.3:1);
     if(w.attachments.muzzle)baseSpread*=1+(w.attachments.muzzle.mods.spread||0);
+    // 武器精通：每级 +4% 伤害
+    var dmgSkill=1+(Save.get().skills.s_dmg||0)*0.04;
     for(var b=0;b<def.pellets;b++){
       var d=dir.clone();
       d.x+=U.rand(-baseSpread,baseSpread);d.y+=U.rand(-baseSpread,baseSpread);d.z+=U.rand(-baseSpread,baseSpread);
       d.normalize();
-      traceShot(game,d,def.dmg*ammo.dmg,ammo.pen,def.type);
+      traceShot(game,d,def.dmg*ammo.dmg*dmgSkill,ammo.pen,def.type);
     }
     game.updateHUD();
     if(w.mag===0)setTimeout(function(){if(p.weapon===w)reload();},200);
@@ -550,16 +552,39 @@ var EnemyManager = (function(){
   function spawnAll(difficulty){
     list=[];
     var rng=mulberryLocal(Math.floor(Date.now()%10000));
-    DATA.MAP.zones.forEach(function(z){
-      if(z.type==='open')return;
-      for(var i=0;i<z.enemies;i++){
-        var px=z.x+(rng()-0.5)*(z.w-8),pz=z.z+(rng()-0.5)*(z.d-8);
-        var type=chooseType(z,rng,difficulty);
-        spawn(type,px,pz);
+    function freeNear(base,radius){
+      for(var t=0;t<24;t++){
+        var x=base.x+(rng()-0.5)*radius,z=base.z+(rng()-0.5)*radius;
+        if(World.isFree(x,z,0.85))return {x:x,z:z};
+      }
+      return null;
+    }
+    DATA.MAP.zones.forEach(function(zone){
+      if(zone.type==='open')return;
+      var rooms=World.getZoneRooms(zone.id);
+      var ent=World.getZoneEntrance(zone.id);
+      for(var i=0;i<zone.enemies;i++){
+        var type=chooseType(zone,rng,difficulty);
+        var pos=null;
+        // 第一个敌人放在建筑入口外负责警戒，其余在房间内，避免生成在墙里
+        if(i===0&&ent&&World.isFree(ent.outsideX,ent.outsideZ,0.9))pos={x:ent.outsideX,z:ent.outsideZ};
+        if(!pos&&rooms.length)pos=freeNear(rooms[Math.floor(rng()*rooms.length)],6);
+        if(!pos)pos=freeNear({x:zone.x,z:zone.z},Math.max(4,Math.min(zone.w,zone.d)-8));
+        if(!pos)pos={x:zone.x,z:zone.z};
+        spawn(type,pos.x,pos.z);
       }
     });
-    // 精英守卫较少（休闲平衡：仅行政楼一只，概率降低）
-    [[20,-60]].forEach(function(p){if(U.chance(0.35))spawn('elite',p[0]+U.rand(-6,6),p[1]+U.rand(-6,6));});
+    // 广场与主路巡逻
+    [[-14,24],[14,-24],[30,6],[-30,-14]].forEach(function(p){
+      if(!World.isFree(p[0],p[1],0.9))return;
+      spawn(rng()<0.5?'raider':'militant',p[0],p[1]);
+    });
+    // 精英守卫：行政中心门口，低概率
+    var ae=World.getZoneEntrance('admin');
+    if(ae&&U.chance(0.4)){
+      var ex=ae.outsideX+U.rand(-4,4),ez=ae.outsideZ+U.rand(-4,4);
+      if(World.isFree(ex,ez,0.9))spawn('elite',ex,ez);
+    }
   }
 
   function chooseType(z,rng,diff){

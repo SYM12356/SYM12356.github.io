@@ -189,6 +189,113 @@ var Progress = (function(){
   return {updateQuest:updateQuest,renderQuestPanel:renderQuestPanel};
 })();
 
+/* ---------------- 战术地图 ---------------- */
+var TacticalMap = (function(){
+  function render(canvas,game){
+    var ctx=canvas.getContext('2d');
+    var W=canvas.width,H=canvas.height;
+    var margin=26,scale=(W-margin*2)/220;
+    function tx(x){return W/2+x*scale;}
+    function tz(z){return H/2+z*scale;}
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#0b0f0c';ctx.fillRect(0,0,W,H);
+    // 网格
+    ctx.strokeStyle='rgba(110,125,100,.10)';ctx.lineWidth=1;
+    for(var g=-100;g<=100;g+=20){
+      ctx.beginPath();ctx.moveTo(tx(g),tz(-110));ctx.lineTo(tx(g),tz(110));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(tx(-110),tz(g));ctx.lineTo(tx(110),tz(g));ctx.stroke();
+    }
+    // 道路
+    DATA.MAP.roads.forEach(function(r){
+      ctx.fillStyle=r.main?'#252b22':'#1d231d';
+      ctx.fillRect(tx(r.x-r.w/2),tz(r.z-r.d/2),r.w*scale,r.d*scale);
+    });
+    // 建筑
+    DATA.MAP.zones.forEach(function(z){
+      var x=tx(z.x-z.w/2),y=tz(z.z-z.d/2),w=z.w*scale,h=z.d*scale;
+      ctx.fillStyle=z.type==='open'?'#1f2c24':'#2d352c';
+      ctx.fillRect(x,y,w,h);
+      ctx.strokeStyle=z.type==='open'?'#3d5a48':'#596257';
+      ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+      // 入口缺口
+      var ent=World.getZoneEntrance(z.id);
+      if(ent&&z.type!=='open'){
+        ctx.fillStyle='#c8a24a';
+        var ex=tx(ent.x),ez=tz(ent.z);
+        ctx.beginPath();ctx.arc(ex,ez,4,0,Math.PI*2);ctx.fill();
+      }
+      // 名称
+      ctx.fillStyle=z.type==='open'?'#7fa88a':'#c9cec2';
+      ctx.font='bold 19px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(z.name,tx(z.x),tz(z.z));
+    });
+    // 围墙 + 校门缺口
+    ctx.strokeStyle='#6a7365';ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.moveTo(tx(-110),tz(-110));ctx.lineTo(tx(110),tz(-110));
+    ctx.moveTo(tx(110),tz(-110));ctx.lineTo(tx(110),tz(-10));
+    ctx.moveTo(tx(110),tz(10));ctx.lineTo(tx(110),tz(110));
+    ctx.moveTo(tx(110),tz(110));ctx.lineTo(tx(-110),tz(110));
+    ctx.moveTo(tx(-110),tz(110));ctx.lineTo(tx(-110),tz(10));
+    ctx.moveTo(tx(-110),tz(-10));ctx.lineTo(tx(-110),tz(-110));
+    ctx.stroke();
+    // 配电箱
+    DATA.MAP.levers.forEach(function(l){
+      ctx.fillStyle='#6ea8a0';ctx.fillRect(tx(l.x)-5,tz(l.z)-5,10,10);
+      ctx.fillStyle='#9fc6c0';ctx.font='13px "PingFang SC",sans-serif';ctx.textAlign='left';
+      ctx.fillText('门禁配电箱',tx(l.x)+9,tz(l.z)+24);
+    });
+    // 撤离点
+    var pp=Player.p;
+    DATA.MAP.extracts.forEach(function(ex){
+      var open=Extraction.status(ex,game);
+      var d=U.dist(pp.pos.x,pp.pos.z,ex.x,ex.z);
+      ctx.fillStyle=open?'#6fa860':'#8b9588';
+      ctx.beginPath();ctx.arc(tx(ex.x),tz(ex.z),7,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=open?'#a8d69a':'#5b6358';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(tx(ex.x),tz(ex.z),12,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle=open?'#cfe8c6':'#9aa295';ctx.font='13px "PingFang SC",sans-serif';
+      ctx.textAlign='center';
+      var ly=ex.id==='roof'?tz(ex.z)+34:tz(ex.z)-20;
+      ctx.fillText(ex.name+' '+Math.round(d)+'m',tx(ex.x),ly);
+    });
+    // 附近敌人
+    if(game.enemies)game.enemies.forEach(function(e){
+      if(!e.alive)return;
+      var d=U.dist(pp.pos.x,pp.pos.z,e.pos.x,e.pos.z);
+      if(d>45)return;
+      ctx.fillStyle=e.state==='combat'?'#e0604f':'#c0453c';
+      ctx.beginPath();ctx.arc(tx(e.pos.x),tz(e.pos.z),4,0,Math.PI*2);ctx.fill();
+    });
+    // 附近物资
+    World.getLootSpots().forEach(function(sp){
+      if(sp.used)return;
+      var d=U.dist(pp.pos.x,pp.pos.z,sp.x,sp.z);
+      if(d>18)return;
+      ctx.fillStyle='#c8a24a';ctx.fillRect(tx(sp.x)-2.5,tz(sp.z)-2.5,5,5);
+    });
+    // 玩家
+    ctx.save();ctx.translate(tx(pp.pos.x),tz(pp.pos.z));ctx.rotate(-pp.yaw);
+    ctx.fillStyle='#e8e4d6';
+    ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(7,8);ctx.lineTo(0,4);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#0b0f0c';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.restore();
+    // 指北针
+    ctx.fillStyle='#c8a24a';ctx.font='bold 18px "Menlo",monospace';ctx.textAlign='center';
+    ctx.fillText('N',W-30,34);
+    ctx.beginPath();ctx.moveTo(W-30,42);ctx.lineTo(W-24,58);ctx.lineTo(W-36,58);ctx.closePath();ctx.fill();
+    // 比例尺
+    var bar=20*scale;
+    ctx.strokeStyle='#9aa295';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(24,H-26);ctx.lineTo(24+bar,H-26);
+    ctx.moveTo(24,H-31);ctx.lineTo(24,H-21);ctx.moveTo(24+bar,H-31);ctx.lineTo(24+bar,H-21);ctx.stroke();
+    ctx.fillStyle='#9aa295';ctx.font='13px "Menlo",monospace';ctx.textAlign='left';
+    ctx.fillText('20 m',24,H-38);
+  }
+  return {render:render};
+})();
+
 /* ---------------- UI 面板渲染 ---------------- */
 var UI = (function(){
   function rarityColor(id){var d=DATA.ITEMS[id];return d?DATA.RARITY[d.rarity].color:'#999';}
@@ -332,11 +439,47 @@ var UI = (function(){
     Toast.show('贵重物品：撤离后可变卖 ¥'+d.cost);
   }
 
+  // 技能成长
+  function skillCost(def,lvl){return def.cost*(lvl+1);}
+  function renderSkills(){
+    var s=Save.get();
+    $('skill-level').textContent='等级 '+s.level+' · 经验 '+s.xp+' / '+(s.level*300);
+    $('skill-cash').textContent='现金 ¥'+s.cash;
+    var html='';
+    for(var id in DATA.SKILLS){
+      var d=DATA.SKILLS[id];
+      var lvl=s.skills[id]||0;
+      var max=lvl>=d.max;
+      var cost=max?0:skillCost(d,lvl);
+      var can=!max&&s.cash>=cost;
+      html+='<div class="skill-row'+(max?' max':'')+'">'+
+        '<div class="s-name">'+d.name+'</div>'+
+        '<button '+(can?'':'disabled')+' onclick="UI.upgradeSkill(\''+id+'\')">'+(max?'已满级':'升级 ¥'+cost)+'</button>'+
+        '<div class="s-dots">'+new Array(lvl+1).join('●')+new Array(d.max-lvl+1).join('○')+'</div>'+
+        '<div class="s-desc">'+d.desc+' · Lv.'+lvl+' / '+d.max+'</div>'+
+      '</div>';
+    }
+    $('skill-list').innerHTML=html;
+  }
+  function upgradeSkill(id){
+    var d=DATA.SKILLS[id];if(!d)return;
+    var s=Save.get();
+    var lvl=s.skills[id]||0;
+    if(lvl>=d.max){Toast.show('该技能已满级','bad');return;}
+    var cost=skillCost(d,lvl);
+    if(s.cash<cost){Toast.show('现金不足，还差 ¥'+(cost-s.cash),'bad');return;}
+    s.cash-=cost;s.skills[id]=lvl+1;Save.save();
+    Audio2.beep(760,0.15,0.1);
+    Toast.show(d.name+' 提升至 Lv.'+(lvl+1),'good');
+    renderSkills();
+  }
+
   function renderHelp(){
     $('help-grid').innerHTML=DATA.HELP.map(function(h){return '<div><span>'+h[0]+'</span><kbd>'+h[1]+'</kbd></div>';}).join('');
   }
 
   return {renderStash:renderStash,renderLoadout:renderLoadout,pickStashItem:pickStashItem,
     unequipStash:unequipStash,suggestLoadout:suggestLoadout,renderInventory:renderInventory,
-    invAction:invAction,renderHelp:renderHelp,itemCard:itemCard};
+    invAction:invAction,renderHelp:renderHelp,itemCard:itemCard,
+    renderSkills:renderSkills,upgradeSkill:upgradeSkill};
 })();

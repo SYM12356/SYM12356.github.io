@@ -84,7 +84,7 @@
       <button class="m-util" id="btn-inventory" aria-label="背包">背包</button>
       <button class="m-util" id="btn-med" aria-label="使用医疗品">医疗</button>
       <button class="m-util" id="btn-signal" aria-label="发射信号弹">信号</button>
-      <button class="m-util" id="btn-view" aria-label="切换视角">视角</button>
+      <button class="m-util" id="btn-map" aria-label="战术地图">地图</button>
       <button class="m-util" id="btn-weapon" aria-label="切换武器">切枪</button>
     </div>
     <!-- 战斗键：右下 -->
@@ -122,6 +122,7 @@
         <button class="btn-primary" id="btn-start">进入战区</button>
         <button class="btn-ghost" id="btn-explore">探索模式（无敌人）</button>
         <button class="btn-ghost" id="btn-stash-menu">仓库与整备</button>
+        <button class="btn-ghost" id="btn-skills-menu">技能成长</button>
         <button class="btn-ghost" id="btn-help">操作说明</button>
         <button class="btn-ghost" id="btn-settings">设置</button>
       </div>
@@ -149,6 +150,7 @@
           <div id="loadout-slots"></div>
           <div class="loadout-actions">
             <button id="btn-equip-suggest" class="btn-ghost small">推荐配置</button>
+            <button id="btn-skills-stash" class="btn-ghost small">技能成长</button>
             <button id="btn-go-deploy" class="btn-primary">携带配置出击</button>
           </div>
         </div>
@@ -166,6 +168,36 @@
         <div class="inv-col"><h3>装备栏</h3><div id="inv-equipped"></div><h3>身体状态</h3><div id="inv-health"></div></div>
       </div>
       <div class="panel-foot"><span>点击物品可使用/装备/丢弃</span><span>按 Tab 或 ✕ 关闭</span></div>
+    </div>
+  </div>
+
+  <!-- ========== 战术地图 ========== -->
+  <div id="screen-map" class="screen hidden">
+    <div class="panel map-panel">
+      <div class="panel-head"><h2>战术地图</h2><button class="x" data-close="map">✕</button></div>
+      <div class="map-wrap"><canvas id="map-canvas" width="760" height="760"></canvas></div>
+      <div class="map-legend">
+        <span><i style="background:#e8e4d6"></i>你</span>
+        <span><i style="background:#6fa860"></i>可用撤离点</span>
+        <span><i style="background:#8b9588"></i>未开放撤离点</span>
+        <span><i style="background:#6ea8a0"></i>配电箱</span>
+        <span><i style="background:#c0453c"></i>近处敌人</span>
+        <span><i style="background:#c8a24a"></i>近处物资</span>
+      </div>
+      <div class="panel-foot"><span>M / Esc 关闭 · 仅显示附近的敌人与物资</span><span id="map-note"></span></div>
+    </div>
+  </div>
+
+  <!-- ========== 技能成长 ========== -->
+  <div id="screen-skills" class="screen hidden">
+    <div class="panel">
+      <div class="panel-head"><h2>技能成长</h2><button class="x" data-close="skills">✕</button></div>
+      <div class="skill-head">
+        <span id="skill-level">等级 1</span>
+        <span id="skill-cash">现金 ¥0</span>
+      </div>
+      <div id="skill-list" class="skill-list"></div>
+      <div class="panel-foot"><span>消耗现金永久提升 · 下次出击生效</span><span>技能上限 Lv.5</span></div>
     </div>
   </div>
 

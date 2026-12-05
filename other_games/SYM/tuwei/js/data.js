@@ -105,21 +105,37 @@ var DATA = (function(){
     size:220,
     spawn:{x:-88,z:88},
     zones:[
-      {id:'teach',name:'教学楼群',x:-40,z:-30,w:56,d:44,type:'indoor',loot:3,enemies:2},
-      {id:'admin',name:'行政中心',x:20,z:-60,w:34,d:30,type:'indoor',loot:4,enemies:2},
-      {id:'library',name:'图书馆',x:55,z:-10,w:40,d:34,type:'indoor',loot:3,enemies:1},
-      {id:'gym',name:'体育馆',x:70,z:55,w:44,d:38,type:'semi',loot:2,enemies:1},
-      {id:'dorm',name:'宿舍区',x:-55,z:45,w:44,d:36,type:'indoor',loot:3,enemies:2},
-      {id:'lab',name:'实验楼',x:5,z:20,w:30,d:26,type:'indoor',loot:4,enemies:2},
-      {id:'court',name:'中央广场',x:0,z:-5,w:36,d:36,type:'open',loot:1,enemies:1}
+      {id:'teach',name:'教学楼群',x:-60,z:-52,w:52,d:36,type:'indoor',entrance:'south',h:6.5,loot:5,enemies:3},
+      {id:'admin',name:'行政中心',x:32,z:-70,w:34,d:30,type:'indoor',entrance:'west',h:7,loot:4,enemies:2},
+      {id:'library',name:'图书馆',x:64,z:-35,w:36,d:30,type:'indoor',entrance:'west',h:6,loot:4,enemies:2},
+      {id:'lab',name:'实验楼',x:-55,z:45,w:34,d:26,type:'indoor',entrance:'north',h:5.5,loot:4,enemies:2},
+      {id:'dorm',name:'宿舍区',x:45,z:82,w:46,d:30,type:'indoor',entrance:'west',h:7,loot:4,enemies:2},
+      {id:'gym',name:'体育馆',x:78,z:45,w:44,d:38,type:'semi',entrance:'west',h:12,loot:2,enemies:1},
+      {id:'court',name:'中央广场',x:0,z:0,w:40,d:36,type:'open',loot:1,enemies:1}
+    ],
+    // 道路/步道：轴对齐矩形，w 为东西宽，d 为南北长
+    roads:[
+      {x:0,z:0,w:14,d:220,main:true},      // 南北主路
+      {x:0,z:0,w:220,d:16,main:true},      // 东西主路
+      {x:-60,z:-17,w:7,d:34},              // 教学楼南门步道
+      {x:7.5,z:-70,w:15,d:7},              // 行政中心西门步道
+      {x:23,z:-35,w:46,d:7},               // 图书馆西门步道
+      {x:-55,z:16,w:7,d:32},               // 实验楼北门步道
+      {x:11,z:80,w:22,d:7},                // 宿舍区西门步道
+      {x:28,z:45,w:56,d:7},                // 体育馆西门步道
+      {x:-88,z:44,w:8,d:88}                // 出生点 → 主路
+    ],
+    gates:[
+      {id:'gate_e',side:'east',x:110,z:0,w:20,name:'东侧校门'},
+      {id:'gate_w',side:'west',x:-110,z:0,w:20,name:'西侧检修门'}
     ],
     extracts:[
-      {id:'gate_e',name:'东侧校门',x:98,z:0,condition:'time',openAt:30,label:'定时开放 · 30秒后'},
-      {id:'gate_w',name:'西侧检修门',x:-98,z:-10,condition:'lever',label:'需激活配电箱'},
-      {id:'roof',name:'体育馆屋顶',x:70,z:55,condition:'signal',label:'需发射信号弹',y:14}
+      {id:'gate_e',name:'东侧校门',x:100,z:0,condition:'time',openAt:30,label:'定时开放 · 30秒后'},
+      {id:'gate_w',name:'西侧检修门',x:-100,z:0,condition:'lever',label:'需激活门禁配电箱'},
+      {id:'roof',name:'体育馆屋顶',x:78,z:45,condition:'signal',label:'需发射信号弹',y:12}
     ],
     levers:[
-      {id:'lever_w',x:-70,z:-30,label:'西侧配电箱'}
+      {id:'lever_w',x:-97,z:8,label:'西侧门禁配电箱'}
     ]
   };
 
@@ -155,9 +171,9 @@ var DATA = (function(){
     ['移动','W A S D'],['冲刺','Shift / 摇杆推满'],['蹲伏','C / 姿态键'],['趴下','Z / Ctrl'],['跳跃/翻越','空格'],
     ['射击','鼠标左键'],['瞄准(ADS)','鼠标右键'],['装弹/拉栓','R'],['切换弹种','B'],['切换武器','1 / 2 / 3'],
     ['狙击镜屏息','瞄准时按住 Shift'],['信号弹（屋顶）','G / 信号键'],
-    ['切换视角','V'],['互动/搜刮','F (长按)'],['背包','Tab'],['地图','M'],['暂停','Esc'],
+    ['切换视角','V'],['互动/搜刮','F (长按)'],['背包','Tab'],['战术地图','M'],['暂停','Esc'],
     ['触控移动','左侧摇杆'],['触控视角','右侧滑动'],['触控射击/瞄准','射击 / 瞄准键'],
-    ['触控背包/暂停','左上角功能键'],['触控医疗/切枪','左上角功能键'],['触控姿态','站/蹲/趴循环']
+    ['触控背包/暂停','左上角功能键'],['触控医疗/切枪','左上角功能键'],['触控战术地图','左上角「地图」'],['触控姿态','站/蹲/趴循环']
   ];
 
   // ---------- 出生点推荐配置 ----------
