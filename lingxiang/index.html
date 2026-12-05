@@ -2778,6 +2778,42 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
   body.mobile #touch-skills .tskill[data-slot="t"] { right: 110px; bottom: 10px; }
 }
 
+/* 移动端点小地图放大 */
+body.mobile #minimap-wrap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+body.mobile #minimap-wrap:active { opacity: .8; }
+.minimap-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(30, 28, 24, .62);
+  backdrop-filter: blur(3px);
+}
+.minimap-zoom-card {
+  width: min(720px, 92vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: var(--paper-2);
+  border: 1.8px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+#minimap-zoom-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 76dvh;
+  border-radius: 8px;
+  background: #efe8d5;
+}
+.minimap-zoom-card .btn { padding: 5px 16px; font-size: 12px; }
+
 </style>
 </head>
 <body>
@@ -2814,6 +2850,12 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
     <div id="minimap-wrap">
       <canvas id="minimap" width="240" height="180"></canvas>
       <div class="minimap-title">草稿纸战场</div>
+    </div>
+    <div id="minimap-zoom" class="minimap-zoom hidden">
+      <div class="minimap-zoom-card">
+        <canvas id="minimap-zoom-canvas" width="720" height="540"></canvas>
+        <button id="minimap-zoom-close" class="btn ghost">关闭地图</button>
+      </div>
     </div>
 
     <div id="hero-panel">
@@ -2946,7 +2988,7 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.3.2</div>
+          <div class="title-ver">v1.3.3</div>
         </div>
       </div>
     </div>
@@ -3271,7 +3313,7 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.3.2</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.3.3</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -12639,8 +12681,20 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.3.2";
+  var CURRENT_VERSION = "1.3.3";
   var CHANGELOG = [
+    {
+      version: "1.3.3",
+      date: "2026.12.05",
+      title: "\u79FB\u52A8\u7AEF\u5C0F\u5730\u56FE\u653E\u5927",
+      tags: ["\u79FB\u52A8\u7AEF", "\u5730\u56FE"],
+      latest: true,
+      items: [
+        "\u79FB\u52A8\u7AEF\u70B9\u4E00\u4E0B\u53F3\u4E0A\u89D2\u5C0F\u5730\u56FE\uFF0C\u4F1A\u5F39\u51FA\u653E\u5927\u7684\u5730\u56FE\u3002",
+        "\u653E\u5927\u540E\u70B9\u300C\u5173\u95ED\u5730\u56FE\u300D\u3001\u70B9\u80CC\u666F\u6216\u6309 Esc \u5173\u95ED\u3002",
+        "\u653E\u5927\u671F\u95F4\u6E38\u620F\u7EE7\u7EED\u8FD0\u884C\uFF0C\u4E0D\u4F1A\u6682\u505C\u3002"
+      ]
+    },
     {
       version: "1.3.2",
       date: "2026.12.04",
@@ -13676,6 +13730,7 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
       $("modal-duel").classList.add("hidden");
       $("modal-talent").classList.add("hidden");
       $("modal-history").classList.add("hidden");
+      $("minimap-zoom").classList.add("hidden");
     }
     showQuick(v) {
       $("modal-quick").classList.toggle("hidden", !v);
@@ -14708,6 +14763,7 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
   if (eyeCare) document.body.classList.add("eye-care");
   var tabHeld = false;
   var shopOpen = false;
+  var minimapZoomOpen = false;
   var pausedBeforeShop = false;
   var mouse = { x: cssW / 2, y: cssH / 2 };
   var keys = /* @__PURE__ */ new Set();
@@ -15102,6 +15158,8 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
       camera.y = p.pos.y;
     }
     shopOpen = false;
+    minimapZoomOpen = false;
+    document.getElementById("minimap-zoom")?.classList.add("hidden");
     ui.showShop(false);
     paused = false;
     resultShown = false;
@@ -15205,6 +15263,10 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       render(ctx, world, camera, cssW, cssH, { allTowerRanges: keys.has("alt") || devRanges || touchTowerRanges, eyeCare, noFog: devNoFog });
       drawMinimap(minimap, world, camera, cssW / camera.zoom, cssH / camera.zoom);
+      if (minimapZoomOpen) {
+        const zoomMap = document.getElementById("minimap-zoom-canvas");
+        if (zoomMap) drawMinimap(zoomMap, world, camera, cssW / camera.zoom, cssH / camera.zoom);
+      }
       if (!paused || world.state === "over") ui.updateHud(world);
       if (devModeOpen && now - devLastRefresh > 280) {
         devLastRefresh = now;
@@ -16769,6 +16831,10 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
         finishTouchLayout(false);
         return;
       }
+      if (minimapZoomOpen) {
+        toggleMinimapZoom(false);
+        return;
+      }
       if (!document.getElementById("modal-board")?.classList.contains("hidden")) {
         ui.showBoard(false);
         return;
@@ -17156,6 +17222,12 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
     useItem(world, p, chosen);
     ui.toast(`\u4F7F\u7528 ${def.name}`);
   }
+  function toggleMinimapZoom(open) {
+    if (!isTouchDevice || !world) return;
+    minimapZoomOpen = open ?? !minimapZoomOpen;
+    const box = document.getElementById("minimap-zoom");
+    box?.classList.toggle("hidden", !minimapZoomOpen);
+  }
   function toggleMobileBoard() {
     if (!isTouchDevice || layoutEditing || !world) return;
     const modal = document.getElementById("modal-board");
@@ -17300,6 +17372,16 @@ body.mobile #touch-skills .tskill[data-slot="t"] { right: 135px; bottom: 15px; }
       useMobileItem();
     });
     onTap("touch-attack", () => doManualAttack());
+    document.getElementById("minimap-wrap")?.addEventListener("pointerdown", (e) => {
+      if (!isTouchDevice || layoutEditing || !world) return;
+      e.preventDefault();
+      e.stopPropagation();
+      toggleMinimapZoom();
+    });
+    document.getElementById("minimap-zoom-close")?.addEventListener("click", () => toggleMinimapZoom(false));
+    document.getElementById("minimap-zoom")?.addEventListener("pointerdown", (e) => {
+      if (e.target === e.currentTarget) toggleMinimapZoom(false);
+    });
     document.getElementById("clock")?.addEventListener("pointerdown", (e) => {
       if (!isTouchDevice || layoutEditing) return;
       e.preventDefault();
