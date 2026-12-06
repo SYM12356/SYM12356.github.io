@@ -13,6 +13,7 @@ var World = (function(){
   var buildingGroup;
   var sunLight=null,canvasEl=null;
   var zoneRooms={}, zoneEntrances={};
+  var dust=null;
 
   function viewWidth(){return (canvasEl&&canvasEl.clientWidth)||window.innerWidth||1;}
   function viewHeight(){return (canvasEl&&canvasEl.clientHeight)||window.innerHeight||1;}
@@ -394,6 +395,14 @@ var World = (function(){
     });
     // 废弃车辆（提供侧向掩护）
     buildCar(sx-12,sz-6,0.4);
+    // 补给油桶
+    if(typeof Assets!=='undefined'&&Assets.has('barrel')){
+      [[sx+6,sz-4],[sx+8.5,sz-2.5]].forEach(function(p){
+        if(!isFree(p[0],p[1],0.8))return;
+        var bm=Assets.get('barrel');bm.position.set(p[0],0,p[1]);
+        buildingGroup.add(bm);addCollider(p[0],p[1],0.64,0.64,0,0.92);
+      });
+    }
     // 出生点地面标识
     var decal=new THREE.Mesh(new THREE.RingGeometry(2.6,3.0,32),
       new THREE.MeshBasicMaterial({color:0x9fb08a,side:THREE.DoubleSide,transparent:true,opacity:0.45}));
@@ -681,6 +690,14 @@ var World = (function(){
           var px=pt.x+(rng()-0.5)*7,pz=pt.z+(rng()-0.5)*7;
           if(!isFree(px,pz,1.3))continue;
           var type=rng(),w,d,h,mat;
+          if(type<0.68&&typeof Assets!=='undefined'&&Assets.has('crate')){
+            var cm=Assets.get('crate');
+            var cs=1.1+rng()*0.25;
+            cm.scale.setScalar(cs);cm.position.set(px,0,pz);cm.rotation.y=rng()*Math.PI;
+            buildingGroup.add(cm);
+            addCollider(px,pz,1.2*cs,1.2*cs,0,1.16*cs);
+            continue;
+          }
           if(type<0.4){w=2.4;d=1.2;h=1.1;mat=MAT.wood;}
           else if(type<0.68){w=1.4;d=1.4;h=1.6;mat=MAT.crate;}
           else if(type<0.86){w=2.0;d=0.9;h=1.9;mat=MAT.metal;}
@@ -690,6 +707,15 @@ var World = (function(){
           addCollider(px,pz,w,d,0,h);
         }
       });
+      if(typeof Assets!=='undefined'&&Assets.has('barrel')){
+        for(var bi=0;bi<2;bi++){
+          var bp=findFree(z.x+(rng()-0.5)*(z.w-8),z.z+(rng()-0.5)*(z.d-8),0.75,10);
+          if(!bp)continue;
+          var bm=Assets.get('barrel');
+          bm.position.set(bp.x,0,bp.z);bm.rotation.y=rng()*Math.PI;
+          buildingGroup.add(bm);addCollider(bp.x,bp.z,0.64,0.64,0,0.92);
+        }
+      }
     });
     // 街道废弃车辆（靠路边停放）
     [[-30,11.5],[38,11.5],[-11.5,-40],[11.5,60],[-70,11.5],[92,-12]].forEach(function(p){
@@ -705,15 +731,20 @@ var World = (function(){
 
   function buildCar(x,z,rot){
     var g=new THREE.Group();
-    var body=new THREE.Mesh(new THREE.BoxGeometry(4.4,1.2,2),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(rngHue(x),0.15,0.3),roughness:0.6,metalness:0.3}));
-    body.position.y=0.9;body.castShadow=true;g.add(body);
-    var cabin=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.9,1.8),MAT.glass);cabin.position.set(-0.2,1.8,0);g.add(cabin);
-    [[1.5,1.0],[1.5,-1.0],[-1.5,1.0],[-1.5,-1.0]].forEach(function(w){
-      var wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.3,12),MAT.dark);
-      wheel.rotation.x=Math.PI/2;wheel.position.set(w[0],0.5,w[1]);g.add(wheel);
-    });
+    var model=(typeof Assets!=='undefined')?Assets.get('car'):null;
+    if(model){
+      g.add(model);
+    }else{
+      var body=new THREE.Mesh(new THREE.BoxGeometry(4.4,1.2,2),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(rngHue(x),0.15,0.3),roughness:0.6,metalness:0.3}));
+      body.position.y=0.9;body.castShadow=true;g.add(body);
+      var cabin=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.9,1.8),MAT.glass);cabin.position.set(-0.2,1.8,0);g.add(cabin);
+      [[1.5,1.0],[1.5,-1.0],[-1.5,1.0],[-1.5,-1.0]].forEach(function(w){
+        var wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.3,12),MAT.dark);
+        wheel.rotation.x=Math.PI/2;wheel.position.set(w[0],0.5,w[1]);g.add(wheel);
+      });
+    }
     g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
-    addCollider(x,z,4.4,2,0,1.5);
+    addCollider(x,z,4.5,2.2,0,1.7);
   }
   function rngHue(x){return ((x*13)%360)/360;}
 
@@ -747,14 +778,19 @@ var World = (function(){
 
   function makeContainer(x,z,tall){
     var g=new THREE.Group();
-    var body=new THREE.Mesh(new THREE.BoxGeometry(tall?1.2:1.6,tall?2:1.0,tall?1.0:1.2),tall?MAT.metal:MAT.wood);
-    body.position.y=tall?1:0.5;body.castShadow=true;g.add(body);
-    // 标记条
-    var stripe=new THREE.Mesh(new THREE.BoxGeometry(tall?1.22:1.62,0.08,tall?1.02:1.22),MAT.mark);
-    stripe.position.y=tall?1.4:0.7;g.add(stripe);
+    var model=(typeof Assets!=='undefined')?(tall?Assets.get('locker'):Assets.get('crate')):null;
+    if(model){
+      model.scale.setScalar(tall?1.0:1.08);
+      model.rotation.y=(tall?0:U.rand(-0.12,0.12));
+      g.add(model);
+    }else{
+      var body=new THREE.Mesh(new THREE.BoxGeometry(tall?1.2:1.6,tall?2:1.0,tall?1.0:1.2),tall?MAT.metal:MAT.wood);
+      body.position.y=tall?1:0.5;body.castShadow=true;g.add(body);
+      var stripe=new THREE.Mesh(new THREE.BoxGeometry(tall?1.22:1.62,0.08,tall?1.02:1.22),MAT.mark);
+      stripe.position.y=tall?1.4:0.7;g.add(stripe);
+    }
     g.position.set(x,0,z);buildingGroup.add(g);
-    // 容器实体碰撞（尺寸略小于视觉，避免挡住搜刮交互距离）
-    addCollider(x,z,tall?1.1:1.5,tall?0.9:1.1,0,tall?2:1);
+    addCollider(x,z,tall?1.05:1.3,tall?0.72:1.15,0,tall?2.0:1.2);
     return g;
   }
 
@@ -802,6 +838,29 @@ var World = (function(){
     var sc=0.85+rng()*0.4;g.scale.setScalar(sc);
     g.position.set(x,0,z);scene.add(g);
   }
+  function makeDustTexture(){
+    var c=document.createElement('canvas');c.width=c.height=32;
+    var ctx=c.getContext('2d'),g=ctx.createRadialGradient(16,16,0,16,16,16);
+    g.addColorStop(0,'rgba(255,248,220,.9)');g.addColorStop(0.4,'rgba(230,220,190,.35)');g.addColorStop(1,'rgba(230,220,190,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,32,32);
+    return new THREE.CanvasTexture(c);
+  }
+  function buildDust(){
+    var count=quality==='low'?100:220;
+    var pos=new Float32Array(count*3);
+    var rng=mulberry(20261206);
+    for(var i=0;i<count;i++){
+      pos[i*3]=(rng()-0.5)*210;
+      pos[i*3+1]=0.5+rng()*12;
+      pos[i*3+2]=(rng()-0.5)*210;
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    var mat=new THREE.PointsMaterial({size:0.16,map:makeDustTexture(),transparent:true,opacity:0.32,
+      depthWrite:false,blending:THREE.AdditiveBlending,color:0xdcd4b8,sizeAttenuation:true});
+    dust=new THREE.Points(geo,mat);scene.add(dust);
+  }
+
   function onRoad(x,z,pad){
     pad=pad||0;
     return DATA.MAP.roads.some(function(r){
@@ -827,6 +886,7 @@ var World = (function(){
     for(var j=0;j<9;j++)addLamp(-88+j*22,11.5,Math.PI);
     for(var k2=0;k2<5;k2++)addLamp(11.5,-80+k2*40,-Math.PI/2);
     buildCampusProps(rng);
+    buildDust();
   }
   // 学院环境道具：旗杆、横幅、标语牌、长椅、垃圾桶、栅栏、空调外机
   function buildCampusProps(rng){
@@ -982,6 +1042,7 @@ var World = (function(){
   var pulse=0;
   function update(dt,gameTime){
     pulse+=dt;
+    if(dust)dust.rotation.y+=dt*0.004;
     for(var id in extractMeshes){
       var g=extractMeshes[id];
       g.children[0].material.opacity=0.45+Math.sin(pulse*2)*0.2;

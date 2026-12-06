@@ -30,6 +30,7 @@ var Player = (function(){
     lastDamage:0
   };
   var camera, viewGroup, weaponMesh, muzzleFlash;
+  var artGroup=null, artKey=null, muzzleLight=null;
   var sens=8;
 
   function init(cam){
@@ -116,8 +117,59 @@ var Player = (function(){
     // 枪口火焰
     muzzleFlash=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,6),new THREE.MeshBasicMaterial({color:0xffd066,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
     muzzleFlash.position.set(0,0,-0.9);weaponMesh.add(muzzleFlash);
-    weaponMesh.position.set(0.22,-0.22,-0.35);
+    if(typeof IS_HANDHELD==='undefined'||!IS_HANDHELD){
+      muzzleLight=new THREE.PointLight(0xffc36a,0,10,2);
+      muzzleLight.position.copy(muzzleFlash.position);
+      weaponMesh.add(muzzleLight);
+    }
+    weaponMesh.position.set(0.20,-0.24,-0.30);
     viewGroup.add(weaponMesh);
+    buildArtWeapon();
+  }
+
+  // ---------- Blender 低模武器（失败则保留程序化模型）----------
+  function artKeyFor(type){
+    if(type==='pistol')return 'pistol';
+    if(type==='sniper'||type==='dmr')return 'sniper';
+    return 'rifle';
+  }
+  function buildArtWeapon(){
+    if(typeof Assets==='undefined'||!Assets.has('rifle'))return;
+    artGroup=new THREE.Group();
+    weaponMesh.add(artGroup);
+    weaponMesh.children.forEach(function(c){
+      if(c!==artGroup&&c!==muzzleFlash)c.visible=false;
+    });
+    refreshArtWeapon();
+  }
+  function refreshArtWeapon(){
+    if(!artGroup||!p.weapon)return;
+    var key=artKeyFor(p.weapon.def.type);
+    if(key===artKey)return;
+    while(artGroup.children.length)artGroup.remove(artGroup.children[0]);
+    var model=Assets.get(key);
+    if(!model)return;
+    artKey=key;
+    // Blender 里枪口朝 -Y；glTF 转成 +Z，旋转 180° 指向 -Z
+    model.rotation.y=Math.PI;
+    var box=new THREE.Box3().setFromObject(model);
+    var size=new THREE.Vector3();box.getSize(size);
+    var target=key==='pistol'?0.44:key==='sniper'?0.78:0.60;
+    var s=target/Math.max(size.z,0.001);
+    model.scale.setScalar(s);
+    box.setFromObject(model);
+    var center=new THREE.Vector3();box.getCenter(center);
+    model.position.x-=center.x;
+    model.position.y-=center.y+0.035;
+    model.position.z-=box.max.z+0.10; // 枪托靠近相机
+    artGroup.add(model);
+    box.setFromObject(model);
+    if(muzzleFlash){
+      muzzleFlash.visible=true;
+      muzzleFlash.scale.setScalar(key==='pistol'?0.75:1);
+      muzzleFlash.position.set(0,(box.min.y+box.max.y)/2,box.min.z-0.025);
+      if(muzzleLight)muzzleLight.position.copy(muzzleFlash.position);
+    }
   }
   function updateViewModel(){
     if(!weaponMesh)return;
@@ -125,6 +177,11 @@ var Player = (function(){
     weaponMesh.visible=visible;
     if(!visible)return;
     var type=p.weapon.def.type;
+    if(artGroup){
+      weaponMesh.scale.setScalar(1);
+      refreshArtWeapon();
+      return;
+    }
     var scale=type==='sniper'?1.25:type==='smg'?0.9:type==='pistol'?0.75:1;
     weaponMesh.scale.setScalar(scale);
     if(scopeMesh)scopeMesh.visible=(type==='dmr'||type==='sniper');
@@ -132,6 +189,7 @@ var Player = (function(){
   function flashMuzzle(){
     if(!muzzleFlash)return;
     muzzleFlash.material.opacity=0.9;
+    if(muzzleLight){muzzleLight.intensity=2.6;setTimeout(function(){if(muzzleLight)muzzleLight.intensity=0;},55);}
     setTimeout(function(){if(muzzleFlash)muzzleFlash.material.opacity=0;},45);
   }
 
@@ -278,10 +336,16 @@ var Player = (function(){
     // 视图模型动画
     if(weaponMesh){
       var adsPos=p.adsT*0.18;
-      weaponMesh.position.x=U.lerp(0.22,0.0,p.adsT);
-      weaponMesh.position.y=U.lerp(-0.22+bobY,-0.14,p.adsT);
-      weaponMesh.position.z=U.lerp(-0.35,-0.28,p.adsT);
+      weaponMesh.position.x=U.lerp(0.20,0.0,p.adsT);
+      weaponMesh.position.y=U.lerp(-0.24+bobY,-0.155,p.adsT);
+      weaponMesh.position.z=U.lerp(-0.30,-0.30,p.adsT);
       weaponMesh.rotation.x=p.recoil*1.2;
+      if(artGroup){
+        var hip=1-U.clamp(p.adsT,0,1);
+        artGroup.rotation.y=-0.075*hip;
+        artGroup.rotation.x=0.012*hip;
+        artGroup.rotation.z=0.018*hip;
+      }
       weaponMesh.visible=p.firstPerson&&!!p.weapon;
     }
   }
@@ -597,26 +661,46 @@ var EnemyManager = (function(){
   function spawn(typeId,x,z){
     var td=DATA.ENEMY_TYPES[typeId];
     var group=new THREE.Group();
-    var mat=new THREE.MeshStandardMaterial({color:td.color,roughness:0.85});
-    var body=new THREE.Mesh(bodyGeo,mat);body.position.y=0.9;body.castShadow=true;group.add(body);
-    var head=new THREE.Mesh(headGeo,new THREE.MeshStandardMaterial({color:0x9a8065,roughness:0.9}));
-    head.position.y=1.85;head.castShadow=true;group.add(head);
-    var gun=new THREE.Mesh(gunGeo,new THREE.MeshStandardMaterial({color:0x222,metalness:0.6}));
-    gun.position.set(0.3,1.1,-0.4);group.add(gun);
-    // 护甲片
-    var vest=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.6,0.55),new THREE.MeshStandardMaterial({color:0x2e352e,roughness:0.7}));
-    vest.position.y=1.15;group.add(vest);
+    var mesh=null,headMesh=null,model=null;
+    if(typeof Assets!=='undefined'&&Assets.has('soldier')){
+      model=Assets.get('soldier',true);
+      var base=new THREE.Color(td.color).convertSRGBToLinear();
+      model.traverse(function(o){
+        if(!o.isMesh||!o.material)return;
+        var n=o.material.name||'';
+        if(n==='Uniform')o.material.color.copy(base);
+        else if(n==='Vest')o.material.color.copy(base).multiplyScalar(0.62);
+        else if(n==='Helmet')o.material.color.copy(base).multiplyScalar(0.48);
+        else if(n==='Boots')o.material.color.setHex(0x181a16);
+        if(n==='Helmet'&&!headMesh)headMesh=o;
+      });
+      var bb=new THREE.Box3().setFromObject(model);
+      var h=Math.max(0.1,bb.max.y-bb.min.y);
+      model.scale.setScalar(1.78/h);
+      group.add(model);
+      mesh=model;
+    }else{
+      var mat=new THREE.MeshStandardMaterial({color:td.color,roughness:0.85});
+      var body=new THREE.Mesh(bodyGeo,mat);body.position.y=0.9;body.castShadow=true;group.add(body);
+      var head=new THREE.Mesh(headGeo,new THREE.MeshStandardMaterial({color:0x9a8065,roughness:0.9}));
+      head.position.y=1.85;head.castShadow=true;group.add(head);
+      var gun=new THREE.Mesh(gunGeo,new THREE.MeshStandardMaterial({color:0x222,metalness:0.6}));
+      gun.position.set(0.3,1.1,-0.4);group.add(gun);
+      var vest=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.6,0.55),new THREE.MeshStandardMaterial({color:0x2e352e,roughness:0.7}));
+      vest.position.y=1.15;group.add(vest);
+      mesh=body;headMesh=head;
+    }
     group.position.set(x,0,z);scene.add(group);
 
     var e={
-      typeId:typeId,typeDef:td,group:group,mesh:body,headMesh:head,
+      typeId:typeId,typeDef:td,group:group,mesh:mesh,headMesh:headMesh,model:model,
       pos:new THREE.Vector3(x,0,z),vel:new THREE.Vector3(),
       hp:td.hp,maxHp:td.hp,armor:td.armor,alive:true,
       state:'patrol',stateT:0,alert:0,
       yaw:U.rand(0,Math.PI*2),
       patrolTarget:new THREE.Vector3(x,0,z),
       fireCooldown:U.rand(0.5,2), burst:0,
-      coverPoint:null, lastSeen:null, talkCooldown:0,
+      coverPoint:null, lastSeen:null, talkCooldown:0, walkPhase:U.rand(0,6),
       takeDamage:function(amount,part,game){
         if(!this.alive)return;
         // 敌人护甲减伤
@@ -732,6 +816,7 @@ var EnemyManager = (function(){
       }
 
       // 移动
+      var moving=false;
       if(moveTarget){
         var mdx=moveTarget.x-e.pos.x,mdz=moveTarget.z-e.pos.z;
         var mlen=Math.hypot(mdx,mdz);
@@ -739,16 +824,22 @@ var EnemyManager = (function(){
           var vx=mdx/mlen*runSpeed,vz=mdz/mlen*runSpeed;
           var nx=e.pos.x+vx*dt,nz=e.pos.z+vz*dt;
           var res=World.resolveCollision(nx,nz,0.5,0,2);
+          moving=(Math.abs(res.x-e.pos.x)+Math.abs(res.z-e.pos.z))>0.001;
           e.pos.x=res.x;e.pos.z=res.z;
           e.yaw=U.angleLerp(e.yaw,Math.atan2(mdz,mdx),dt*4);
         }
       }else if(canSee){
         e.yaw=U.angleLerp(e.yaw,Math.atan2(dz,dx),dt*6);
       }
+      if(e.model){
+        e.walkPhase+=dt*(moving?9:2.2);
+        e.model.position.y=Math.abs(Math.sin(e.walkPhase))*0.035;
+        e.model.rotation.z=Math.sin(e.walkPhase*0.5)*0.012;
+      }
       e.group.position.set(e.pos.x,e.group.position.y,e.pos.z);
       e.group.rotation.y=-e.yaw+Math.PI/2;
       // 视野指示（高处可见）
-      if(e.state==='combat')e.headMesh.material.emissive=new THREE.Color(0x330000);
+      if(e.state==='combat'&&e.headMesh&&e.headMesh.material)e.headMesh.material.emissive=new THREE.Color(0x330000);
     });
   }
 

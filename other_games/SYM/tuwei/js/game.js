@@ -39,29 +39,32 @@ window.game = (function(){
     G.touchMode=s.settings.control==='mobile'||(s.settings.control!=='pc'&&IS_HANDHELD);
     document.body.classList.toggle('touch-mode',G.touchMode);
 
-    // 加载进度（模拟，实际是初始化）
-    setLoad(10,'初始化渲染器…');
+    // 加载进度：先载入 Blender 低模资产，再生成场景
+    setLoad(10,'载入美术资源…');
     setTimeout(function(){
-      var ctx=World.init(canvas,s.settings.quality);
-      setLoad(55,'生成学院场景…');
-      setTimeout(function(){
-        Player.init(World.getCamera());
-        ctx.scene.add(World.getCamera()); // 相机加入场景以挂载视图模型
-        EnemyManager.init(ctx.scene);
-        setLoad(90,'装载系统…');
+      Assets.load(function(){
+        setLoad(38,'初始化渲染器…');
+        var ctx=World.init(canvas,s.settings.quality);
+        setLoad(62,'生成学院场景…');
         setTimeout(function(){
-          setLoad(100,'就绪');
+          Player.init(World.getCamera());
+          ctx.scene.add(World.getCamera()); // 相机加入场景以挂载视图模型
+          EnemyManager.init(ctx.scene);
+          setLoad(90,'装载系统…');
           setTimeout(function(){
-            hide('screen-loading');show('screen-menu');
-            refreshMenu();
-            // 线上（HTTP/HTTPS）显示返回个人站入口；本地双击打开时隐藏
-            var back=$('btn-back-site');
-            if(back)back.hidden=(location.protocol==='file:');
-            bindUI();bindMobile();
-            lastT=U.now();loop();
-          },350);
-        },200);
-      },150);
+            setLoad(100,'就绪');
+            setTimeout(function(){
+              hide('screen-loading');show('screen-menu');
+              refreshMenu();
+              // 线上（HTTP/HTTPS）显示返回个人站入口；本地双击打开时隐藏
+              var back=$('btn-back-site');
+              if(back)back.hidden=(location.protocol==='file:');
+              bindUI();bindMobile();
+              lastT=U.now();loop();
+            },300);
+          },150);
+        },120);
+      });
     },100);
   }
   function setLoad(p,t){$('load-fill').style.width=p+'%';$('load-text').textContent=t;}
