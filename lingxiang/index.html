@@ -1812,29 +1812,12 @@ body.mobile .cl-entry li { font-size: 10px; line-height: 1.65; }
   transition: opacity .7s ease, visibility .7s ease;
 }
 #splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
-.splash-inner { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.splash-icon {
-  width: min(42vw, 230px);
-  height: auto;
-  filter: drop-shadow(0 0 28px rgba(225, 29, 72, .28));
-  animation: splashIcon 2.2s cubic-bezier(.2,.7,.2,1) both;
-}
-.splash-line {
-  width: 120px; height: 2px;
-  background: linear-gradient(90deg, transparent, #E8B84B, transparent);
-  transform-origin: center;
-  animation: splashLine 1.8s .35s ease both;
-}
-@keyframes splashIcon {
-  0% { opacity: 0; transform: scale(.72) rotate(-8deg); }
-  30% { opacity: 1; transform: scale(1.04) rotate(1deg); }
-  70% { opacity: 1; transform: scale(1) rotate(0); }
-  100% { opacity: 0; transform: scale(1.08); }
-}
-@keyframes splashLine {
-  0% { opacity: 0; transform: scaleX(.1); }
-  45% { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0; transform: scaleX(.4); }
+.splash-lockup { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+#splashSvg { filter: drop-shadow(0 0 22px rgba(34,211,238,.18)); will-change: transform, opacity; }
+.splash-word { opacity: 0; text-align: center; will-change: opacity, transform; }
+.sw-cn { font-size: 32px; font-weight: 600; letter-spacing: 7px; color: #f4f7ff; text-indent: 7px; }
+.sw-en { margin-top: 8px; font: 11px/1 ui-monospace, Menlo, monospace; letter-spacing: 6px; color: #7c8aa5; }
+@media (max-width: 520px) { .sw-cn { font-size: 24px; letter-spacing: 5px; } }
 }
 
 #screen-title {
@@ -3328,40 +3311,35 @@ body.mobile #minimap-wrap:active { opacity: .8; }
 
   <!-- ===================== 启动图标 ===================== -->
   <div id="splash" aria-hidden="true">
-    <div class="splash-inner">
-      <svg class="splash-icon" width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-        <g stroke="#e11d48" stroke-width="88" stroke-linecap="butt">
-          <line x1="96" y1="256" x2="416" y2="256"/>
-          <line x1="256" y1="96" x2="256" y2="416"/>
-        </g>
-        <g fill="#e11d48">
-          <path d="M40 256 L96 212 L96 300 Z"/>
-          <path d="M472 256 L416 212 L416 300 Z"/>
-          <path d="M256 40 L212 96 L300 96 Z"/>
-          <path d="M256 472 L212 416 L300 416 Z"/>
-        </g>
-        <g fill="none" stroke="#fffdf6" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M170 256 L102 256 M116 245 L102 256 L116 267"/>
-          <path d="M342 256 L410 256 M396 245 L410 256 L396 267"/>
-          <path d="M256 170 L256 102 M245 116 L256 102 L267 116"/>
-          <path d="M256 342 L256 410 M245 396 L256 410 L267 396"/>
-        </g>
-        <g fill="none" stroke="#000000" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M170 256 L102 256 M116 245 L102 256 L116 267"/>
-          <path d="M342 256 L410 256 M396 245 L410 256 L396 267"/>
-          <path d="M256 170 L256 102 M245 116 L256 102 L267 116"/>
-          <path d="M256 342 L256 410 M245 396 L256 410 L267 396"/>
-        </g>
-        <g fill="#E8B84B">
-          <rect x="226" y="214" width="12" height="12"/><rect x="238" y="214" width="12" height="12"/><rect x="250" y="214" width="12" height="12"/><rect x="262" y="214" width="12" height="12"/><rect x="274" y="214" width="12" height="12"/><rect x="286" y="214" width="12" height="12"/>
-          <rect x="214" y="226" width="12" height="12"/><rect x="214" y="238" width="12" height="12"/>
-          <rect x="226" y="250" width="12" height="12"/><rect x="238" y="250" width="12" height="12"/><rect x="250" y="250" width="12" height="12"/><rect x="262" y="250" width="12" height="12"/><rect x="274" y="250" width="12" height="12"/>
-          <rect x="286" y="262" width="12" height="12"/><rect x="286" y="274" width="12" height="12"/>
-          <rect x="214" y="286" width="12" height="12"/><rect x="226" y="286" width="12" height="12"/><rect x="238" y="286" width="12" height="12"/><rect x="250" y="286" width="12" height="12"/><rect x="262" y="286" width="12" height="12"/><rect x="274" y="286" width="12" height="12"/>
+    <div class="splash-lockup">
+      <svg id="splashSvg" viewBox="0 0 512 512" width="248" height="248">
+        <defs>
+          <linearGradient id="q3" gradientUnits="userSpaceOnUse" x1="112" y1="172" x2="256" y2="256">
+            <stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#4ade80"/>
+          </linearGradient>
+          <linearGradient id="q4" gradientUnits="userSpaceOnUse" x1="256" y1="256" x2="400" y2="172">
+            <stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#f472b6"/>
+          </linearGradient>
+          <linearGradient id="q7" gradientUnits="userSpaceOnUse" x1="400" y1="172" x2="400" y2="340">
+            <stop offset="0%" stop-color="#f472b6"/><stop offset="55%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#22d3ee"/>
+          </linearGradient>
+        </defs>
+        <g id="splashEdges" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="18"></g>
+        <g id="splashFinal" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="18" opacity="0">
+          <path d="M256 88 L400 172 M112 340 L256 424" stroke="#42506b" stroke-width="14"/>
+          <path d="M256 88 L112 172" stroke="#22d3ee"/>
+          <path d="M400 340 L256 424" stroke="#22d3ee"/>
+          <path d="M112 172 L112 340" stroke="#f472b6"/>
+          <path d="M256 256 L256 424" stroke="#4ade80"/>
+          <path d="M112 172 L256 256" stroke="url(#q3)"/>
+          <path d="M256 256 L400 172" stroke="url(#q4)"/>
+          <path d="M400 172 L400 340" stroke="url(#q7)"/>
         </g>
       </svg>
-      <div class="splash-studio">SYM游戏工作室出品</div>
-      <div class="splash-line"></div>
+      <div class="splash-word" id="splashWord">
+        <div class="sw-cn">幻方原点</div>
+        <div class="sw-en">HF &middot; ORIGIN</div>
+      </div>
     </div>
   </div>
 
@@ -18626,6 +18604,74 @@ body.mobile #minimap-wrap:active { opacity: .8; }
     ui.showTitle();
     if (!scene && !selftestActive) startAttract();
   }
+
+  /* ---- 开场动画：与首页一致（S → Y → M 逐笔，然后浮出字标） ---- */
+  (function initSplashAnim(){
+    const splash = document.getElementById('splash');
+    if (!splash) return;
+    const GEO = {1:'M256 88 L112 172',2:'M256 88 L400 172',3:'M112 172 L256 256',
+                 4:'M256 256 L400 172',5:'M112 172 L112 340',6:'M256 256 L256 424',
+                 7:'M400 172 L400 340',8:'M112 340 L256 424',9:'M400 340 L256 424'};
+    const LETTERS = [
+      {c:'#22d3ee', e:[[1,0.00],[3,0.10],[4,0.20],[7,0.30],[9,0.40]]},
+      {c:'#4ade80', e:[[3,0.60],[4,0.70],[6,0.80]]},
+      {c:'#f472b6', e:[[5,1.10],[3,1.20],[4,1.30],[7,1.40]]}
+    ];
+    const GRAY=[2,8], T_END=3.00, F0=1.90, F1=2.25, W0=2.00, W1=2.36;
+    const g=document.getElementById('splashEdges');
+    const fin=document.getElementById('splashFinal');
+    const wordEl=document.getElementById('splashWord');
+    const svgEl=document.getElementById('splashSvg');
+    if(!g||!fin) return;
+    const NS='http://www.w3.org/2000/svg', paths={}, lens={};
+    [1,2,3,4,5,6,7,8,9].forEach(n=>{
+      const p=document.createElementNS(NS,'path');
+      p.setAttribute('d',GEO[n]);
+      p.setAttribute('stroke', GRAY.includes(n)?'#42506b':'#4b5a75');
+      p.setAttribute('stroke-width', GRAY.includes(n)?'14':'18');
+      p.style.opacity=0; g.appendChild(p); paths[n]=p;
+    });
+    Object.keys(paths).forEach(k=>lens[k]=paths[k].getTotalLength());
+    function state(n,t){
+      let drawAt=null,color=null;
+      for(const L of LETTERS) for(const [e,d] of L.e){
+        if(e!==n) continue;
+        if(drawAt===null||d<drawAt) drawAt=d;
+        if(t>=d) color=L.c;
+      }
+      if(drawAt===null) return null;
+      const pr=Math.min(1,Math.max(0,(t-drawAt)/0.26));
+      return {op:pr>0?1:0, off:1-pr, color:color||'#4b5a75'};
+    }
+    function render(t){
+      t=Math.min(t,T_END);
+      for(const k of Object.keys(paths)){
+        const n=+k, p=paths[k];
+        if(GRAY.includes(n)){ p.style.opacity=Math.min(1,t/0.5)*0.55; continue; }
+        const st=state(n,t);
+        if(!st){ p.style.opacity=0; continue; }
+        p.style.opacity=st.op; p.setAttribute('stroke',st.color);
+        const L=lens[k];
+        p.style.strokeDasharray=L; p.style.strokeDashoffset=L*st.off;
+      }
+      const fd=Math.min(1,Math.max(0,(t-F0)/(F1-F0)));
+      fin.style.opacity=fd; g.style.opacity=1-fd*0.9;
+      const wo=Math.min(1,Math.max(0,(t-W0)/(W1-W0)));
+      const ease=wo*wo*(3-2*wo);
+      if(wordEl){ wordEl.style.opacity=ease; wordEl.style.transform='translateY('+((1-ease)*12).toFixed(2)+'px)'; }
+      if(svgEl){ svgEl.style.transform='translateY('+(-ease*16).toFixed(2)+'px) scale('+(1-ease*0.16).toFixed(3)+')'; }
+    }
+    render(0);
+    let raf=null,t0=null;
+    function tick(now){
+      if(!t0) t0=now;
+      const t=(now-t0)/1000;
+      if(t>=T_END){ render(T_END); return; }
+      render(t); raf=requestAnimationFrame(tick);
+    }
+    raf=requestAnimationFrame(tick);
+  })();
+
   function showSplash() {
     if (selftestActive || params.get("scene")) {
       document.getElementById("splash")?.remove();
@@ -18641,7 +18687,7 @@ body.mobile #minimap-wrap:active { opacity: .8; }
       window.setTimeout(() => splash.remove(), 720);
     };
     splash.addEventListener("pointerdown", finish2);
-    window.setTimeout(finish2, 2100);
+    window.setTimeout(finish2, 3200);
   }
   window.__game = {
     get world() {

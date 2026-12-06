@@ -2256,66 +2256,23 @@
     <div class="wrap">
       <div class="sec-no reveal ds-badge-wrap"><span class="ds-badge">03 / BOARD</span></div>
       <div class="board-title reveal">
-        <div class="board-icon"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block"><!-- 粗臂十字架：两条粗红线交叉，中心自然融合成方块，无分割线 -->
-  <g stroke="#e11d48" stroke-width="88" stroke-linecap="butt">
-    <!-- 横臂（臂宽 = 88） -->
-    <line x1="96" y1="256" x2="416" y2="256"/>
-    <!-- 竖臂（臂宽 = 88） -->
-    <line x1="256" y1="96" x2="256" y2="416"/>
-  </g>
-  <!-- 四端三角形（底边 = 臂宽 88，与臂同色） -->
-  <g fill="#e11d48">
-    <!-- 左端三角形：底边 (96,212)-(96,300)，尖在 x=40 -->
-    <path d="M40 256 L96 212 L96 300 Z"/>
-    <!-- 右端三角形：底边 (416,212)-(416,300)，尖在 x=472 -->
-    <path d="M472 256 L416 212 L416 300 Z"/>
-    <!-- 上端三角形：底边 (212,96)-(300,96)，尖在 y=40 -->
-    <path d="M256 40 L212 96 L300 96 Z"/>
-    <!-- 下端三角形：底边 (212,416)-(300,416)，尖在 y=472 -->
-    <path d="M256 472 L212 416 L300 416 Z"/>
-  </g>
-  <!-- 臂上黑色箭头（斜度与端部三角形平行） -->
-  <g fill="none" stroke="#000000" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 左臂：尖端(102,256)，张开(116,245)/(116,267)，斜率 11/14 与三角形 44/56 平行 -->
-    <path d="M170 256 L102 256 M116 245 L102 256 L116 267"/>
-    <!-- 右臂：尖端(410,256)，张开(396,245)/(396,267) -->
-    <path d="M342 256 L410 256 M396 245 L410 256 L396 267"/>
-    <!-- 上臂：尖端(256,102)，张开(245,116)/(267,116)，斜率 14/11 与上三角 56/44 平行 -->
-    <path d="M256 170 L256 102 M245 116 L256 102 L267 116"/>
-    <!-- 下臂：尖端(256,410)，张开(245,396)/(267,396) -->
-    <path d="M256 342 L256 410 M245 396 L256 410 L267 396"/>
-  </g>
-  <!-- 中心金色像素 S（7x7 格，每格 12px，起点(214,214)，金色 #E8B84B） -->
-  <g fill="#E8B84B">
-    <!-- 行0（与行6 同长，往右加一格：226-286） -->
-    <rect x="226" y="214" width="12" height="12"/>
-    <rect x="238" y="214" width="12" height="12"/>
-    <rect x="250" y="214" width="12" height="12"/>
-    <rect x="262" y="214" width="12" height="12"/>
-    <rect x="274" y="214" width="12" height="12"/>
-    <rect x="286" y="214" width="12" height="12"/>
-    <!-- 行1（只有左侧竖线） -->
-    <rect x="214" y="226" width="12" height="12"/>
-    <!-- 行2（只有左侧竖线） -->
-    <rect x="214" y="238" width="12" height="12"/>
-    <!-- 行3 -->
-    <rect x="226" y="250" width="12" height="12"/>
-    <rect x="238" y="250" width="12" height="12"/>
-    <rect x="250" y="250" width="12" height="12"/>
-    <rect x="262" y="250" width="12" height="12"/>
-    <rect x="274" y="250" width="12" height="12"/>
-    <!-- 行4 -->
-    <rect x="286" y="262" width="12" height="12"/>
-    <!-- 行5 -->
-    <rect x="286" y="274" width="12" height="12"/>
-    <!-- 行6（与行0 同长：214-274） -->
-    <rect x="214" y="286" width="12" height="12"/>
-    <rect x="226" y="286" width="12" height="12"/>
-    <rect x="238" y="286" width="12" height="12"/>
-    <rect x="250" y="286" width="12" height="12"/>
-    <rect x="262" y="286" width="12" height="12"/>
-    <rect x="274" y="286" width="12" height="12"/>
-  </g></svg></div>
+        <div class="board-icon"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block">
+<defs>
+<linearGradient id="b3" gradientUnits="userSpaceOnUse" x1="112" y1="172" x2="256" y2="256"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#4ade80"/></linearGradient>
+<linearGradient id="b4" gradientUnits="userSpaceOnUse" x1="256" y1="256" x2="400" y2="172"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>
+<linearGradient id="b7" gradientUnits="userSpaceOnUse" x1="400" y1="172" x2="400" y2="340"><stop offset="0%" stop-color="#f472b6"/><stop offset="55%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="18">
+<path d="M256 88 L400 172 M112 340 L256 424" stroke="#42506b" stroke-width="14"/>
+<path d="M256 88 L112 172" stroke="#22d3ee"/>
+<path d="M400 340 L256 424" stroke="#22d3ee"/>
+<path d="M112 172 L112 340" stroke="#f472b6"/>
+<path d="M256 256 L256 424" stroke="#4ade80"/>
+<path d="M112 172 L256 256" stroke="url(#b3)"/>
+<path d="M256 256 L400 172" stroke="url(#b4)"/>
+<path d="M400 172 L400 340" stroke="url(#b7)"/>
+</g>
+</svg></div>
         <h2 class="sec-title" style="margin-bottom:0">SYM<span data-i18n="b_title">桌游</span></h2>
       </div>
       <p class="sec-sub reveal" data-i18n="b_sub">自研桌游 · 武侠对战 + 战术卡牌</p>
