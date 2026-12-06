@@ -2923,6 +2923,52 @@ body.mobile #touch-chat {
   #chat-feed .chat-line { font-size: 9px; }
 }
 
+/* 结算：战绩表与分享 */
+.result-scoreboard {
+  margin: 10px 0 8px;
+  border: 1.2px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--card);
+}
+.result-scoreboard table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.result-scoreboard th { padding: 5px 4px; font-size: 9px; color: var(--muted); font-weight: 500; text-align: right; border-bottom: 1px solid var(--line); }
+.result-scoreboard th:nth-child(2) { text-align: left; }
+.result-scoreboard td { padding: 5px 4px; border-bottom: 1px dashed var(--line); text-align: right; }
+.result-scoreboard td:nth-child(2) { text-align: left; }
+.result-scoreboard tr:last-child td { border-bottom: 0; }
+.result-scoreboard tr.me td { background: rgba(63,175,155,.09); }
+.rsb-who { display: inline-flex; align-items: center; gap: 5px; }
+.rsb-av { width: 18px; height: 18px; border-radius: 50%; background: var(--paper-3); border: 1px solid var(--line); display: inline-block; }
+.result-share-actions { display: flex; gap: 6px; margin: 8px 0; }
+.result-share-actions .btn { flex: 1; padding: 7px; font-size: 11px; }
+body.mobile .result-scoreboard { font-size: 10px; }
+body.mobile .result-scoreboard th, body.mobile .result-scoreboard td { padding: 4px 2px; }
+body.mobile .result-share-actions .btn { font-size: 10px; }
+
+/* 最近队友 */
+.recent-mates {
+  margin-top: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--card);
+}
+.recent-mates-head { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 9px; background: rgba(63,175,155,.1); font-size: 11px; }
+.recent-mates-head span { font-size: 9px; color: var(--muted); font-weight: 400; }
+.recent-mate-row { display: flex; align-items: center; gap: 7px; padding: 7px 9px; border-top: 1px dashed var(--line); font-size: 11px; }
+.recent-mate-av { width: 22px; height: 22px; border-radius: 50%; background: var(--paper-3); border: 1px solid var(--line); flex: none; }
+.recent-mate-row b { display: block; font-size: 11px; }
+.recent-mate-row small { display: block; font-size: 9px; color: var(--muted); margin-top: 1px; }
+.recent-mate-record { margin-left: auto; font-size: 9px; color: var(--muted); }
+.recent-mate-invite { font-family: inherit; font-size: 9px; border: 1px solid var(--ink); border-radius: 4px; padding: 3px 7px; background: var(--paper-2); color: var(--ink); cursor: pointer; }
+body.mobile .recent-mate-row { padding: 6px 8px; }
+body.mobile .recent-mates-head { font-size: 10px; }
+
+.result-card .result-scoreboard { width: 100%; max-width: 620px; flex: none; }
+.result-scoreboard table { table-layout: fixed; }
+.result-scoreboard th:nth-child(1), .result-scoreboard td:nth-child(1) { width: 36%; }
+
 </style>
 </head>
 <body>
@@ -3118,7 +3164,7 @@ body.mobile #touch-chat {
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.6.1</div>
+          <div class="title-ver">v1.7.0</div>
         </div>
       </div>
     </div>
@@ -3193,7 +3239,13 @@ body.mobile #touch-chat {
       <p id="result-sub" class="sub"></p>
       <div id="result-mvp" class="result-mvp"></div>
       <div id="result-teams" class="result-teams"></div>
+      <div id="result-scoreboard" class="result-scoreboard"></div>
       <div class="result-stats" id="result-stats"></div>
+      <div class="result-share-actions">
+        <button id="btn-save-card" class="btn">保存战绩图</button>
+        <button id="btn-copy-stats" class="btn">复制战绩</button>
+        <button id="btn-share-card" class="btn">分享</button>
+      </div>
       <div id="result-progress" class="result-progress hidden"></div>
       <div class="menu-buttons result-actions">
         <button id="btn-again" class="btn primary">再来一局</button>
@@ -3444,7 +3496,7 @@ body.mobile #touch-chat {
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.6.1</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.7.0</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -5287,6 +5339,7 @@ body.mobile #touch-chat {
     } else if (t.kind === "tower") {
       if (killer?.kind === "hero") {
         killer.gold += TOWER_GOLD;
+        killer.towersDestroyed = (killer.towersDestroyed ?? 0) + 1;
         addXp(w, killer, TOWER_XP);
       }
       w.events.push({ type: "tower", team: t.team, text: `${t.name} \u88AB\u6467\u6BC1` });
@@ -9332,6 +9385,751 @@ body.mobile #touch-chat {
     }
   }
 
+  // src/recentMates.ts
+  var KEY3 = "lx-recent-mates-v1";
+  var MAX = 8;
+  function loadRecentMates() {
+    try {
+      const raw = localStorage.getItem(KEY3);
+      if (!raw) return [];
+      const list = JSON.parse(raw);
+      if (!Array.isArray(list)) return [];
+      return list.filter((x) => x && typeof x.name === "string" && typeof x.hero === "string").slice(0, MAX).map((x) => ({
+        name: String(x.name).slice(0, 16),
+        hero: String(x.hero),
+        at: Number(x.at) || Date.now(),
+        wins: Number(x.wins) || 0,
+        losses: Number(x.losses) || 0
+      }));
+    } catch {
+      return [];
+    }
+  }
+  function addRecentMates(mates, win) {
+    const list = loadRecentMates();
+    const now = Date.now();
+    for (const mate of mates) {
+      const name = mate.name.trim().slice(0, 16);
+      if (!name) continue;
+      let row = list.find((x) => x.name === name);
+      if (!row) {
+        row = { name, hero: mate.hero, at: now, wins: 0, losses: 0 };
+        list.unshift(row);
+      } else {
+        row.hero = mate.hero;
+        row.at = now;
+        const i = list.indexOf(row);
+        if (i > 0) {
+          list.splice(i, 1);
+          list.unshift(row);
+        }
+      }
+      if (win) row.wins += 1;
+      else row.losses += 1;
+    }
+    const trimmed = list.slice(0, MAX);
+    try {
+      localStorage.setItem(KEY3, JSON.stringify(trimmed));
+    } catch {
+    }
+    return trimmed;
+  }
+  function relativeMateTime(at) {
+    const diff = Math.max(0, Date.now() - at);
+    const min = Math.floor(diff / 6e4);
+    if (min < 1) return "\u521A\u521A";
+    if (min < 60) return `${min} \u5206\u949F\u524D`;
+    const h = Math.floor(min / 60);
+    if (h < 24) return `${h} \u5C0F\u65F6\u524D`;
+    const d = Math.floor(h / 24);
+    return d === 1 ? "\u6628\u5929" : `${d} \u5929\u524D`;
+  }
+
+  // src/world.ts
+  function createWorld(config) {
+    setStoryWalkable(false);
+    const rng = new RNG(config.seed);
+    const w = {
+      time: 0,
+      seed: config.seed,
+      rng,
+      units: [],
+      projectiles: [],
+      zones: [],
+      timers: [],
+      particles: [],
+      floats: [],
+      shake: 0,
+      nextId: 1,
+      nextTimerId: 1,
+      playerId: 0,
+      playerTeam: config.playerTeam,
+      config,
+      state: "playing",
+      winner: null,
+      kills: { student: 0, teacher: 0 },
+      suddenDeath: false,
+      drained: false,
+      waveTimer: 15,
+      waveCount: 0,
+      nextBellAt: BELL_FIRST,
+      bellCount: 0,
+      bellFlashUntil: 0,
+      bellFlashColor: "#c9a227",
+      events: [],
+      input: { moveX: 0, moveY: 0, aimX: 2048, aimY: 1536 },
+      queued: [],
+      paused: false,
+      timeScale: 1,
+      startTime: 0
+    };
+    if (config.story) return createStoryWorld(w, config);
+    for (const t of TOWERS) {
+      const u = makeStructure(w, t.team, "tower", t.name, t.x, t.y, 58, TOWER_STATS);
+      u.lane = t.lane;
+      u.coreGate = t.coreGate;
+      w.units.push(u);
+    }
+    for (const c of CORES) {
+      const u = makeStructure(w, c.team, "core", c.name, c.x, c.y, 92, CORE_STATS);
+      u.invulnerable = true;
+      w.units.push(u);
+    }
+    if (config.quick) {
+      for (const u of w.units) {
+        if (!u.structure) continue;
+        u.maxHp = Math.round(u.maxHp * 0.7);
+        u.hp = u.maxHp;
+      }
+      w.waveTimer = 8;
+      w.nextBellAt = 60;
+    }
+    const playerDef = HEROES[config.playerHeroId] ?? heroesOf(config.playerTeam)[0];
+    const myRoster = heroesOf(config.playerTeam);
+    const teamSize = config.teamSize === 5 ? 5 : 3;
+    const forcedAllyIds = Array.from(new Set(config.allyHeroIds ?? []));
+    const forcedAllies = forcedAllyIds.map((id) => myRoster.find((h) => h.id === id)).filter((h) => !!h && h.id !== playerDef.id);
+    const remainingAllies = shuffle(myRoster.filter((h) => h.id !== playerDef.id && !forcedAllies.some((f) => f.id === h.id)), rng);
+    const allyDefs = [...forcedAllies, ...remainingAllies].slice(0, teamSize - 1);
+    const enemyPool = heroesOf(config.playerTeam === "student" ? "teacher" : "student");
+    const forcedEnemyIds = Array.from(new Set(config.enemyHeroIds ?? []));
+    const forcedEnemies = forcedEnemyIds.map((id) => enemyPool.find((h) => h.id === id)).filter((h) => !!h);
+    const enemyDefs = [...forcedEnemies, ...shuffle(enemyPool.filter((h) => !forcedEnemies.some((f) => f.id === h.id)), rng)].slice(0, teamSize);
+    const offsets = teamSize === 5 ? [
+      { x: -180, y: 10 },
+      { x: -96, y: 80 },
+      { x: 0, y: 110 },
+      { x: 96, y: 80 },
+      { x: 180, y: 10 }
+    ] : [
+      { x: -96, y: 20 },
+      { x: 96, y: 20 },
+      { x: 0, y: 96 }
+    ];
+    const spawnAt = (team, i) => {
+      const s = SPAWN[team];
+      const o = offsets[i % offsets.length];
+      return { x: s.x + o.x, y: s.y + (team === "student" ? o.y : -o.y) };
+    };
+    const mk = (def, team, idx, isPlayer) => {
+      const hero = makeHero(w, def, team, isPlayer, spawnAt(team, idx));
+      w.units.push(hero);
+      return hero;
+    };
+    const player = mk(playerDef, config.playerTeam, 0, true);
+    w.playerId = player.id;
+    allyDefs.forEach((d, i) => {
+      const h = mk(d, config.playerTeam, i + 1, false);
+      h.route = teamSize === 5 ? i === 0 ? "left" : i === 1 ? "right" : i === 2 ? "mid" : "left" : i === 0 ? "left" : "right";
+    });
+    enemyDefs.forEach((d, i) => {
+      const h = mk(d, config.playerTeam === "student" ? "teacher" : "student", i, false);
+      h.route = teamSize === 5 ? i === 0 ? "mid" : i === 1 ? "left" : i === 2 ? "right" : i === 3 ? "mid" : "left" : i === 0 ? "mid" : i === 1 ? "left" : "right";
+    });
+    updateAbilityRanks(player);
+    for (const u of w.units) if (u.kind === "hero") updateAbilityRanks(u);
+    if (config.quick) {
+      for (const u of w.units) if (u.kind === "hero") u.gold += 300;
+    }
+    spawnCamp(w, "hoop");
+    spawnCamp(w, "rope");
+    spawnCamp(w, "sandbag");
+    spawnCamp(w, "hula");
+    after(w, CAMP_DEFS.boss.spawnAt, () => {
+      if (!w.units.some((u) => u.campType === "boss")) {
+        spawnCamp(w, "boss");
+        w.events.push({ type: "bell", text: "\u5668\u6750\u5BA4\u7BA1\u7406\u5458\u51FA\u73B0\u4E86" });
+      }
+    });
+    w.events.push({ type: "spawn", text: "\u5BF9\u5C40\u5F00\u59CB" });
+    return w;
+  }
+  function createStoryWorld(w, config) {
+    const story = config.story;
+    if (story.mode === "duel") setArenaWalkable();
+    else setStoryWalkable(story.mode === "race");
+    const playerDef = HEROES[config.playerHeroId] ?? heroesOf("student")[0];
+    const center = { x: 2048 * SCALE, y: 1536 * SCALE };
+    const finish2 = story.finish;
+    const allyIds = story.allyIds.filter((id) => id !== playerDef.id);
+    if (story.mode === "race") {
+      for (const h of heroesOf("student")) {
+        if (allyIds.length >= 2) break;
+        if (h.id !== playerDef.id && !allyIds.includes(h.id)) allyIds.push(h.id);
+      }
+    }
+    const guardHome = {};
+    const guardIds = [];
+    w.story = { ...story, allyIds, guardIds, guardHome };
+    w.nextBellAt = Number.POSITIVE_INFINITY;
+    const mk = (def, team, pos, isPlayer = false) => {
+      const u = makeHero(w, def, team, isPlayer, pos);
+      w.units.push(u);
+      return u;
+    };
+    let playerPos = { x: center.x, y: center.y + 230 };
+    if (story.mode === "duel") {
+      w.arena = { ...DUEL_ARENA };
+      playerPos = { x: center.x, y: center.y + 180 };
+    }
+    if (story.mode === "race") playerPos = { x: 2100 * SCALE, y: 2650 * SCALE };
+    const player = mk(playerDef, "student", playerPos, true);
+    w.playerId = player.id;
+    w.playerTeam = "student";
+    if (story.mode === "duel") {
+      allyIds.forEach((id, i) => {
+        const def = HEROES[id];
+        if (!def) return;
+        const u = mk(def, "student", { x: center.x - 150 + i * 300, y: center.y + 120 });
+        u.route = i % 2 === 0 ? "left" : "right";
+      });
+      story.enemyIds.forEach((id, i) => {
+        const def = HEROES[id];
+        if (!def) return;
+        const u = mk(def, "teacher", { x: center.x - 150 + i * 300, y: center.y - 190 });
+        u.route = i % 2 === 0 ? "mid" : "left";
+      });
+    } else {
+      allyIds.slice(0, 2).forEach((id, i) => {
+        const def = HEROES[id];
+        if (!def) return;
+        mk(def, "student", { x: 1980 * SCALE + i * 240 * SCALE, y: 2680 * SCALE });
+      });
+      const firstIds = story.firstGuardIds ?? [];
+      if (firstIds.length) {
+        const firstId = firstIds[w.rng.int(firstIds.length)];
+        const firstDef = HEROES[firstId];
+        if (firstDef) {
+          const u = mk(firstDef, "teacher", { x: 2125 * SCALE, y: 2530 * SCALE });
+          w.story.firstGuardId = firstId;
+          w.story.firstGuardUnitId = u.id;
+          w.story.doorOpen = false;
+        }
+      }
+      story.enemyIds.forEach((id, i) => {
+        const def = HEROES[id];
+        if (!def) return;
+        const home = story.enemySpawns?.[id] ?? (finish2 ? { x: finish2.x, y: finish2.y + (i === 0 ? 0 : 100) } : { x: center.x, y: center.y });
+        const u = mk(def, "teacher", home);
+        guardIds.push(u.id);
+        guardHome[u.id] = { ...home };
+      });
+    }
+    for (const u of w.units) if (u.kind === "hero") updateAbilityRanks(u);
+    w.events.push({ type: "spawn", text: story.intro });
+    return w;
+  }
+  function makeStructure(w, team, kind, name, x, y, radius, stats2) {
+    return {
+      id: w.nextId++,
+      team,
+      kind,
+      name,
+      pos: { x, y },
+      vel: { x: 0, y: 0 },
+      facing: team === "student" ? { x: 0, y: -1 } : { x: 0, y: 1 },
+      radius,
+      hp: stats2.hp,
+      maxHp: stats2.hp,
+      mp: 0,
+      maxMp: 0,
+      level: 1,
+      xp: 0,
+      gold: 0,
+      kills: 0,
+      deaths: 0,
+      assists: 0,
+      base: { ...stats2 },
+      atkCd: 0,
+      attackAnim: 0,
+      hitFlash: 0,
+      dead: false,
+      respawnAt: 0,
+      deathAt: 0,
+      buffs: [],
+      shield: 0,
+      shieldUntil: 0,
+      damageDealt: 0,
+      damageTaken: 0,
+      structure: true,
+      rampTarget: 0,
+      rampStacks: 0
+    };
+  }
+  function spawnDebugHero(w, heroId, team, x, y) {
+    const def = HEROES[heroId];
+    if (!def) return null;
+    const u = makeHero(w, def, team, false, { x, y });
+    w.units.push(u);
+    updateAbilityRanks(u);
+    return u;
+  }
+  function spawnDebugStructure(w, team, kind, x, y) {
+    const u = makeStructure(w, team, kind, kind === "core" ? "\u8C03\u8BD5\u6838\u5FC3" : "\u8C03\u8BD5\u5854", x, y, kind === "core" ? 92 : 58, kind === "core" ? CORE_STATS : TOWER_STATS);
+    u.invulnerable = false;
+    w.units.push(u);
+    return u;
+  }
+  function addTutorialTower(w, team, x, y) {
+    const u = makeStructure(w, team, "tower", "\u7EC3\u4E60\u5854", x, y, 58, { ...TOWER_STATS, hp: 420 });
+    u.maxHp = 420;
+    u.hp = 420;
+    u.base.ad = 22;
+    u.base.range = 330;
+    u.base.atkSpeed = 0.45;
+    u.coreGate = false;
+    w.units.push(u);
+    return u;
+  }
+  function makeHero(w, def, team, isPlayer, pos) {
+    const u = {
+      id: w.nextId++,
+      team,
+      kind: "hero",
+      name: def.name,
+      heroId: def.id,
+      title: def.title,
+      role: def.role,
+      pos: { ...pos },
+      vel: { x: 0, y: 0 },
+      facing: { x: 0, y: team === "student" ? -1 : 1 },
+      radius: def.radius ?? 26,
+      hp: def.stats.hp,
+      maxHp: def.stats.hp,
+      mp: def.stats.mp,
+      maxMp: def.stats.mp,
+      level: 1,
+      xp: 0,
+      gold: GOLD_START,
+      kills: 0,
+      deaths: 0,
+      assists: 0,
+      base: { ...def.stats },
+      growth: { ...def.growth },
+      atkCd: 0,
+      attackAnim: 0,
+      hitFlash: 0,
+      dead: false,
+      respawnAt: 0,
+      deathAt: 0,
+      buffs: [],
+      shield: 0,
+      shieldUntil: 0,
+      abilities: {
+        q: { def: def.abilities.q, rank: 1, cdUntil: 0 },
+        e: { def: def.abilities.e, rank: 1, cdUntil: 0 },
+        r: { def: def.abilities.r, rank: 0, cdUntil: 0 },
+        t: { def: def.abilities.t, rank: 1, cdUntil: 0 }
+      },
+      damageDealt: 0,
+      damageTaken: 0,
+      isPlayer,
+      ai: !isPlayer,
+      thinkAt: 0,
+      spawnPos: { ...pos },
+      hitCounts: {},
+      lastDamaged: [],
+      itemIds: [],
+      itemCds: {},
+      autoCount: 0,
+      stillSince: 0,
+      lastPos: { ...pos },
+      lastStackAt: 0
+    };
+    return u;
+  }
+  function spawnMinion(w, team, kind, offsetX = 0, route = "mid") {
+    const s = SPAWN[team];
+    const scale2 = 1 + Math.floor(w.time / 180) * 0.08;
+    const st = MINION_STATS[kind];
+    const y = team === "student" ? s.y - 20 : s.y + 20;
+    const u = {
+      id: w.nextId++,
+      team,
+      kind: "minion",
+      name: kind === "melee" ? "\u503C\u65E5\u751F" : "\u8BFE\u4EE3\u8868",
+      pos: { x: s.x + offsetX, y },
+      vel: { x: 0, y: 0 },
+      facing: { x: 0, y: team === "student" ? -1 : 1 },
+      radius: kind === "melee" ? 16 : 14,
+      hp: st.hp * scale2,
+      maxHp: st.hp * scale2,
+      mp: 0,
+      maxMp: 0,
+      level: 1,
+      xp: 0,
+      gold: 0,
+      kills: 0,
+      deaths: 0,
+      assists: 0,
+      base: { ...st, hp: st.hp * scale2, ad: st.ad * scale2 },
+      atkCd: 0,
+      attackAnim: 0,
+      hitFlash: 0,
+      dead: false,
+      respawnAt: 0,
+      deathAt: 0,
+      buffs: [],
+      shield: 0,
+      shieldUntil: 0,
+      damageDealt: 0,
+      laneIdx: 1,
+      route,
+      minionKind: kind,
+      targetId: null,
+      ai: false
+    };
+    if (team === "teacher") {
+      u.name = kind === "melee" ? "\u7EAA\u5F8B\u59D4\u5458" : "\u76D1\u8003\u8001\u5E08";
+    }
+    w.units.push(u);
+    return u;
+  }
+  function spawnTutorialMinion(w, team, x, y) {
+    const u = spawnMinion(w, team, "melee", 0, "mid");
+    u.pos = { x, y };
+    u.spawnPos = { ...u.pos };
+    u.laneIdx = 1;
+    u.targetId = null;
+    u.maxHp = 70;
+    u.hp = 70;
+    u.base.hp = 70;
+    u.base.ad = 6;
+    u.base.speed = 80;
+    return u;
+  }
+  function spawnCamp(w, type) {
+    const def = CAMP_DEFS[type];
+    const u = {
+      id: w.nextId++,
+      team: "neutral",
+      kind: "camp",
+      name: def.name,
+      campType: type,
+      pos: { x: def.x, y: def.y },
+      vel: { x: 0, y: 0 },
+      facing: { x: 0, y: 1 },
+      radius: def.radius,
+      hp: def.hp,
+      maxHp: def.hp,
+      mp: 0,
+      maxMp: 0,
+      level: 1,
+      xp: 0,
+      gold: 0,
+      kills: 0,
+      deaths: 0,
+      assists: 0,
+      base: { hp: def.hp, mp: 0, ad: 0, ap: 0, armor: def.armor, mr: def.armor, speed: 0, range: 0, atkSpeed: 0 },
+      atkCd: 0,
+      attackAnim: 0,
+      hitFlash: 0,
+      dead: false,
+      respawnAt: 0,
+      deathAt: 0,
+      buffs: [],
+      shield: 0,
+      shieldUntil: 0,
+      damageDealt: 0,
+      isPlayer: false,
+      ai: false
+    };
+    w.units.push(u);
+    return u;
+  }
+  function respawnHero(w, u) {
+    u.dead = false;
+    u.hp = u.maxHp;
+    u.mp = u.maxMp;
+    u.buffs = [];
+    u.shield = 0;
+    u.channel = null;
+    u.dash = null;
+    u.recallUntil = void 0;
+    u.stealthUntil = void 0;
+    u.revealedUntil = 0;
+    u.lastCastAt = 0;
+    u.targetId = null;
+    u.hitCounts = {};
+    const s = u.spawnPos ?? SPAWN[u.team === "student" ? "student" : "teacher"];
+    u.pos = { ...s };
+    u.lastPos = { ...s };
+    u.stillSince = w.time;
+    u.atkCd = 0;
+  }
+  function playerOf(w) {
+    return w.units.find((u) => u.id === w.playerId);
+  }
+  function towersOf(w, team) {
+    return w.units.filter((u) => u.kind === "tower" && u.team === team);
+  }
+  function coreOf(w, team) {
+    return w.units.find((u) => u.kind === "core" && u.team === team);
+  }
+
+  // src/shareCard.ts
+  var W = 1080;
+  var H = 1350;
+  function roundRect(ctx2, x, y, w, h, r) {
+    ctx2.beginPath();
+    ctx2.moveTo(x + r, y);
+    ctx2.arcTo(x + w, y, x + w, y + h, r);
+    ctx2.arcTo(x + w, y + h, x, y + h, r);
+    ctx2.arcTo(x, y + h, x, y, r);
+    ctx2.arcTo(x, y, x + w, y, r);
+    ctx2.closePath();
+  }
+  function playerName(w) {
+    const p = playerOf(w);
+    const def = p?.heroId ? HEROES[p.heroId] : void 0;
+    return def?.name ?? p?.name ?? "\u73A9\u5BB6";
+  }
+  function baseInfo(w) {
+    const p = playerOf(w);
+    const def = p?.heroId ? HEROES[p.heroId] : void 0;
+    const win = w.winner === w.playerTeam;
+    return {
+      p,
+      def,
+      win,
+      team: w.playerTeam === "student" ? "\u6D82\u9E26\u540C\u76DF" : "\u7EA2\u7B14\u8054\u76DF",
+      enemy: w.playerTeam === "student" ? "\u7EA2\u7B14\u8054\u76DF" : "\u6D82\u9E26\u540C\u76DF",
+      mode: w.config.quick ? "\u5FEB\u901F\u6A21\u5F0F" : "3v3",
+      mins: Math.max(1, Math.floor(w.time / 60)),
+      secs: Math.floor(w.time % 60)
+    };
+  }
+  function buildStatsText(w) {
+    const { p, def, win, team, enemy, mode, mins, secs } = baseInfo(w);
+    if (!p) return "\u94C3\u54CD\u4E4B\u524D \xB7 \u672C\u5C40\u6CA1\u6709\u53EF\u5206\u4EAB\u7684\u6570\u636E";
+    const kda = `${p.kills}/${p.deaths}/${p.assists}`;
+    return [
+      `\u3010\u94C3\u54CD\u4E4B\u524D\u3011${win ? "\u80DC\u5229" : "\u5931\u8D25"} \xB7 ${mode}`,
+      `${team} vs ${enemy} \xB7 ${mins}:${String(secs).padStart(2, "0")}`,
+      `\u82F1\u96C4\uFF1A${def?.name ?? p.name} \xB7 ${def?.roleLabel ?? ""}`,
+      `KDA\uFF1A${kda}`,
+      `\u8F93\u51FA\uFF1A${Math.round(p.damageDealt).toLocaleString()} \xB7 \u627F\u4F24\uFF1A${Math.round(p.damageTaken ?? 0).toLocaleString()}`,
+      `\u63A8\u5854\uFF1A${p.towersDestroyed ?? 0} \xB7 \u91D1\u5E01\uFF1A${Math.round(p.gold).toLocaleString()}`,
+      "\u5E7B\u65B9\u539F\u70B9 \xB7 \u94C3\u54CD\u4E4B\u524D"
+    ].join("\n");
+  }
+  function renderStatsCard(w) {
+    const canvas2 = document.createElement("canvas");
+    canvas2.width = W;
+    canvas2.height = H;
+    const ctx2 = canvas2.getContext("2d");
+    if (!ctx2) return canvas2;
+    const { p, def, win, team, enemy, mode, mins, secs } = baseInfo(w);
+    const heroes = w.units.filter((u) => u.kind === "hero" && (u.team === "student" || u.team === "teacher"));
+    let mvp = heroes[0];
+    let best = -1;
+    for (const h of heroes) {
+      const score = h.damageDealt + h.kills * 160 + h.assists * 60;
+      if (score > best) {
+        best = score;
+        mvp = h;
+      }
+    }
+    const isMvp = !!p && mvp?.id === p.id;
+    const ink = "#2e2a24";
+    const muted = "#7a7264";
+    const teal = "#3faf9b";
+    const red = "#d94f3d";
+    const accent = win ? teal : red;
+    const bg = ctx2.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#fbf7ea");
+    bg.addColorStop(0.55, "#f4ecd8");
+    bg.addColorStop(1, "#e9dfc8");
+    ctx2.fillStyle = bg;
+    ctx2.fillRect(0, 0, W, H);
+    ctx2.strokeStyle = "rgba(46,42,36,.065)";
+    ctx2.lineWidth = 2;
+    for (let x = 0; x < W; x += 60) {
+      ctx2.beginPath();
+      ctx2.moveTo(x, 0);
+      ctx2.lineTo(x, H);
+      ctx2.stroke();
+    }
+    for (let y = 0; y < H; y += 60) {
+      ctx2.beginPath();
+      ctx2.moveTo(0, y);
+      ctx2.lineTo(W, y);
+      ctx2.stroke();
+    }
+    ctx2.strokeStyle = ink;
+    ctx2.lineWidth = 8;
+    roundRect(ctx2, 40, 40, W - 80, H - 80, 30);
+    ctx2.stroke();
+    ctx2.strokeStyle = "rgba(46,42,36,.22)";
+    ctx2.lineWidth = 2;
+    roundRect(ctx2, 62, 62, W - 124, H - 124, 20);
+    ctx2.stroke();
+    ctx2.fillStyle = muted;
+    ctx2.font = '700 24px "PingFang SC","Noto Sans CJK SC",sans-serif';
+    ctx2.textAlign = "left";
+    ctx2.fillText("\u5E7B\u65B9\u539F\u70B9 \xB7 \u94C3\u54CD\u4E4B\u524D", 92, 128);
+    ctx2.textAlign = "right";
+    ctx2.fillText("SYM \xB7 \u8349\u7A3F\u7EB8\u6218\u573A", W - 92, 128);
+    ctx2.textAlign = "left";
+    ctx2.fillStyle = ink;
+    ctx2.font = '900 108px "Songti SC","Noto Serif CJK SC",serif';
+    ctx2.fillText(win ? "\u80DC\u5229" : "\u5931\u8D25", 92, 280);
+    ctx2.fillStyle = accent;
+    ctx2.font = '800 28px "PingFang SC","Noto Sans CJK SC",sans-serif';
+    ctx2.fillText(`${mode} \xB7 ${team} vs ${enemy} \xB7 ${mins}:${String(secs).padStart(2, "0")}`, 96, 330);
+    ctx2.save();
+    ctx2.translate(W - 245, 220);
+    ctx2.rotate(-0.1);
+    ctx2.strokeStyle = red;
+    ctx2.lineWidth = 8;
+    roundRect(ctx2, 0, 0, 150, 76, 8);
+    ctx2.stroke();
+    ctx2.fillStyle = red;
+    ctx2.textAlign = "center";
+    ctx2.font = '900 46px "Songti SC",serif';
+    ctx2.fillText(win ? "\u653E\u5B66" : "\u7559\u5802", 75, 56);
+    ctx2.restore();
+    ctx2.strokeStyle = "rgba(46,42,36,.2)";
+    ctx2.lineWidth = 2;
+    ctx2.beginPath();
+    ctx2.moveTo(92, 380);
+    ctx2.lineTo(W - 92, 380);
+    ctx2.stroke();
+    ctx2.fillStyle = def?.art.accent ?? teal;
+    ctx2.beginPath();
+    ctx2.arc(150, 470, 58, 0, Math.PI * 2);
+    ctx2.fill();
+    ctx2.strokeStyle = ink;
+    ctx2.lineWidth = 5;
+    ctx2.stroke();
+    ctx2.fillStyle = "#fffdf6";
+    ctx2.textAlign = "center";
+    ctx2.font = '900 40px "Songti SC",serif';
+    ctx2.fillText((def?.name ?? p?.name ?? "?").slice(0, 1), 150, 485);
+    ctx2.textAlign = "left";
+    ctx2.fillStyle = ink;
+    ctx2.font = '900 54px "Songti SC",serif';
+    ctx2.fillText(def?.name ?? p?.name ?? "\u73A9\u5BB6", 232, 452);
+    ctx2.fillStyle = muted;
+    ctx2.font = '400 25px "PingFang SC",sans-serif';
+    ctx2.fillText(`${def?.roleLabel ?? ""}${isMvp ? " \xB7 MVP" : ""}`, 234, 492);
+    ctx2.textAlign = "right";
+    ctx2.fillStyle = ink;
+    ctx2.font = '900 64px "Songti SC",serif';
+    ctx2.fillText(`${p?.kills ?? 0}/${p?.deaths ?? 0}/${p?.assists ?? 0}`, W - 96, 466);
+    ctx2.fillStyle = muted;
+    ctx2.font = '400 21px "PingFang SC",sans-serif';
+    ctx2.fillText("KDA", W - 98, 500);
+    const stats2 = [
+      ["\u8F93\u51FA\u4F24\u5BB3", Math.round(p?.damageDealt ?? 0).toLocaleString()],
+      ["\u627F\u53D7\u4F24\u5BB3", Math.round(p?.damageTaken ?? 0).toLocaleString()],
+      ["\u63A8\u5854", String(p?.towersDestroyed ?? 0)],
+      ["\u91D1\u5E01", Math.round(p?.gold ?? 0).toLocaleString()]
+    ];
+    const sw = (W - 92 * 2 - 22) / 2;
+    const sh = 132;
+    stats2.forEach(([k, v], i) => {
+      const x = 92 + i % 2 * (sw + 22);
+      const y = 570 + Math.floor(i / 2) * (sh + 22);
+      ctx2.fillStyle = "rgba(255,253,246,.62)";
+      roundRect(ctx2, x, y, sw, sh, 14);
+      ctx2.fill();
+      ctx2.strokeStyle = "rgba(46,42,36,.25)";
+      ctx2.lineWidth = 2;
+      ctx2.stroke();
+      ctx2.fillStyle = muted;
+      ctx2.textAlign = "left";
+      ctx2.font = '400 22px "PingFang SC",sans-serif';
+      ctx2.fillText(k, x + 24, y + 40);
+      ctx2.fillStyle = ink;
+      ctx2.font = '900 44px "Songti SC",serif';
+      ctx2.fillText(v, x + 24, y + 96);
+    });
+    const mates = w.units.filter((u) => u.kind === "hero" && u.team === w.playerTeam && u.id !== p?.id && !u.ai);
+    ctx2.textAlign = "left";
+    ctx2.fillStyle = muted;
+    ctx2.font = '400 23px "PingFang SC",sans-serif';
+    ctx2.fillText(`\u961F\u53CB\uFF1A${mates.map((m) => HEROES[m.heroId ?? ""]?.name ?? m.name).join(" / ") || "AI \u8865\u4F4D"}`, 92, 925);
+    ctx2.textAlign = "right";
+    ctx2.fillText(`\u51FB\u6740 ${w.kills[w.playerTeam]} \xB7 \u63A8\u5854 ${Math.round(p?.towersDestroyed ?? 0)}`, W - 92, 925);
+    ctx2.strokeStyle = "rgba(46,42,36,.3)";
+    ctx2.beginPath();
+    ctx2.moveTo(92, 1160);
+    ctx2.lineTo(W - 92, 1160);
+    ctx2.stroke();
+    ctx2.textAlign = "left";
+    ctx2.fillStyle = ink;
+    ctx2.font = '900 28px "Songti SC",serif';
+    ctx2.fillText("\u8FD9\u4E00\u5C40\uFF0C\u94C3\u54CD\u4E4B\u524D\u3002", 92, 1218);
+    ctx2.fillStyle = muted;
+    ctx2.font = '400 20px "PingFang SC",sans-serif';
+    ctx2.fillText("sym12356.cc.cd/lingxiang", 92, 1256);
+    ctx2.textAlign = "right";
+    ctx2.font = '400 18px "PingFang SC",sans-serif';
+    ctx2.fillText((/* @__PURE__ */ new Date()).toLocaleDateString("zh-CN"), W - 92, 1256);
+    return canvas2;
+  }
+  function downloadStatsCard(w) {
+    const canvas2 = renderStatsCard(w);
+    canvas2.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `\u94C3\u54CD\u4E4B\u524D-\u6218\u7EE9-${playerName(w)}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }, "image/png");
+  }
+  async function shareStatsCard(w) {
+    const canvas2 = renderStatsCard(w);
+    const blob = await new Promise((resolve) => canvas2.toBlob(resolve, "image/png"));
+    if (blob) {
+      const file = new File([blob], "\u94C3\u54CD\u4E4B\u524D-\u6218\u7EE9.png", { type: "image/png" });
+      const nav = navigator;
+      if (nav.share && (!nav.canShare || nav.canShare({ files: [file] }))) {
+        try {
+          await nav.share({ files: [file], title: "\u94C3\u54CD\u4E4B\u524D \xB7 \u6218\u7EE9", text: buildStatsText(w) });
+          return "shared";
+        } catch {
+        }
+      }
+    }
+    downloadStatsCard(w);
+    return "downloaded";
+  }
+  async function copyStatsText(w) {
+    const text = buildStatsText(w);
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   // src/render.ts
   function createCamera() {
     return { x: WORLD_W / 2, y: WORLD_H / 2, zoom: 1.15 };
@@ -10170,7 +10968,7 @@ body.mobile #touch-chat {
       const tw = ctx2.measureText(u.name).width;
       const y = u.pos.y - (u.radius + 32);
       ctx2.fillStyle = "rgba(245,240,226,.9)";
-      roundRect(ctx2, u.pos.x - tw / 2 - 5, y - 8, tw + 10, 15, 5);
+      roundRect2(ctx2, u.pos.x - tw / 2 - 5, y - 8, tw + 10, 15, 5);
       ctx2.fill();
       ctx2.strokeStyle = u.guardianOf != null ? "rgba(201,162,39,.65)" : "rgba(63,175,155,.55)";
       ctx2.lineWidth = 1;
@@ -10186,7 +10984,7 @@ body.mobile #touch-chat {
       ctx2.font = '700 12px "PingFang SC", sans-serif';
       const tw = ctx2.measureText(u.name).width;
       ctx2.fillStyle = "rgba(245,240,226,.86)";
-      roundRect(ctx2, u.pos.x - tw / 2 - 4, u.pos.y - 89, tw + 8, 16, 5);
+      roundRect2(ctx2, u.pos.x - tw / 2 - 4, u.pos.y - 89, tw + 8, 16, 5);
       ctx2.fill();
       ctx2.strokeStyle = "rgba(46,42,36,.28)";
       ctx2.lineWidth = 1;
@@ -10214,7 +11012,7 @@ body.mobile #touch-chat {
     ctx2.lineTo(wdt * 0.2, 2);
     ctx2.stroke();
     ctx2.beginPath();
-    roundRect(ctx2, -wdt / 2, -h, wdt, h - 2, 7);
+    roundRect2(ctx2, -wdt / 2, -h, wdt, h - 2, 7);
     ctx2.fillStyle = art.outfit;
     ctx2.fill();
     ctx2.strokeStyle = "rgba(46,42,36,0.55)";
@@ -10327,7 +11125,7 @@ body.mobile #touch-chat {
     switch (prop) {
       case "thermos":
         ctx2.fillStyle = "#9fb7c9";
-        roundRect(ctx2, -4, -12, 8, 22, 3);
+        roundRect2(ctx2, -4, -12, 8, 22, 3);
         ctx2.fill();
         ctx2.fillStyle = "#6f8a9c";
         ctx2.fillRect(-4, -12, 8, 4);
@@ -10336,7 +11134,7 @@ body.mobile #touch-chat {
         ctx2.fillStyle = "#fffdf6";
         ctx2.strokeStyle = "rgba(46,42,36,.55)";
         ctx2.lineWidth = 1.2;
-        roundRect(ctx2, -7, -9, 14, 18, 2);
+        roundRect2(ctx2, -7, -9, 14, 18, 2);
         ctx2.fill();
         ctx2.stroke();
         ctx2.beginPath();
@@ -10350,7 +11148,7 @@ body.mobile #touch-chat {
         ctx2.fillStyle = "#8fb7c9";
         ctx2.strokeStyle = "rgba(46,42,36,.55)";
         ctx2.lineWidth = 1.2;
-        roundRect(ctx2, -8, -11, 16, 22, 2);
+        roundRect2(ctx2, -8, -11, 16, 22, 2);
         ctx2.fill();
         ctx2.stroke();
         ctx2.beginPath();
@@ -10390,7 +11188,7 @@ body.mobile #touch-chat {
         break;
       case "chalk":
         ctx2.fillStyle = "#fffdf6";
-        roundRect(ctx2, -4, -3, 9, 5, 2);
+        roundRect2(ctx2, -4, -3, 9, 5, 2);
         ctx2.fill();
         break;
       case "target":
@@ -10410,7 +11208,7 @@ body.mobile #touch-chat {
         ctx2.fillStyle = "#e8e2d0";
         ctx2.strokeStyle = "rgba(46,42,36,.55)";
         ctx2.lineWidth = 1.4;
-        roundRect(ctx2, -7, -9, 14, 18, 3);
+        roundRect2(ctx2, -7, -9, 14, 18, 3);
         ctx2.fill();
         ctx2.stroke();
         break;
@@ -10465,7 +11263,7 @@ body.mobile #touch-chat {
         break;
       case "whistle":
         ctx2.fillStyle = "#c9a227";
-        roundRect(ctx2, -5, -4, 10, 8, 3);
+        roundRect2(ctx2, -5, -4, 10, 8, 3);
         ctx2.fill();
         break;
       default:
@@ -10477,7 +11275,7 @@ body.mobile #touch-chat {
     ctx2.save();
     ctx2.translate(u.pos.x, u.pos.y + bob);
     ctx2.beginPath();
-    roundRect(ctx2, -9, -24, 18, 20, 6);
+    roundRect2(ctx2, -9, -24, 18, 20, 6);
     ctx2.fillStyle = u.minionKind === "ranged" ? hexA(col, 0.75) : col;
     ctx2.fill();
     ctx2.strokeStyle = "rgba(46,42,36,0.5)";
@@ -10514,7 +11312,7 @@ body.mobile #touch-chat {
     ctx2.save();
     ctx2.translate(u.pos.x, u.pos.y + bob);
     ctx2.beginPath();
-    roundRect(ctx2, -12, -34, 24, 30, 6);
+    roundRect2(ctx2, -12, -34, 24, 30, 6);
     ctx2.fillStyle = u.team === "student" ? "#3FAF9B" : "#D94F3D";
     ctx2.fill();
     ctx2.strokeStyle = "rgba(46,42,36,.5)";
@@ -10619,15 +11417,15 @@ body.mobile #touch-chat {
       ctx2.strokeStyle = "rgba(46,42,36,.6)";
       ctx2.lineWidth = 2;
       ctx2.beginPath();
-      roundRect(ctx2, -26, -18, 52, 26, 7);
+      roundRect2(ctx2, -26, -18, 52, 26, 7);
       ctx2.fill();
       ctx2.stroke();
       ctx2.beginPath();
-      roundRect(ctx2, -22, -40, 44, 22, 6);
+      roundRect2(ctx2, -22, -40, 44, 22, 6);
       ctx2.fill();
       ctx2.stroke();
       ctx2.beginPath();
-      roundRect(ctx2, -14, -56, 28, 16, 5);
+      roundRect2(ctx2, -14, -56, 28, 16, 5);
       ctx2.fill();
       ctx2.stroke();
       ctx2.strokeStyle = "rgba(46,42,36,.35)";
@@ -10662,12 +11460,12 @@ body.mobile #touch-chat {
       ctx2.strokeStyle = "rgba(46,42,36,.7)";
       ctx2.lineWidth = 2.6;
       ctx2.beginPath();
-      roundRect(ctx2, -38, -58, 76, 64, 12);
+      roundRect2(ctx2, -38, -58, 76, 64, 12);
       ctx2.fill();
       ctx2.stroke();
       ctx2.fillStyle = "#c9b58f";
       ctx2.beginPath();
-      roundRect(ctx2, -26, -46, 52, 26, 8);
+      roundRect2(ctx2, -26, -46, 52, 26, 8);
       ctx2.fill();
       ctx2.stroke();
       ctx2.fillStyle = "#2e2a24";
@@ -10769,17 +11567,17 @@ body.mobile #touch-chat {
       ctx2.strokeStyle = "rgba(46,42,36,.55)";
       ctx2.lineWidth = 2;
       ctx2.beginPath();
-      roundRect(ctx2, -34, -34, 68, 26, 5);
+      roundRect2(ctx2, -34, -34, 68, 26, 5);
       ctx2.fill();
       ctx2.stroke();
       ctx2.fillStyle = "#8fb7c9";
       ctx2.beginPath();
-      roundRect(ctx2, -18, -56, 36, 22, 3);
+      roundRect2(ctx2, -18, -56, 36, 22, 3);
       ctx2.fill();
       ctx2.stroke();
       ctx2.fillStyle = "#e8e2d0";
       ctx2.beginPath();
-      roundRect(ctx2, -14, -62, 28, 8, 2);
+      roundRect2(ctx2, -14, -62, 28, 8, 2);
       ctx2.fill();
       ctx2.stroke();
     } else {
@@ -10795,7 +11593,7 @@ body.mobile #touch-chat {
       ctx2.save();
       ctx2.translate(0, -54);
       ctx2.rotate(-0.25);
-      roundRect(ctx2, -22, -12, 44, 24, 5);
+      roundRect2(ctx2, -22, -12, 44, 24, 5);
       ctx2.fill();
       ctx2.stroke();
       ctx2.beginPath();
@@ -10823,7 +11621,7 @@ body.mobile #touch-chat {
       ctx2.fillStyle = "#efe7d2";
       ctx2.strokeStyle = "rgba(46,42,36,.6)";
       ctx2.lineWidth = 2.4;
-      roundRect(ctx2, -64, -76, 128, 82, 6);
+      roundRect2(ctx2, -64, -76, 128, 82, 6);
       ctx2.fill();
       ctx2.stroke();
       ctx2.strokeStyle = "rgba(46,42,36,.16)";
@@ -10855,7 +11653,7 @@ body.mobile #touch-chat {
       ctx2.fillStyle = "#2f4a3f";
       ctx2.strokeStyle = "#6b4f33";
       ctx2.lineWidth = 6;
-      roundRect(ctx2, -70, -86, 140, 94, 4);
+      roundRect2(ctx2, -70, -86, 140, 94, 4);
       ctx2.fill();
       ctx2.stroke();
       ctx2.strokeStyle = "rgba(255,255,255,.5)";
@@ -11234,26 +12032,26 @@ body.mobile #touch-chat {
   function drawMinimap(canvas2, w, cam, viewW = 1100, viewH = 720) {
     const ctx2 = canvas2.getContext("2d");
     if (!ctx2) return;
-    const W = canvas2.width, H = canvas2.height;
-    const sx = W / WORLD_W, sy = H / WORLD_H;
-    ctx2.clearRect(0, 0, W, H);
+    const W2 = canvas2.width, H2 = canvas2.height;
+    const sx = W2 / WORLD_W, sy = H2 / WORLD_H;
+    ctx2.clearRect(0, 0, W2, H2);
     ctx2.fillStyle = "#f3eedf";
-    ctx2.fillRect(0, 0, W, H);
+    ctx2.fillRect(0, 0, W2, H2);
     if (w.arena) {
       const a = w.arena;
-      const ax = W / a.w, ay = H / a.h;
+      const ax = W2 / a.w, ay = H2 / a.h;
       ctx2.fillStyle = "#e9e2cf";
-      ctx2.fillRect(0, 0, W, H);
+      ctx2.fillRect(0, 0, W2, H2);
       ctx2.fillStyle = "#f6f1e3";
-      ctx2.fillRect((a.x - a.x) * ax + 6, 6, W - 12, H - 12);
+      ctx2.fillRect((a.x - a.x) * ax + 6, 6, W2 - 12, H2 - 12);
       ctx2.strokeStyle = "rgba(46,42,36,.55)";
       ctx2.lineWidth = 2;
-      ctx2.strokeRect(6, 6, W - 12, H - 12);
+      ctx2.strokeRect(6, 6, W2 - 12, H2 - 12);
       ctx2.strokeStyle = "rgba(46,42,36,.18)";
       ctx2.lineWidth = 1;
       ctx2.beginPath();
-      ctx2.moveTo(W / 2, 6);
-      ctx2.lineTo(W / 2, H - 6);
+      ctx2.moveTo(W2 / 2, 6);
+      ctx2.lineTo(W2 / 2, H2 - 6);
       ctx2.stroke();
       for (const u of w.units) {
         if (u.kind !== "hero" || u.dead) continue;
@@ -11270,7 +12068,7 @@ body.mobile #touch-chat {
     }
     if (w.story?.mode === "race") {
       ctx2.fillStyle = "#e9e2cf";
-      ctx2.fillRect(0, 0, W, H);
+      ctx2.fillRect(0, 0, W2, H2);
       for (const s of STORY_RACE_WALKABLE) {
         ctx2.beginPath();
         if (s.kind === "rect") ctx2.rect(s.x * sx, s.y * sy, s.w * sx, s.h * sy);
@@ -11411,7 +12209,7 @@ body.mobile #touch-chat {
       viewH * sy
     );
   }
-  function roundRect(ctx2, x, y, w, h, r) {
+  function roundRect2(ctx2, x, y, w, h, r) {
     const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
     ctx2.beginPath();
     ctx2.moveTo(x + rr, y);
@@ -11439,448 +12237,6 @@ body.mobile #touch-chat {
     const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
     const r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
     return `rgba(${r},${g},${b},${a})`;
-  }
-
-  // src/world.ts
-  function createWorld(config) {
-    setStoryWalkable(false);
-    const rng = new RNG(config.seed);
-    const w = {
-      time: 0,
-      seed: config.seed,
-      rng,
-      units: [],
-      projectiles: [],
-      zones: [],
-      timers: [],
-      particles: [],
-      floats: [],
-      shake: 0,
-      nextId: 1,
-      nextTimerId: 1,
-      playerId: 0,
-      playerTeam: config.playerTeam,
-      config,
-      state: "playing",
-      winner: null,
-      kills: { student: 0, teacher: 0 },
-      suddenDeath: false,
-      drained: false,
-      waveTimer: 15,
-      waveCount: 0,
-      nextBellAt: BELL_FIRST,
-      bellCount: 0,
-      bellFlashUntil: 0,
-      bellFlashColor: "#c9a227",
-      events: [],
-      input: { moveX: 0, moveY: 0, aimX: 2048, aimY: 1536 },
-      queued: [],
-      paused: false,
-      timeScale: 1,
-      startTime: 0
-    };
-    if (config.story) return createStoryWorld(w, config);
-    for (const t of TOWERS) {
-      const u = makeStructure(w, t.team, "tower", t.name, t.x, t.y, 58, TOWER_STATS);
-      u.lane = t.lane;
-      u.coreGate = t.coreGate;
-      w.units.push(u);
-    }
-    for (const c of CORES) {
-      const u = makeStructure(w, c.team, "core", c.name, c.x, c.y, 92, CORE_STATS);
-      u.invulnerable = true;
-      w.units.push(u);
-    }
-    if (config.quick) {
-      for (const u of w.units) {
-        if (!u.structure) continue;
-        u.maxHp = Math.round(u.maxHp * 0.7);
-        u.hp = u.maxHp;
-      }
-      w.waveTimer = 8;
-      w.nextBellAt = 60;
-    }
-    const playerDef = HEROES[config.playerHeroId] ?? heroesOf(config.playerTeam)[0];
-    const myRoster = heroesOf(config.playerTeam);
-    const teamSize = config.teamSize === 5 ? 5 : 3;
-    const forcedAllyIds = Array.from(new Set(config.allyHeroIds ?? []));
-    const forcedAllies = forcedAllyIds.map((id) => myRoster.find((h) => h.id === id)).filter((h) => !!h && h.id !== playerDef.id);
-    const remainingAllies = shuffle(myRoster.filter((h) => h.id !== playerDef.id && !forcedAllies.some((f) => f.id === h.id)), rng);
-    const allyDefs = [...forcedAllies, ...remainingAllies].slice(0, teamSize - 1);
-    const enemyPool = heroesOf(config.playerTeam === "student" ? "teacher" : "student");
-    const forcedEnemyIds = Array.from(new Set(config.enemyHeroIds ?? []));
-    const forcedEnemies = forcedEnemyIds.map((id) => enemyPool.find((h) => h.id === id)).filter((h) => !!h);
-    const enemyDefs = [...forcedEnemies, ...shuffle(enemyPool.filter((h) => !forcedEnemies.some((f) => f.id === h.id)), rng)].slice(0, teamSize);
-    const offsets = teamSize === 5 ? [
-      { x: -180, y: 10 },
-      { x: -96, y: 80 },
-      { x: 0, y: 110 },
-      { x: 96, y: 80 },
-      { x: 180, y: 10 }
-    ] : [
-      { x: -96, y: 20 },
-      { x: 96, y: 20 },
-      { x: 0, y: 96 }
-    ];
-    const spawnAt = (team, i) => {
-      const s = SPAWN[team];
-      const o = offsets[i % offsets.length];
-      return { x: s.x + o.x, y: s.y + (team === "student" ? o.y : -o.y) };
-    };
-    const mk = (def, team, idx, isPlayer) => {
-      const hero = makeHero(w, def, team, isPlayer, spawnAt(team, idx));
-      w.units.push(hero);
-      return hero;
-    };
-    const player = mk(playerDef, config.playerTeam, 0, true);
-    w.playerId = player.id;
-    allyDefs.forEach((d, i) => {
-      const h = mk(d, config.playerTeam, i + 1, false);
-      h.route = teamSize === 5 ? i === 0 ? "left" : i === 1 ? "right" : i === 2 ? "mid" : "left" : i === 0 ? "left" : "right";
-    });
-    enemyDefs.forEach((d, i) => {
-      const h = mk(d, config.playerTeam === "student" ? "teacher" : "student", i, false);
-      h.route = teamSize === 5 ? i === 0 ? "mid" : i === 1 ? "left" : i === 2 ? "right" : i === 3 ? "mid" : "left" : i === 0 ? "mid" : i === 1 ? "left" : "right";
-    });
-    updateAbilityRanks(player);
-    for (const u of w.units) if (u.kind === "hero") updateAbilityRanks(u);
-    if (config.quick) {
-      for (const u of w.units) if (u.kind === "hero") u.gold += 300;
-    }
-    spawnCamp(w, "hoop");
-    spawnCamp(w, "rope");
-    spawnCamp(w, "sandbag");
-    spawnCamp(w, "hula");
-    after(w, CAMP_DEFS.boss.spawnAt, () => {
-      if (!w.units.some((u) => u.campType === "boss")) {
-        spawnCamp(w, "boss");
-        w.events.push({ type: "bell", text: "\u5668\u6750\u5BA4\u7BA1\u7406\u5458\u51FA\u73B0\u4E86" });
-      }
-    });
-    w.events.push({ type: "spawn", text: "\u5BF9\u5C40\u5F00\u59CB" });
-    return w;
-  }
-  function createStoryWorld(w, config) {
-    const story = config.story;
-    if (story.mode === "duel") setArenaWalkable();
-    else setStoryWalkable(story.mode === "race");
-    const playerDef = HEROES[config.playerHeroId] ?? heroesOf("student")[0];
-    const center = { x: 2048 * SCALE, y: 1536 * SCALE };
-    const finish2 = story.finish;
-    const allyIds = story.allyIds.filter((id) => id !== playerDef.id);
-    if (story.mode === "race") {
-      for (const h of heroesOf("student")) {
-        if (allyIds.length >= 2) break;
-        if (h.id !== playerDef.id && !allyIds.includes(h.id)) allyIds.push(h.id);
-      }
-    }
-    const guardHome = {};
-    const guardIds = [];
-    w.story = { ...story, allyIds, guardIds, guardHome };
-    w.nextBellAt = Number.POSITIVE_INFINITY;
-    const mk = (def, team, pos, isPlayer = false) => {
-      const u = makeHero(w, def, team, isPlayer, pos);
-      w.units.push(u);
-      return u;
-    };
-    let playerPos = { x: center.x, y: center.y + 230 };
-    if (story.mode === "duel") {
-      w.arena = { ...DUEL_ARENA };
-      playerPos = { x: center.x, y: center.y + 180 };
-    }
-    if (story.mode === "race") playerPos = { x: 2100 * SCALE, y: 2650 * SCALE };
-    const player = mk(playerDef, "student", playerPos, true);
-    w.playerId = player.id;
-    w.playerTeam = "student";
-    if (story.mode === "duel") {
-      allyIds.forEach((id, i) => {
-        const def = HEROES[id];
-        if (!def) return;
-        const u = mk(def, "student", { x: center.x - 150 + i * 300, y: center.y + 120 });
-        u.route = i % 2 === 0 ? "left" : "right";
-      });
-      story.enemyIds.forEach((id, i) => {
-        const def = HEROES[id];
-        if (!def) return;
-        const u = mk(def, "teacher", { x: center.x - 150 + i * 300, y: center.y - 190 });
-        u.route = i % 2 === 0 ? "mid" : "left";
-      });
-    } else {
-      allyIds.slice(0, 2).forEach((id, i) => {
-        const def = HEROES[id];
-        if (!def) return;
-        mk(def, "student", { x: 1980 * SCALE + i * 240 * SCALE, y: 2680 * SCALE });
-      });
-      const firstIds = story.firstGuardIds ?? [];
-      if (firstIds.length) {
-        const firstId = firstIds[w.rng.int(firstIds.length)];
-        const firstDef = HEROES[firstId];
-        if (firstDef) {
-          const u = mk(firstDef, "teacher", { x: 2125 * SCALE, y: 2530 * SCALE });
-          w.story.firstGuardId = firstId;
-          w.story.firstGuardUnitId = u.id;
-          w.story.doorOpen = false;
-        }
-      }
-      story.enemyIds.forEach((id, i) => {
-        const def = HEROES[id];
-        if (!def) return;
-        const home = story.enemySpawns?.[id] ?? (finish2 ? { x: finish2.x, y: finish2.y + (i === 0 ? 0 : 100) } : { x: center.x, y: center.y });
-        const u = mk(def, "teacher", home);
-        guardIds.push(u.id);
-        guardHome[u.id] = { ...home };
-      });
-    }
-    for (const u of w.units) if (u.kind === "hero") updateAbilityRanks(u);
-    w.events.push({ type: "spawn", text: story.intro });
-    return w;
-  }
-  function makeStructure(w, team, kind, name, x, y, radius, stats2) {
-    return {
-      id: w.nextId++,
-      team,
-      kind,
-      name,
-      pos: { x, y },
-      vel: { x: 0, y: 0 },
-      facing: team === "student" ? { x: 0, y: -1 } : { x: 0, y: 1 },
-      radius,
-      hp: stats2.hp,
-      maxHp: stats2.hp,
-      mp: 0,
-      maxMp: 0,
-      level: 1,
-      xp: 0,
-      gold: 0,
-      kills: 0,
-      deaths: 0,
-      assists: 0,
-      base: { ...stats2 },
-      atkCd: 0,
-      attackAnim: 0,
-      hitFlash: 0,
-      dead: false,
-      respawnAt: 0,
-      deathAt: 0,
-      buffs: [],
-      shield: 0,
-      shieldUntil: 0,
-      damageDealt: 0,
-      damageTaken: 0,
-      structure: true,
-      rampTarget: 0,
-      rampStacks: 0
-    };
-  }
-  function spawnDebugHero(w, heroId, team, x, y) {
-    const def = HEROES[heroId];
-    if (!def) return null;
-    const u = makeHero(w, def, team, false, { x, y });
-    w.units.push(u);
-    updateAbilityRanks(u);
-    return u;
-  }
-  function spawnDebugStructure(w, team, kind, x, y) {
-    const u = makeStructure(w, team, kind, kind === "core" ? "\u8C03\u8BD5\u6838\u5FC3" : "\u8C03\u8BD5\u5854", x, y, kind === "core" ? 92 : 58, kind === "core" ? CORE_STATS : TOWER_STATS);
-    u.invulnerable = false;
-    w.units.push(u);
-    return u;
-  }
-  function addTutorialTower(w, team, x, y) {
-    const u = makeStructure(w, team, "tower", "\u7EC3\u4E60\u5854", x, y, 58, { ...TOWER_STATS, hp: 420 });
-    u.maxHp = 420;
-    u.hp = 420;
-    u.base.ad = 22;
-    u.base.range = 330;
-    u.base.atkSpeed = 0.45;
-    u.coreGate = false;
-    w.units.push(u);
-    return u;
-  }
-  function makeHero(w, def, team, isPlayer, pos) {
-    const u = {
-      id: w.nextId++,
-      team,
-      kind: "hero",
-      name: def.name,
-      heroId: def.id,
-      title: def.title,
-      role: def.role,
-      pos: { ...pos },
-      vel: { x: 0, y: 0 },
-      facing: { x: 0, y: team === "student" ? -1 : 1 },
-      radius: def.radius ?? 26,
-      hp: def.stats.hp,
-      maxHp: def.stats.hp,
-      mp: def.stats.mp,
-      maxMp: def.stats.mp,
-      level: 1,
-      xp: 0,
-      gold: GOLD_START,
-      kills: 0,
-      deaths: 0,
-      assists: 0,
-      base: { ...def.stats },
-      growth: { ...def.growth },
-      atkCd: 0,
-      attackAnim: 0,
-      hitFlash: 0,
-      dead: false,
-      respawnAt: 0,
-      deathAt: 0,
-      buffs: [],
-      shield: 0,
-      shieldUntil: 0,
-      abilities: {
-        q: { def: def.abilities.q, rank: 1, cdUntil: 0 },
-        e: { def: def.abilities.e, rank: 1, cdUntil: 0 },
-        r: { def: def.abilities.r, rank: 0, cdUntil: 0 },
-        t: { def: def.abilities.t, rank: 1, cdUntil: 0 }
-      },
-      damageDealt: 0,
-      damageTaken: 0,
-      isPlayer,
-      ai: !isPlayer,
-      thinkAt: 0,
-      spawnPos: { ...pos },
-      hitCounts: {},
-      lastDamaged: [],
-      itemIds: [],
-      itemCds: {},
-      autoCount: 0,
-      stillSince: 0,
-      lastPos: { ...pos },
-      lastStackAt: 0
-    };
-    return u;
-  }
-  function spawnMinion(w, team, kind, offsetX = 0, route = "mid") {
-    const s = SPAWN[team];
-    const scale2 = 1 + Math.floor(w.time / 180) * 0.08;
-    const st = MINION_STATS[kind];
-    const y = team === "student" ? s.y - 20 : s.y + 20;
-    const u = {
-      id: w.nextId++,
-      team,
-      kind: "minion",
-      name: kind === "melee" ? "\u503C\u65E5\u751F" : "\u8BFE\u4EE3\u8868",
-      pos: { x: s.x + offsetX, y },
-      vel: { x: 0, y: 0 },
-      facing: { x: 0, y: team === "student" ? -1 : 1 },
-      radius: kind === "melee" ? 16 : 14,
-      hp: st.hp * scale2,
-      maxHp: st.hp * scale2,
-      mp: 0,
-      maxMp: 0,
-      level: 1,
-      xp: 0,
-      gold: 0,
-      kills: 0,
-      deaths: 0,
-      assists: 0,
-      base: { ...st, hp: st.hp * scale2, ad: st.ad * scale2 },
-      atkCd: 0,
-      attackAnim: 0,
-      hitFlash: 0,
-      dead: false,
-      respawnAt: 0,
-      deathAt: 0,
-      buffs: [],
-      shield: 0,
-      shieldUntil: 0,
-      damageDealt: 0,
-      laneIdx: 1,
-      route,
-      minionKind: kind,
-      targetId: null,
-      ai: false
-    };
-    if (team === "teacher") {
-      u.name = kind === "melee" ? "\u7EAA\u5F8B\u59D4\u5458" : "\u76D1\u8003\u8001\u5E08";
-    }
-    w.units.push(u);
-    return u;
-  }
-  function spawnTutorialMinion(w, team, x, y) {
-    const u = spawnMinion(w, team, "melee", 0, "mid");
-    u.pos = { x, y };
-    u.spawnPos = { ...u.pos };
-    u.laneIdx = 1;
-    u.targetId = null;
-    u.maxHp = 70;
-    u.hp = 70;
-    u.base.hp = 70;
-    u.base.ad = 6;
-    u.base.speed = 80;
-    return u;
-  }
-  function spawnCamp(w, type) {
-    const def = CAMP_DEFS[type];
-    const u = {
-      id: w.nextId++,
-      team: "neutral",
-      kind: "camp",
-      name: def.name,
-      campType: type,
-      pos: { x: def.x, y: def.y },
-      vel: { x: 0, y: 0 },
-      facing: { x: 0, y: 1 },
-      radius: def.radius,
-      hp: def.hp,
-      maxHp: def.hp,
-      mp: 0,
-      maxMp: 0,
-      level: 1,
-      xp: 0,
-      gold: 0,
-      kills: 0,
-      deaths: 0,
-      assists: 0,
-      base: { hp: def.hp, mp: 0, ad: 0, ap: 0, armor: def.armor, mr: def.armor, speed: 0, range: 0, atkSpeed: 0 },
-      atkCd: 0,
-      attackAnim: 0,
-      hitFlash: 0,
-      dead: false,
-      respawnAt: 0,
-      deathAt: 0,
-      buffs: [],
-      shield: 0,
-      shieldUntil: 0,
-      damageDealt: 0,
-      isPlayer: false,
-      ai: false
-    };
-    w.units.push(u);
-    return u;
-  }
-  function respawnHero(w, u) {
-    u.dead = false;
-    u.hp = u.maxHp;
-    u.mp = u.maxMp;
-    u.buffs = [];
-    u.shield = 0;
-    u.channel = null;
-    u.dash = null;
-    u.recallUntil = void 0;
-    u.stealthUntil = void 0;
-    u.revealedUntil = 0;
-    u.lastCastAt = 0;
-    u.targetId = null;
-    u.hitCounts = {};
-    const s = u.spawnPos ?? SPAWN[u.team === "student" ? "student" : "teacher"];
-    u.pos = { ...s };
-    u.lastPos = { ...s };
-    u.stillSince = w.time;
-    u.atkCd = 0;
-  }
-  function playerOf(w) {
-    return w.units.find((u) => u.id === w.playerId);
-  }
-  function towersOf(w, team) {
-    return w.units.filter((u) => u.kind === "tower" && u.team === team);
-  }
-  function coreOf(w, team) {
-    return w.units.find((u) => u.kind === "core" && u.team === team);
   }
 
   // src/sim.ts
@@ -12856,14 +13212,26 @@ body.mobile #touch-chat {
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.6.1";
+  var CURRENT_VERSION = "1.7.0";
   var CHANGELOG = [
+    {
+      version: "1.7.0",
+      date: "2026.12.06",
+      title: "\u8D5B\u540E\u6218\u7EE9\u4E0E\u6700\u8FD1\u961F\u53CB",
+      tags: ["\u793E\u4EA4", "\u6218\u7EE9"],
+      latest: true,
+      items: [
+        "\u7ED3\u7B97\u9875\u65B0\u589E\u5B8C\u6574\u6218\u7EE9\u8868\uFF1AKDA\u3001\u4F24\u5BB3\u3001\u627F\u4F24\u3001\u63A8\u5854\u3001\u91D1\u5E01\u3002",
+        "\u65B0\u589E\u4FDD\u5B58\u6218\u7EE9\u56FE\u3001\u590D\u5236\u6218\u7EE9\u6587\u5B57\u548C\u7CFB\u7EDF\u5206\u4EAB\u3002",
+        "\u8054\u673A\u5927\u5385\u65B0\u589E\u6700\u8FD1\u961F\u53CB\uFF0C\u672C\u5730\u4FDD\u5B58\u6700\u8FD1\u4E00\u8D77\u73A9\u7684\u961F\u53CB\u3002",
+        "\u6700\u8FD1\u961F\u53CB\u53EF\u4E00\u952E\u9080\u8BF7\uFF1A\u6CA1\u6709\u623F\u95F4\u65F6\u81EA\u52A8\u5F00\u623F\u5E76\u590D\u5236\u9080\u8BF7\u3002"
+      ]
+    },
     {
       version: "1.6.1",
       date: "2026.12.06",
       title: "\u5F00\u573A\u52A8\u753B",
       tags: ["\u89C6\u89C9"],
-      latest: true,
       items: ["\u542F\u52A8\u52A8\u753B\u6539\u7528\u5E7B\u65B9\u539F\u70B9\u7AD9\u7684\u5F00\u573A\u52A8\u753B\uFF0C\u79FB\u9664\u539F\u6E38\u620F\u542F\u52A8\u753B\u9762\u3002"]
     },
     {
@@ -13521,7 +13889,7 @@ body.mobile #touch-chat {
   ];
 
   // src/progress.ts
-  var KEY3 = "lx-progress-v1";
+  var KEY4 = "lx-progress-v1";
   var DAILY_POOL = [
     { id: "win", title: "\u8D62\u4E00\u5C40", desc: "\u4EFB\u610F\u6A21\u5F0F\u8D62\u4E0B\u4E00\u5C40", target: 1, metric: (r) => r.win ? 1 : 0 },
     { id: "kills", title: "\u62FF 10 \u4E2A\u4EBA\u5934", desc: "\u5355\u5C40\u51FB\u6740\u8FBE\u5230 10", target: 10, metric: (r) => r.kills },
@@ -13567,7 +13935,7 @@ body.mobile #touch-chat {
   }
   function loadProgress() {
     try {
-      const raw = localStorage.getItem(KEY3);
+      const raw = localStorage.getItem(KEY4);
       if (!raw) return empty();
       const p = JSON.parse(raw);
       if (!p || !Array.isArray(p.matches) || !p.heroes || !p.achievements) return empty();
@@ -13578,7 +13946,7 @@ body.mobile #touch-chat {
   }
   function saveProgress(p) {
     try {
-      localStorage.setItem(KEY3, JSON.stringify(p));
+      localStorage.setItem(KEY4, JSON.stringify(p));
     } catch {
     }
   }
@@ -14639,9 +15007,20 @@ body.mobile #touch-chat {
         return `<div class="rt-team ${team}"><div class="rt-name">${name}</div><div class="rt-stats"><span>\u51FB\u6740 <b>${w.kills[team]}</b></span><span>\u5854 <b>${towers.filter((t) => !t.dead).length}/${towers.length}</b></span><span>\u6838\u5FC3 <b>${core ? core.invulnerable ? "\u65E0\u654C" : Math.round(core.hp) : "\u2014"}</b></span></div></div>`;
       };
       $("result-teams").innerHTML = teamCard("student", "\u6D82\u9E26\u540C\u76DF") + teamCard("teacher", "\u7EA2\u7B14\u8054\u76DF");
+      const order = [...heroes].sort((a, b) => (a.team === "student" ? -1 : 1) - (b.team === "student" ? -1 : 1));
+      const rows = order.map((h) => {
+        const hd = h.heroId ? HEROES[h.heroId] : void 0;
+        return `<tr class="${h.id === w.playerId ? "me" : ""}"><td><span class="rsb-who"><span class="rsb-av"></span>${hd?.name ?? h.name}</span></td><td>${h.kills}/${h.deaths}/${h.assists}</td><td>${Math.round(h.damageDealt)}</td><td>${Math.round(h.damageTaken ?? 0)}</td><td>${h.towersDestroyed ?? 0}</td><td>${Math.round(h.gold)}</td></tr>`;
+      }).join("");
+      const board = document.getElementById("result-scoreboard");
+      if (board) board.innerHTML = `<table><thead><tr><th>\u73A9\u5BB6</th><th>KDA</th><th>\u4F24\u5BB3</th><th>\u627F\u4F24</th><th>\u63A8\u5854</th><th>\u91D1\u5E01</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+    setResultShareVisible(v) {
+      document.querySelectorAll(".result-share-actions").forEach((el) => el.classList.toggle("hidden", !v));
     }
     showResult(w, online = false, rematchRoom = false) {
       this.hideAll();
+      this.setResultShareVisible(!w.story);
       const again = document.getElementById("btn-again");
       if (again) again.textContent = rematchRoom ? "\u7559\u5728\u623F\u95F4\u518D\u6765\u4E00\u5C40" : "\u518D\u6765\u4E00\u5C40";
       const summary = recordMatch(w, online);
@@ -14654,6 +15033,7 @@ body.mobile #touch-chat {
       if (w.playerTeam === "neutral") {
         $("result-stamp").textContent = "\u5367\u5E95";
         $("result-title").textContent = "\u66B4\u9732\u4E86";
+        this.setResultShareVisible(false);
         $("result-sub").textContent = "\u4E24\u8FB9\u90FD\u4E0D\u4FE1\u4F60\uFF0C\u8FD9\u5C40\u6CA1\u6709\u4F60\u7684\u80DC\u5229\u3002";
         const p2 = playerOf(w);
         const stats3 = p2 ? [
@@ -14675,6 +15055,8 @@ body.mobile #touch-chat {
       const stats2 = p ? [
         ["\u51FB\u6740 / \u6B7B\u4EA1 / \u52A9\u653B", `${p.kills} / ${p.deaths} / ${p.assists}`],
         ["\u603B\u4F24\u5BB3", String(Math.round(p.damageDealt))],
+        ["\u627F\u53D7\u4F24\u5BB3", String(Math.round(p.damageTaken ?? 0))],
+        ["\u63A8\u5854", String(p.towersDestroyed ?? 0)],
         ["\u91D1\u5E01", String(Math.round(p.gold))],
         ["\u5BF9\u5C40\u65F6\u957F", fmtTime(w.time)]
       ] : [];
@@ -14721,6 +15103,8 @@ body.mobile #touch-chat {
       $("result-sub").textContent = won ? st.winSub : st.loseSub;
       $("result-mvp").innerHTML = `<div class="mvp-label">\u5267\u60C5</div><div class="mvp-main"><div><b>${st.title}</b><span>${st.mode === "race" ? "\u62A2\u996D\u8D5B\u8DD1" : "\u51B3\u6597"}</span></div><div class="mvp-dmg">${won ? "\u80DC\u5229" : "\u5931\u8D25"}<em>\u7ED3\u679C</em></div></div>`;
       $("result-teams").innerHTML = "";
+      const sb = document.getElementById("result-scoreboard");
+      if (sb) sb.innerHTML = "";
       const p = playerOf(w);
       const stats2 = p ? [
         ["\u51FB\u6740 / \u6B7B\u4EA1 / \u52A9\u653B", `${p.kills} / ${p.deaths} / ${p.assists}`],
@@ -14910,6 +15294,7 @@ body.mobile #touch-chat {
   var pendingTraining = false;
   var onlinePickMode = false;
   var roomKicked = false;
+  var recentRecorded = false;
   var trainingMode = false;
   var trainingDummyId = 0;
   var onlineSession = null;
@@ -15511,7 +15896,9 @@ body.mobile #touch-chat {
     roomKicked = false;
     roomLocalCmds = [];
     roomRemote.clear();
+    recentRecorded = false;
     room.resetReady();
+    recentRecorded = false;
     roomPlayers = room.players;
     world = null;
     paused = false;
@@ -16485,6 +16872,15 @@ body.mobile #touch-chat {
       b.addEventListener("click", () => sendChat(b.dataset.chat ?? ""));
     });
     document.getElementById("chat-wheel-close")?.addEventListener("click", () => toggleChatWheel(false));
+    document.getElementById("btn-save-card")?.addEventListener("click", () => {
+      if (world) downloadStatsCard(world);
+    });
+    document.getElementById("btn-share-card")?.addEventListener("click", () => {
+      if (world) void shareStatsCard(world);
+    });
+    document.getElementById("btn-copy-stats")?.addEventListener("click", () => {
+      if (world) void copyStatsText(world).then((ok) => ui.toast(ok ? "\u6218\u7EE9\u5DF2\u590D\u5236" : "\u590D\u5236\u5931\u8D25\uFF0C\u8BF7\u624B\u52A8\u9009\u62E9"));
+    });
   }
   function extractRoomCode(text) {
     const t = text.toUpperCase();
@@ -16805,6 +17201,11 @@ ${location.origin}${location.pathname}?room=${code}`;
       window.clearInterval(roomInputTimer);
       roomInputTimer = 0;
     }
+    if (!recentRecorded && world && room) {
+      recentRecorded = true;
+      const mates = roomPlayers.filter((p) => p.id !== room.localId && p.team === world.playerTeam);
+      if (mates.length) addRecentMates(mates.map((p) => ({ name: p.name, hero: p.hero })), world.winner === world.playerTeam);
+    }
     room?.broadcast({ t: "end" });
   }
   function roomBotTick(id) {
@@ -16930,6 +17331,7 @@ ${location.origin}${location.pathname}?room=${code}`;
     roomLastTickAt = Date.now();
     roomLocalCmds = [];
     roomRemote.clear();
+    recentRecorded = false;
     roomReady.clear();
     const localHuman = config.humans.find((h) => h.id === room?.localId) ?? config.humans[0];
     const localUnit = roomHumanUnits.get(localHuman.id);
@@ -17152,6 +17554,51 @@ ${location.origin}${location.pathname}?room=${code}`;
     };
     tryOnce();
   }
+  function renderRecentMates() {
+    const box = document.getElementById("room3-recent");
+    if (!box) return;
+    const list = loadRecentMates();
+    if (!list.length) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+    box.classList.remove("hidden");
+    box.innerHTML = `<div class="recent-mates-head"><b>\u6700\u8FD1\u961F\u53CB</b><span>\u672C\u5730\u4FDD\u5B58 \xB7 \u70B9\u9080\u8BF7\u5F00\u623F</span></div>` + list.map((m) => {
+      const hero = HERO_LIST.find((h) => h.id === m.hero);
+      const record = m.losses ? `${m.wins} \u80DC ${m.losses} \u8D1F` : `${m.wins} \u80DC`;
+      return `<div class="recent-mate-row"><span class="recent-mate-av"></span><div><b>${m.name}</b><small>${hero?.name ?? "\u82F1\u96C4"} \xB7 ${relativeMateTime(m.at)}</small></div><span class="recent-mate-record">${record}</span><button class="recent-mate-invite" data-invite="${m.name}">\u9080\u8BF7</button></div>`;
+    }).join("");
+  }
+  async function copyInviteText(code) {
+    const text = roomInvite(code);
+    try {
+      await navigator.clipboard.writeText(text);
+      ui.toast("\u9080\u8BF7\u5DF2\u590D\u5236\uFF0C\u53D1\u7ED9\u961F\u53CB\u5427");
+    } catch {
+      ui.toast(text);
+    }
+  }
+  function inviteRecentMate(name) {
+    if (room) {
+      void copyInviteText(room.code);
+      return;
+    }
+    showRoomModal();
+    const create = document.getElementById("room3-create");
+    create?.click();
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      if (room?.code) {
+        window.clearInterval(timer);
+        void copyInviteText(room.code);
+        ui.toast(`\u5DF2\u4E3A ${name} \u5F00\u623F\uFF0C\u9080\u8BF7\u5DF2\u590D\u5236`);
+      } else if (Date.now() - started > 9e3) {
+        window.clearInterval(timer);
+        ui.toast("\u5F00\u623F\u8D85\u65F6\uFF0C\u8BF7\u624B\u52A8\u91CD\u8BD5");
+      }
+    }, 120);
+  }
   function openRoomPick(team) {
     if (!room || roomActive) return;
     roomLocalTeam = team ?? roomLocalTeam;
@@ -17194,6 +17641,7 @@ ${location.origin}${location.pathname}?room=${code}`;
         <button id="room3-create" class="btn primary">\u521B\u5EFA\u623F\u95F4</button>
         <div class="online-or">\u6216</div>
         <div class="online-join-row"><input id="room3-code" maxlength="200" placeholder="\u7C98\u8D34\u9080\u8BF7 / 4 \u4F4D\u623F\u95F4\u7801" /><button id="room3-join" class="btn ghost">\u52A0\u5165</button></div>
+        <div id="room3-recent" class="recent-mates hidden"></div>
       </div>
       <div id="room3-room" class="hidden">
         <div class="online-code-wrap"><span>\u623F\u95F4\u7801</span><b id="room3-code-label">----</b><button id="room3-invite" class="btn ghost">\u590D\u5236\u9080\u8BF7</button></div>
@@ -17221,6 +17669,7 @@ ${location.origin}${location.pathname}?room=${code}`;
     </div>`;
     modal.querySelector("#room3-back")?.addEventListener("click", roomCloseLobby);
     modal.querySelector("#room3-exit")?.addEventListener("click", roomCloseLobby);
+    renderRecentMates();
     if (room) {
       document.getElementById("room3-connect")?.classList.add("hidden");
       document.getElementById("room3-room")?.classList.remove("hidden");
@@ -17237,10 +17686,13 @@ ${location.origin}${location.pathname}?room=${code}`;
         document.getElementById("room3-join")?.click();
       }, 0);
     });
+    document.getElementById("room3-recent")?.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-invite]");
+      if (el?.dataset.invite) inviteRecentMate(el.dataset.invite);
+    });
     modal.querySelector("#room3-invite")?.addEventListener("click", () => {
       if (!room) return;
-      const text = roomInvite(room.code);
-      navigator.clipboard?.writeText(text).then(() => ui.toast("\u9080\u8BF7\u5DF2\u590D\u5236")).catch(() => ui.toast(text));
+      void copyInviteText(room.code);
     });
     modal.querySelector("#room3-pick")?.addEventListener("click", () => openRoomPick(roomLocalTeam));
     modal.querySelector("#room3-ready")?.addEventListener("click", () => {
