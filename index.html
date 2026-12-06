@@ -1988,7 +1988,14 @@
     display:flex;align-items:center;justify-content:center;
     transition:opacity .5s ease;will-change:opacity}
   #introOverlay.is-done{opacity:0;pointer-events:none}
-  #introSvg{filter:drop-shadow(0 0 18px rgba(34,211,238,.18))}
+  #introSvg{filter:drop-shadow(0 0 18px rgba(34,211,238,.18));will-change:transform,opacity}
+  .intro-lockup{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .intro-word{opacity:0;will-change:opacity,transform;text-align:center}
+  .iw-cn{font-size:34px;font-weight:600;letter-spacing:7px;color:#f4f7ff;
+         text-indent:7px;line-height:1.2}
+  .iw-en{margin-top:9px;font-size:11px;letter-spacing:6px;color:#7c8aa5;
+         font-family:ui-monospace,Menlo,monospace}
+  @media (max-width:520px){ .iw-cn{font-size:26px;letter-spacing:5px} }
   body.intro-lock{overflow:hidden}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/zhi-mang-xing@5.1.0/index.css">
@@ -2003,6 +2010,7 @@
 
 <!-- ===== 开场动画（每个会话只播一次，可点击跳过） ===== -->
 <div id="introOverlay" aria-hidden="true">
+  <div class="intro-lockup">
   <svg id="introSvg" viewBox="0 0 512 512" width="248" height="248">
     <defs>
       <linearGradient id="i3" gradientUnits="userSpaceOnUse" x1="112" y1="172" x2="256" y2="256">
@@ -2027,6 +2035,11 @@
       <path d="M400 172 L400 340" stroke="url(#i7)"/>
     </g>
   </svg>
+  <div class="intro-word" id="introWord">
+    <div class="iw-cn">幻方原点</div>
+    <div class="iw-en">HF &middot; ORIGIN</div>
+  </div>
+  </div>
 </div>
 
 
@@ -4877,7 +4890,7 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     {c:'#4ade80',dur:0.26,e:[[3,0.60],[4,0.70],[6,0.80]]},
     {c:'#f472b6',dur:0.26,e:[[5,1.10],[3,1.20],[4,1.30],[7,1.40]]}
   ];
-  var GRAY=[2,8], T_END=2.30, F0=1.90, F1=2.25;
+  var GRAY=[2,8], T_END=3.00, F0=1.90, F1=2.25, W0=2.00, W1=2.36;
   var g=document.getElementById('iEdges'), fin=document.getElementById('iFinal');
   var NS='http://www.w3.org/2000/svg', paths={}, lens={};
   [1,2,3,4,5,6,7,8,9].forEach(function(n){
@@ -4916,6 +4929,18 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     });
     var fd=Math.min(1,Math.max(0,(t-F0)/(F1-F0)));
     fin.style.opacity=fd; g.style.opacity=1-fd*0.9;
+    // 字标：等立方体定型后浮出，立方体微微上移缩小让位
+    var wo=Math.min(1,Math.max(0,(t-W0)/(W1-W0)));
+    var ease=wo*wo*(3-2*wo);
+    var word=document.getElementById('introWord');
+    if(word){
+      word.style.opacity=ease;
+      word.style.transform='translateY('+((1-ease)*12).toFixed(2)+'px)';
+    }
+    var svg=document.getElementById('introSvg');
+    if(svg){
+      svg.style.transform='translateY('+(-ease*16).toFixed(2)+'px) scale('+(1-ease*0.16).toFixed(3)+')';
+    }
   }
   var raf=null,t0=null,done=false;
   function stop(){ if(raf) cancelAnimationFrame(raf); raf=null; }
