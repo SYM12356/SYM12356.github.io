@@ -2902,6 +2902,83 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
 #online-pick-open, #room3-pick { width: 100%; padding: 7px; font-size: 10px; }
 .online-code-wrap .btn { white-space: nowrap; }
 
+/* 社交：房间聊天 / 局内快捷聊天 */
+.room-chat {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: rgba(255,253,246,.58);
+  padding: 6px;
+  margin: 6px 0;
+}
+.room-chat-feed { display: flex; flex-direction: column; gap: 3px; min-height: 30px; max-height: 80px; overflow: auto; }
+.chat-line { font-size: 10px; color: var(--ink-soft); background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; align-self: flex-start; max-width: 95%; }
+.room-chat-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+.room-chat-chips button { font-family: inherit; font-size: 9px; border: 1px solid var(--line); border-radius: 99px; padding: 2px 7px; background: var(--card); color: var(--ink-soft); cursor: pointer; }
+.room-room-actions { display: flex; gap: 6px; align-items: center; }
+.room-room-actions .btn { flex: 1; }
+.room-ready { display: inline-block; margin-left: 4px; font-size: 8px; border: 1px solid var(--line); border-radius: 99px; padding: 1px 4px; color: var(--muted); }
+.room-ready.on { color: var(--teal-deep); border-color: rgba(63,175,155,.5); }
+#chat-feed {
+  position: absolute;
+  left: 14px;
+  bottom: 110px;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 230px;
+  pointer-events: none;
+}
+#chat-feed .chat-line { font-size: 10px; background: rgba(255,253,246,.92); box-shadow: 2px 2px 0 rgba(0,0,0,.06); }
+#chat-wheel {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30,28,24,.48);
+  backdrop-filter: blur(2px);
+}
+.chat-wheel-card {
+  width: min(360px, 90vw);
+  padding: 12px;
+  border: 1.6px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper-2);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.chat-wheel-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; margin-bottom: 8px; }
+.chat-wheel-head span { font-size: 9px; color: var(--muted); }
+.chat-wheel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.chat-wheel-grid button { font-family: inherit; font-size: 12px; padding: 9px 4px; border: 1.3px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); cursor: pointer; }
+.chat-wheel-grid button:active { background: rgba(63,175,155,.12); }
+#chat-wheel-close { margin-top: 8px; padding: 5px 14px; font-size: 11px; }
+#touch-chat { display: none; }
+body.mobile #touch-chat {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 8px);
+  top: calc(env(safe-area-inset-top, 0px) + 158px);
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1.4px solid var(--ink);
+  background: rgba(255,253,246,.94);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  pointer-events: auto;
+  touch-action: manipulation;
+  z-index: 4;
+}
+@media (max-width: 620px) {
+  #chat-feed { left: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 135px); max-width: 170px; }
+  #chat-feed .chat-line { font-size: 9px; }
+}
+
 </style>
 </head>
 <body>
@@ -2941,6 +3018,18 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     </div>
 
     <div id="killfeed"></div>
+    <div id="chat-feed" class="chat-feed hidden"></div>
+    <div id="chat-wheel" class="chat-wheel hidden">
+      <div class="chat-wheel-card">
+        <div class="chat-wheel-head"><b>快捷聊天</b><span>8 秒冷却</span></div>
+        <div class="chat-wheel-grid">
+          <button data-chat="集合">集合</button><button data-chat="撤退">撤退</button>
+          <button data-chat="小心">小心</button><button data-chat="干得好">干得好</button>
+          <button data-chat="等我">等我</button><button data-chat="进攻">进攻</button>
+        </div>
+        <button id="chat-wheel-close" class="btn ghost">关闭</button>
+      </div>
+    </div>
 
     <div id="minimap-wrap">
       <canvas id="minimap" width="240" height="180"></canvas>
@@ -3000,6 +3089,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
         <button id="touch-item" class="touch-btn" disabled>药</button>
       </div>
       <button id="touch-attack" aria-label="普攻">普攻</button>
+      <button id="touch-chat" aria-label="快捷聊天">聊</button>
       <div id="rotate-hint">横屏体验更好</div>
     </div>
     <div id="touch-edit-shade" class="hidden"></div>
@@ -3084,7 +3174,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.5.0</div>
+          <div class="title-ver">v1.6.0</div>
         </div>
       </div>
     </div>
@@ -3410,7 +3500,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.5.0</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.6.0</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -8995,7 +9085,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     async create() {
       const Peer = await loadPeer2();
       this.code = code4();
-      this.players = [{ id: "host", name: this.name, team: "student", hero: "messi", host: true, connected: true, picked: true }];
+      this.players = [{ id: "host", name: this.name, team: "student", hero: "messi", host: true, connected: true, picked: true, ready: false }];
       this.cb.onLobby(this.players);
       return new Promise((resolve, reject) => {
         this.peer = new Peer(`lx3-${this.code}`, peerConfig);
@@ -9074,10 +9164,13 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
             existing.connected = true;
             existing.name = String(data.name ?? existing.name).slice(0, 12);
           } else {
-            this.players.push({ id, name: String(data.name ?? "\u73A9\u5BB6").slice(0, 12), team: "student", hero: "laokao", host: false, connected: true, picked: false });
+            this.players.push({ id, name: String(data.name ?? "\u73A9\u5BB6").slice(0, 12), team: "student", hero: "laokao", host: false, connected: true, picked: false, ready: false });
           }
           this.broadcastLobby();
           this.cb.onConnected();
+        } else if (data?.t === "lobby-ready") {
+          const pid = [...this.conns.entries()].find(([, c]) => c === conn)?.[0];
+          if (pid) this.setReady(pid, !!data.on);
         } else if (data?.t === "choose") {
           const pid = [...this.conns.entries()].find(([, c]) => c === conn)?.[0];
           if (pid) {
@@ -9118,6 +9211,18 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       this.players = this.players.filter((p) => p.id !== id);
       this.broadcastLobby();
       this.cb.onStatus("\u5DF2\u79FB\u51FA\u73A9\u5BB6");
+    }
+    setReady(id, ready) {
+      if (this.role !== "host") return;
+      const p = this.players.find((x) => x.id === id);
+      if (!p) return;
+      p.ready = ready;
+      this.broadcastLobby();
+    }
+    resetReady() {
+      if (this.role !== "host") return;
+      for (const p of this.players) p.ready = false;
+      this.broadcastLobby();
     }
     setTeam(id, team) {
       if (this.role !== "host") return;
@@ -12845,14 +12950,26 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.5.0";
+  var CURRENT_VERSION = "1.6.0";
   var CHANGELOG = [
+    {
+      version: "1.6.0",
+      date: "2026.12.06",
+      title: "\u623F\u95F4\u793E\u4EA4",
+      tags: ["\u793E\u4EA4", "\u8054\u673A"],
+      latest: true,
+      items: [
+        "\u623F\u95F4\u65B0\u589E\u51C6\u5907\u72B6\u6001\uFF1B\u5168\u5458\u9009\u597D\u82F1\u96C4\u4E14\u51C6\u5907\u540E\u623F\u4E3B\u624D\u80FD\u5F00\u59CB\u3002",
+        "\u623F\u95F4\u65B0\u589E\u9884\u8BBE\u77ED\u8BED\u804A\u5929\uFF0C8 \u79D2\u51B7\u5374\u3002",
+        "\u5C40\u5185\u6309 G / \u624B\u673A\u300C\u804A\u300D\u6253\u5F00\u5FEB\u6377\u804A\u5929\u9762\u677F\uFF0C\u53EA\u663E\u793A\u6700\u8FD1\u51E0\u6761\u3002",
+        "\u7ED3\u7B97\u9875\u652F\u6301\u300C\u7559\u5728\u623F\u95F4\u518D\u6765\u4E00\u5C40\u300D\uFF0C\u4FDD\u7559\u9635\u8425\u3001\u82F1\u96C4\u548C\u623F\u95F4\u7801\u3002"
+      ]
+    },
     {
       version: "1.5.0",
       date: "2026.12.06",
       title: "\u8054\u673A\u5927\u5385\u4E0E\u9080\u8BF7\u52A0\u5165",
       tags: ["\u8054\u673A", "\u5927\u5385"],
-      latest: true,
       items: [
         "\u8054\u673A\u5927\u5385\u7EE7\u7EED\u4F7F\u7528\u72EC\u7ACB\u9875\u9762\uFF0C\u65B0\u589E\u590D\u5236\u9080\u8BF7\u548C\u7C98\u8D34\u9080\u8BF7\u81EA\u52A8\u52A0\u5165\u3002",
         "3v3 \u623F\u4E3B\u53EF\u5C06\u5176\u4ED6\u73A9\u5BB6\u8E22\u51FA\u623F\u95F4\uFF0C\u88AB\u8E22\u73A9\u5BB6\u56DE\u5230\u8054\u673A\u5165\u53E3\u3002",
@@ -14610,8 +14727,10 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       };
       $("result-teams").innerHTML = teamCard("student", "\u6D82\u9E26\u540C\u76DF") + teamCard("teacher", "\u7EA2\u7B14\u8054\u76DF");
     }
-    showResult(w, online = false) {
+    showResult(w, online = false, rematchRoom = false) {
       this.hideAll();
+      const again = document.getElementById("btn-again");
+      if (again) again.textContent = rematchRoom ? "\u7559\u5728\u623F\u95F4\u518D\u6765\u4E00\u5C40" : "\u518D\u6765\u4E00\u5C40";
       const summary = recordMatch(w, online);
       if (w.story) {
         this.showStoryResult(w);
@@ -15209,7 +15328,13 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     onResume: () => setPaused(false),
     onRestart: () => restartCurrent(),
     onQuit: () => quitToTitle(),
-    onAgain: () => restartCurrent(),
+    onAgain: () => {
+      if (room && roomConfig) {
+        returnToRoomRematch();
+        return;
+      }
+      restartCurrent();
+    },
     onHome: () => quitToTitle(),
     onVolume: (v) => setVolume(v),
     onZoom: (v) => {
@@ -15301,6 +15426,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
   ui.setAutoAttack(autoAttackEnabled);
   ui.setTowerRanges(touchTowerRanges);
   bindTrainingPanel();
+  bindSocialUI();
   var inviteParam = (params.get("room") ?? "").toUpperCase().trim();
   if (/^[A-Z0-9]{4}$/.test(inviteParam)) {
     window.setTimeout(() => {
@@ -15465,6 +15591,22 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       document.getElementById("training-panel")?.classList.add("hidden");
       quitToTitle();
     });
+  }
+  function returnToRoomRematch() {
+    if (!room || !roomConfig) return;
+    roomActive = false;
+    roomKicked = false;
+    roomLocalCmds = [];
+    roomRemote.clear();
+    room.resetReady();
+    roomPlayers = room.players;
+    world = null;
+    paused = false;
+    resultShown = false;
+    ui.showShop(false);
+    showRoomModal();
+    roomRenderLobby();
+    ui.toast("\u7559\u5728\u623F\u95F4\uFF1A\u51C6\u5907\u597D\u540E\u7531\u623F\u4E3B\u518D\u5F00\u4E00\u5C40");
   }
   function restartCurrent() {
     if (!world) return;
@@ -15667,7 +15809,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
         paused = true;
         shopOpen = false;
         ui.showShop(false);
-        ui.showResult(world, onlineActive || roomActive);
+        ui.showResult(world, onlineActive || roomActive, !!room);
         sfx(world.winner === world.playerTeam ? "win" : "lose");
       }
     } else if (attractWorld && !selftestActive) {
@@ -16237,6 +16379,8 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     } else if (data.t === "input" && onlineHost) {
       onlineRemoteInput = sanitizeOnlineInput(data.input);
       if (Array.isArray(data.cmds)) onlineRemoteCmds.push(...data.cmds);
+    } else if (data.t === "chat" && onlineActive) {
+      addChat(String(data.text ?? "").slice(0, 40), String(data.name ?? "\u5BF9\u624B"));
     } else if (data.t === "ping") {
       onlineSession?.send({ t: "pong", at: data.at });
     } else if (data.t === "pong") {
@@ -16381,6 +16525,53 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     onlineRefreshBegin();
     const def = HERO_LIST.find((h) => h.id === id);
     onlineStatus(onlineHost ? `\u5DF2\u9009\u62E9 ${def?.name ?? id}\uFF0C\u7B49\u5F85\u5BF9\u624B` : `\u5DF2\u9009\u62E9 ${def?.name ?? id}\uFF0C\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB`);
+  }
+  var chatCooldownUntil = 0;
+  function addChat(text, who = "") {
+    const body = who ? `${who}\uFF1A${text}` : text;
+    for (const id of ["chat-feed", "room3-chat-feed"]) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const row = document.createElement("div");
+      row.className = "chat-line";
+      row.textContent = body;
+      el.appendChild(row);
+      while (el.children.length > 4) el.firstElementChild?.remove();
+      el.classList.remove("hidden");
+      window.setTimeout(() => row.remove(), 7e3);
+    }
+  }
+  function toggleChatWheel(open) {
+    const el = document.getElementById("chat-wheel");
+    if (!el) return;
+    const next = open ?? el.classList.contains("hidden");
+    el.classList.toggle("hidden", !next);
+  }
+  function sendChat(text) {
+    if (!text) return;
+    const now = performance.now();
+    if (now < chatCooldownUntil) {
+      ui.toast(`\u5FEB\u6377\u804A\u5929\u51B7\u5374 ${Math.ceil((chatCooldownUntil - now) / 1e3)}s`);
+      return;
+    }
+    chatCooldownUntil = now + 8e3;
+    if (room) {
+      if (roomHost) room.broadcast({ t: "chat", id: room.localId, name: "\u623F\u4E3B", text });
+      else room.send({ t: "chat", id: room.localId, text });
+      addChat(text, "\u4F60");
+    } else if (onlineSession) {
+      onlineSession.send({ t: "chat", text });
+      addChat(text, "\u4F60");
+    } else {
+      addChat(text, "\u4F60");
+    }
+    toggleChatWheel(false);
+  }
+  function bindSocialUI() {
+    document.querySelectorAll("#chat-wheel [data-chat]").forEach((b) => {
+      b.addEventListener("click", () => sendChat(b.dataset.chat ?? ""));
+    });
+    document.getElementById("chat-wheel-close")?.addEventListener("click", () => toggleChatWheel(false));
   }
   function extractRoomCode(text) {
     const t = text.toUpperCase();
@@ -16612,13 +16803,14 @@ ${location.origin}${location.pathname}?room=${code}`;
     const slots = [];
     for (const p of humans) slots.push(p);
     while (slots.length < 6) slots.push(null);
-    box.innerHTML = slots.map((p, i) => p ? `<div class="room-slot ${p.team} ${p.id === room?.localId ? "me" : ""}"><span>${i + 1}</span><b>${p.host ? "\u623F\u4E3B" : p.name}${p.connected ? "" : " \xB7 \u6389\u7EBF"}${p.id === room?.localId ? " \xB7 \u4F60" : ""}</b><em>${p.team === "student" ? "\u5B66\u751F" : "\u6559\u5E08"}</em><strong>${HERO_LIST.find((h) => h.id === p.hero)?.name ?? p.hero}</strong>${roomHost && !p.host ? `<button class="room-kick" data-kick="${p.id}">\u8E22\u51FA</button>` : ""}</div>` : `<div class="room-slot empty"><span>${i + 1}</span><b>AI \u8865\u4F4D</b><em>\u2014</em><strong>\u2014</strong></div>`).join("");
+    box.innerHTML = slots.map((p, i) => p ? `<div class="room-slot ${p.team} ${p.id === room?.localId ? "me" : ""}"><span>${i + 1}</span><b>${p.host ? "\u623F\u4E3B" : p.name}${p.connected ? "" : " \xB7 \u6389\u7EBF"}${p.id === room?.localId ? " \xB7 \u4F60" : ""}</b><em>${p.team === "student" ? "\u5B66\u751F" : "\u6559\u5E08"}</em><strong>${HERO_LIST.find((h) => h.id === p.hero)?.name ?? p.hero}</strong><small class="room-ready ${p.ready ? "on" : ""}">${p.picked ? p.ready ? "\u5DF2\u51C6\u5907" : "\u5F85\u51C6\u5907" : "\u5F85\u9009"}</small>${roomHost && !p.host ? `<button class="room-kick" data-kick="${p.id}">\u8E22\u51FA</button>` : ""}</div>` : `<div class="room-slot empty"><span>${i + 1}</span><b>AI \u8865\u4F4D</b><em>\u2014</em><strong>\u2014</strong></div>`).join("");
     const count = document.getElementById("room3-count");
     if (count) count.textContent = `${humans.length} / 6 \u771F\u4EBA \xB7 \u7A7A\u4F4D AI \u8865\u6EE1 3v3`;
     const allPicked = humans.every((p) => p.picked);
+    const allReady = humans.every((p) => p.ready);
     const start = document.getElementById("room3-start");
     if (start) {
-      start.disabled = humans.length < 2 || !allPicked;
+      start.disabled = humans.length < 2 || !allPicked || !allReady;
       start.classList.toggle("hidden", !roomHost);
     }
     const me = humans.find((p) => p.id === room?.localId);
@@ -16634,7 +16826,11 @@ ${location.origin}${location.pathname}?room=${code}`;
     }
     if (humans.length < 2) roomStatus("\u81F3\u5C11\u9700\u8981 2 \u540D\u771F\u4EBA");
     else if (!allPicked) roomStatus("\u7B49\u5F85\u6240\u6709\u73A9\u5BB6\u9009\u597D\u82F1\u96C4");
-    else roomStatus(roomHost ? "\u6240\u6709\u4EBA\u5DF2\u9009\u597D\uFF0C\u53EF\u4EE5\u5F00\u59CB" : "\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB");
+    else if (!allReady) roomStatus("\u7B49\u5F85\u5168\u5458\u51C6\u5907");
+    else roomStatus(roomHost ? "\u5168\u5458\u51C6\u5907\uFF0C\u53EF\u4EE5\u5F00\u59CB" : "\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB");
+    const readyBtn = document.getElementById("room3-ready");
+    const meReady = !!humans.find((p) => p.id === room?.localId)?.ready;
+    if (readyBtn) readyBtn.textContent = meReady ? "\u53D6\u6D88\u51C6\u5907" : "\u51C6\u5907";
   }
   function roomChoose(team, hero) {
     if (!room) return;
@@ -16945,6 +17141,18 @@ ${location.origin}${location.pathname}?room=${code}`;
       } else if (!onlineDesync) onlineNetState = "\u540C\u6B65";
       ui.updateHud(world);
       if (world.state !== "playing") roomFinish();
+    } else if (data.t === "chat" && room) {
+      const text = String(data.text ?? "").slice(0, 40);
+      if (!text) return;
+      if (roomHost) {
+        const id = String(data.id ?? "");
+        const p = roomPlayers.find((x) => x.id === id);
+        const name = p?.name ?? "\u73A9\u5BB6";
+        room.broadcast({ t: "chat", id, name, text });
+        addChat(text, name);
+      } else if (String(data.id ?? "") !== room?.localId) {
+        addChat(text, String(data.name ?? "\u961F\u53CB"));
+      }
     } else if (data.t === "kicked" && !roomHost) {
       roomKicked = true;
       roomReconnecting = false;
@@ -17083,8 +17291,18 @@ ${location.origin}${location.pathname}?room=${code}`;
           <button id="room3-pick" class="btn ghost">\u53BB\u9009\u82F1\u96C4 \u2192</button>
         </div>
         <div id="room3-status" class="online-status">\u6B63\u5728\u8FDE\u63A5\u2026</div>
-        <button id="room3-start" class="btn primary hidden">\u5F00\u59CB 3v3</button>
-        <button id="room3-exit" class="btn ghost room-exit">\u9000\u51FA\u623F\u95F4</button>
+        <div id="room3-chat" class="room-chat">
+          <div id="room3-chat-feed" class="room-chat-feed"></div>
+          <div class="room-chat-chips">
+            <button data-chat="\u96C6\u5408">\u96C6\u5408</button><button data-chat="\u64A4\u9000">\u64A4\u9000</button><button data-chat="\u5C0F\u5FC3">\u5C0F\u5FC3</button>
+            <button data-chat="\u5E72\u5F97\u597D">\u5E72\u5F97\u597D</button><button data-chat="\u7B49\u6211">\u7B49\u6211</button><button data-chat="\u8FDB\u653B">\u8FDB\u653B</button>
+          </div>
+        </div>
+        <div class="room-room-actions">
+          <button id="room3-ready" class="btn ghost">\u51C6\u5907</button>
+          <button id="room3-start" class="btn primary hidden">\u5F00\u59CB 3v3</button>
+          <button id="room3-exit" class="btn ghost room-exit">\u9000\u51FA\u623F\u95F4</button>
+        </div>
       </div>
       </div>
     </div>`;
@@ -17112,6 +17330,18 @@ ${location.origin}${location.pathname}?room=${code}`;
       navigator.clipboard?.writeText(text).then(() => ui.toast("\u9080\u8BF7\u5DF2\u590D\u5236")).catch(() => ui.toast(text));
     });
     modal.querySelector("#room3-pick")?.addEventListener("click", () => openRoomPick(roomLocalTeam));
+    modal.querySelector("#room3-ready")?.addEventListener("click", () => {
+      const r = room;
+      if (!r) return;
+      const me = roomPlayers.find((p) => p.id === r.localId);
+      const next = !me?.ready;
+      if (roomHost) r.setReady(r.localId, next);
+      else r.send({ t: "lobby-ready", on: next });
+      roomRenderLobby();
+    });
+    modal.querySelectorAll("#room3-chat [data-chat]").forEach((b) => {
+      b.addEventListener("click", () => sendChat(b.dataset.chat ?? ""));
+    });
     document.getElementById("room3-players")?.addEventListener("click", (e) => {
       const el = e.target.closest("[data-kick]");
       if (!el || !room || !roomHost) return;
@@ -17178,6 +17408,10 @@ ${location.origin}${location.pathname}?room=${code}`;
       }
       if (room.players.some((p) => !p.picked)) {
         roomStatus("\u7B49\u5F85\u6240\u6709\u73A9\u5BB6\u9009\u597D\u82F1\u96C4");
+        return;
+      }
+      if (room.players.some((p) => !p.ready)) {
+        roomStatus("\u7B49\u5F85\u5168\u5458\u51C6\u5907");
         return;
       }
       const cfg = room.start();
@@ -17327,6 +17561,12 @@ ${location.origin}${location.pathname}?room=${code}`;
     }
     const code = e.code;
     const km = getKeymap();
+    if (code === "KeyG") {
+      if (!world) return;
+      e.preventDefault();
+      toggleChatWheel();
+      return;
+    }
     if (code === km.scoreboard) {
       e.preventDefault();
       if (world && !paused) {
@@ -17401,6 +17641,12 @@ ${location.origin}${location.pathname}?room=${code}`;
   window.addEventListener("keyup", (e) => {
     const code = e.code;
     const km = getKeymap();
+    if (code === "KeyG") {
+      if (!world) return;
+      e.preventDefault();
+      toggleChatWheel();
+      return;
+    }
     if (code === km.scoreboard) {
       e.preventDefault();
       tabHeld = false;
@@ -17880,6 +18126,7 @@ ${location.origin}${location.pathname}?room=${code}`;
     onTap("touch-item", () => {
       useMobileItem();
     });
+    onTap("touch-chat", () => toggleChatWheel());
     onTap("touch-attack", () => doManualAttack());
     document.getElementById("minimap-wrap")?.addEventListener("pointerdown", (e) => {
       if (!isTouchDevice || layoutEditing || !world) return;
@@ -18024,7 +18271,7 @@ ${location.origin}${location.pathname}?room=${code}`;
     const p = playerOf(w);
     if (p) ui.setHero(p);
     ui.updateHud(w);
-    if (w.state === "over") ui.showResult(w, onlineActive || roomActive);
+    if (w.state === "over") ui.showResult(w, onlineActive || roomActive, !!room);
   }
   function drainSilent(w) {
     if (w.events.length > 400) w.events.length = 0;
@@ -18420,7 +18667,7 @@ ${location.origin}${location.pathname}?room=${code}`;
         if (w.story) w.story.playerWon = w.winner === "student";
         closeDevMode();
         resultShown = false;
-        ui.showResult(w, onlineActive || roomActive);
+        ui.showResult(w, onlineActive || roomActive, !!room);
         break;
       }
       case "unit-apply": {
@@ -19052,7 +19299,7 @@ ${location.origin}${location.pathname}?room=${code}`;
         h.gold = 1800 + h.id * 311 % 5e3;
       }
       paused = true;
-      ui.showResult(w, onlineActive || roomActive);
+      ui.showResult(w, onlineActive || roomActive, !!room);
       return;
     }
     if (scene === "exam") {
