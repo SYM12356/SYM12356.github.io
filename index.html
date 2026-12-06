@@ -1895,6 +1895,14 @@
     font-size: 13px;
     border-top: 1px solid var(--border);
   }
+  .footer-brand {
+    display: inline-flex; align-items: center; gap: 11px; margin-bottom: 16px;
+  }
+  .fb-icon { width: 36px; height: 36px; display: block; filter: drop-shadow(0 0 9px rgba(34,211,238,.16)); }
+  .fb-text { text-align: left; }
+  .fb-cn { font-size: 15px; font-weight: 600; letter-spacing: 4px; color: var(--text); line-height: 1.1; }
+  .fb-en { margin-top: 3px; font-family: var(--mono); font-size: 9px; letter-spacing: 3px; color: var(--muted); }
+  body.light .fb-cn { color: #1c2536; }
   .site-stats {
     margin-top: 8px;
     font-size: 12px;
@@ -2468,7 +2476,30 @@
   </section>
 
   <footer>
-    <p data-i18n="f_made">© 2026 · 用心制作 · Powered by GitHub Pages</p>
+    <div class="footer-brand">
+      <svg class="fb-icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="fb3" gradientUnits="userSpaceOnUse" x1="112" y1="172" x2="256" y2="256"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#4ade80"/></linearGradient>
+          <linearGradient id="fb4" gradientUnits="userSpaceOnUse" x1="256" y1="256" x2="400" y2="172"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>
+          <linearGradient id="fb7" gradientUnits="userSpaceOnUse" x1="400" y1="172" x2="400" y2="340"><stop offset="0%" stop-color="#f472b6"/><stop offset="55%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient>
+        </defs>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="18">
+          <path d="M256 88 L400 172 M112 340 L256 424" stroke="#42506b" stroke-width="14"/>
+          <path d="M256 88 L112 172" stroke="#22d3ee"/>
+          <path d="M400 340 L256 424" stroke="#22d3ee"/>
+          <path d="M112 172 L112 340" stroke="#f472b6"/>
+          <path d="M256 256 L256 424" stroke="#4ade80"/>
+          <path d="M112 172 L256 256" stroke="url(#fb3)"/>
+          <path d="M256 256 L400 172" stroke="url(#fb4)"/>
+          <path d="M400 172 L400 340" stroke="url(#fb7)"/>
+        </g>
+      </svg>
+      <div class="fb-text">
+        <div class="fb-cn">幻方原点</div>
+        <div class="fb-en">HF &middot; ORIGIN</div>
+      </div>
+    </div>
+    <p data-i18n="f_made">© 2026 幻方原点 · Powered by GitHub Pages</p>
     <p class="site-stats">
       <span data-i18n="f_stats">访问量</span> <span id="busuanzi_value_site_pv">--</span> · <span data-i18n="f_uv">访客</span> <span id="busuanzi_value_site_uv">--</span>
     </p>
@@ -2621,7 +2652,7 @@ const I18N = {
     bk_wk_desc: '备用 · Cloudflare Workers 线路', bk_wk_btn: '访问 Workers 线路',
     l_title_full: '友链', l_sub: '一起折腾的朋友们', l_main: '主站', l_blog: '备用 / 博客站',
     c_title: '想认识我吗？', c_email: '邮件联系：', c_btn: '联系我',
-    f_made: '© 2026 · 用心制作 · Powered by GitHub Pages', f_stats: '访问量', f_uv: '访客',
+    f_made: '© 2026 幻方原点 · Powered by GitHub Pages', f_stats: '访问量', f_uv: '访客',
     r1: '棋盘结构：9 个子棋盘组成一个大局，每个子棋盘内有 3×3 格。赢下子棋盘者占得该格。',
     r2: '落子规则：你落在子棋盘的哪一格，对手下一手就必须进入对应编号的子棋盘。',
     r3: '自由选择：若落点对应的子棋盘已被赢下或下满，则改为自由选择任意可下子棋盘。',
@@ -2671,7 +2702,7 @@ const I18N = {
     bk_wk_desc: 'Backup · Cloudflare Workers line', bk_wk_btn: 'Workers line',
     l_title_full: 'Links', l_sub: 'Friends who tinker together', l_main: 'Main', l_blog: 'Mirror / Blog',
     c_title: 'Want to know me?', c_email: 'Email:', c_btn: 'Contact Me',
-    f_made: '© 2026 · Made with care · Powered by GitHub Pages', f_stats: 'Views', f_uv: 'Visitors',
+    f_made: '© 2026 HF Origin · Powered by GitHub Pages', f_stats: 'Views', f_uv: 'Visitors',
     r1: 'Structure: 9 mini-boards form one big board, each with a 3x3 grid. Win a mini-board to claim that cell.',
     r2: 'Placement: wherever you play, your opponent must play in the corresponding mini-board.',
     r3: 'Free choice: if that mini-board is won or full, you may play any available mini-board.',
