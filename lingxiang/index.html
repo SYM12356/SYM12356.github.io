@@ -1801,43 +1801,6 @@ body.mobile .changelog-list { padding-right: 2px; }
 body.mobile .cl-entry { padding: 10px 11px; }
 body.mobile .cl-entry li { font-size: 10px; line-height: 1.65; }
 
-/* ===================== 启动图标 / 新标题层级 ===================== */
-#splash {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #050505;
-  transition: opacity .7s ease, visibility .7s ease;
-}
-#splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
-.splash-inner { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.splash-icon {
-  width: min(42vw, 230px);
-  height: auto;
-  filter: drop-shadow(0 0 28px rgba(225, 29, 72, .28));
-  animation: splashIcon 2.2s cubic-bezier(.2,.7,.2,1) both;
-}
-.splash-line {
-  width: 120px; height: 2px;
-  background: linear-gradient(90deg, transparent, #E8B84B, transparent);
-  transform-origin: center;
-  animation: splashLine 1.8s .35s ease both;
-}
-@keyframes splashIcon {
-  0% { opacity: 0; transform: scale(.72) rotate(-8deg); }
-  30% { opacity: 1; transform: scale(1.04) rotate(1deg); }
-  70% { opacity: 1; transform: scale(1) rotate(0); }
-  100% { opacity: 0; transform: scale(1.08); }
-}
-@keyframes splashLine {
-  0% { opacity: 0; transform: scaleX(.1); }
-  45% { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0; transform: scaleX(.4); }
-}
-
 #screen-title {
   background: transparent;
   overflow: hidden;
@@ -1980,10 +1943,6 @@ body.mobile .cl-entry li { font-size: 10px; line-height: 1.65; }
   .enter-battle { margin-top: 12px; padding: 13px 24px; font-size: 16px; }
   #screen-title .title-foot { margin-top: 8px; font-size: 9px; }
 }
-@media (max-width: 420px) {
-  #splash .splash-icon { width: 46vw; }
-}
-
 /* ===================== 新手教学局 ===================== */
 body.tutorial-mode #bell-hud,
 body.tutorial-mode #story-hud { display: none !important; }
@@ -2060,21 +2019,6 @@ body.mobile #btn-settings-layout { display: inline-flex; }
 @media (max-width: 520px) {
   .keybind-list { grid-template-columns: 1fr; }
   .settings-sheet { padding: 18px 16px; }
-}
-
-.splash-studio {
-  margin-top: 2px;
-  color: rgba(255, 248, 232, .82);
-  font-family: var(--serif);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .18em;
-  opacity: 1;
-}
-@keyframes splashStudio {
-  0%, 18% { opacity: 0; transform: translateY(5px); }
-  38%, 78% { opacity: 1; transform: none; }
-  100% { opacity: 0; }
 }
 
 /* ===================== 快速模式 ===================== */
@@ -3174,7 +3118,7 @@ body.mobile #touch-chat {
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.6.0</div>
+          <div class="title-ver">v1.6.1</div>
         </div>
       </div>
     </div>
@@ -3500,7 +3444,7 @@ body.mobile #touch-chat {
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.6.0</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.6.1</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -3508,48 +3452,10 @@ body.mobile #touch-chat {
     </div>
   </div>
 
-  <!-- ===================== 启动图标 ===================== -->
-  <div id="splash" aria-hidden="true">
-    <div class="splash-inner">
-      <svg class="splash-icon" width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-        <g stroke="#e11d48" stroke-width="88" stroke-linecap="butt">
-          <line x1="96" y1="256" x2="416" y2="256"/>
-          <line x1="256" y1="96" x2="256" y2="416"/>
-        </g>
-        <g fill="#e11d48">
-          <path d="M40 256 L96 212 L96 300 Z"/>
-          <path d="M472 256 L416 212 L416 300 Z"/>
-          <path d="M256 40 L212 96 L300 96 Z"/>
-          <path d="M256 472 L212 416 L300 416 Z"/>
-        </g>
-        <g fill="none" stroke="#fffdf6" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M170 256 L102 256 M116 245 L102 256 L116 267"/>
-          <path d="M342 256 L410 256 M396 245 L410 256 L396 267"/>
-          <path d="M256 170 L256 102 M245 116 L256 102 L267 116"/>
-          <path d="M256 342 L256 410 M245 396 L256 410 L267 396"/>
-        </g>
-        <g fill="none" stroke="#000000" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M170 256 L102 256 M116 245 L102 256 L116 267"/>
-          <path d="M342 256 L410 256 M396 245 L410 256 L396 267"/>
-          <path d="M256 170 L256 102 M245 116 L256 102 L267 116"/>
-          <path d="M256 342 L256 410 M245 396 L256 410 L267 396"/>
-        </g>
-        <g fill="#E8B84B">
-          <rect x="226" y="214" width="12" height="12"/><rect x="238" y="214" width="12" height="12"/><rect x="250" y="214" width="12" height="12"/><rect x="262" y="214" width="12" height="12"/><rect x="274" y="214" width="12" height="12"/><rect x="286" y="214" width="12" height="12"/>
-          <rect x="214" y="226" width="12" height="12"/><rect x="214" y="238" width="12" height="12"/>
-          <rect x="226" y="250" width="12" height="12"/><rect x="238" y="250" width="12" height="12"/><rect x="250" y="250" width="12" height="12"/><rect x="262" y="250" width="12" height="12"/><rect x="274" y="250" width="12" height="12"/>
-          <rect x="286" y="262" width="12" height="12"/><rect x="286" y="274" width="12" height="12"/>
-          <rect x="214" y="286" width="12" height="12"/><rect x="226" y="286" width="12" height="12"/><rect x="238" y="286" width="12" height="12"/><rect x="250" y="286" width="12" height="12"/><rect x="262" y="286" width="12" height="12"/><rect x="274" y="286" width="12" height="12"/>
-        </g>
-      </svg>
-      <div class="splash-studio">SYM游戏工作室出品</div>
-      <div class="splash-line"></div>
-    </div>
-  </div>
-
   <div id="toast" class="hidden"></div>
   <pre id="selftest-out" class="hidden"></pre>
 </div>
+<script src="/intro/intro.js"></script>
 <script>
 "use strict";
 (() => {
@@ -12950,14 +12856,21 @@ body.mobile #touch-chat {
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.6.0";
+  var CURRENT_VERSION = "1.6.1";
   var CHANGELOG = [
+    {
+      version: "1.6.1",
+      date: "2026.12.06",
+      title: "\u5F00\u573A\u52A8\u753B",
+      tags: ["\u89C6\u89C9"],
+      latest: true,
+      items: ["\u542F\u52A8\u52A8\u753B\u6539\u7528\u5E7B\u65B9\u539F\u70B9\u7AD9\u7684\u5F00\u573A\u52A8\u753B\uFF0C\u79FB\u9664\u539F\u6E38\u620F\u542F\u52A8\u753B\u9762\u3002"]
+    },
     {
       version: "1.6.0",
       date: "2026.12.06",
       title: "\u623F\u95F4\u793E\u4EA4",
       tags: ["\u793E\u4EA4", "\u8054\u673A"],
-      latest: true,
       items: [
         "\u623F\u95F4\u65B0\u589E\u51C6\u5907\u72B6\u6001\uFF1B\u5168\u5458\u9009\u597D\u82F1\u96C4\u4E14\u51C6\u5907\u540E\u623F\u4E3B\u624D\u80FD\u5F00\u59CB\u3002",
         "\u623F\u95F4\u65B0\u589E\u9884\u8BBE\u77ED\u8BED\u804A\u5929\uFF0C8 \u79D2\u51B7\u5374\u3002",
@@ -19377,23 +19290,6 @@ ${location.origin}${location.pathname}?room=${code}`;
     ui.showTitle();
     if (!scene && !selftestActive) startAttract();
   }
-  function showSplash() {
-    if (selftestActive || params.get("scene")) {
-      document.getElementById("splash")?.remove();
-      return;
-    }
-    const splash = document.getElementById("splash");
-    if (!splash) return;
-    let done = false;
-    const finish2 = () => {
-      if (done) return;
-      done = true;
-      splash.classList.add("out");
-      window.setTimeout(() => splash.remove(), 720);
-    };
-    splash.addEventListener("pointerdown", finish2);
-    window.setTimeout(finish2, 2100);
-  }
   window.__game = {
     get world() {
       return world;
@@ -19459,7 +19355,6 @@ ${location.origin}${location.pathname}?room=${code}`;
     }
   };
   window.addEventListener("pointerdown", () => initAudio(), { once: true });
-  showSplash();
   boot();
 })();
 
