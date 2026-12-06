@@ -2867,6 +2867,41 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
   .shop-actions .btn { flex: 1; }
 }
 
+/* 联机房间：邀请 / 踢人 / 选英雄入口 */
+.online-code-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.online-code-wrap .btn { margin-left: auto; padding: 4px 9px; font-size: 10px; }
+.room-kick {
+  margin-left: 3px;
+  padding: 1px 5px;
+  font-family: inherit;
+  font-size: 9px;
+  color: var(--red-deep);
+  background: transparent;
+  border: 1px solid rgba(217,79,61,.45);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.room-kick:active { background: rgba(217,79,61,.12); }
+#room3-pick { margin-top: 6px; }
+
+/* 1v1 独立选人入口 */
+.online-pick-current-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--card);
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+.online-pick-current-card span { font-size: 9px; color: var(--teal-deep); }
+.online-pick-current-card.empty { color: var(--muted); font-size: 10px; }
+#online-pick-open, #room3-pick { width: 100%; padding: 7px; font-size: 10px; }
+.online-code-wrap .btn { white-space: nowrap; }
+
 </style>
 </head>
 <body>
@@ -3049,7 +3084,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.4.0</div>
+          <div class="title-ver">v1.5.0</div>
         </div>
       </div>
     </div>
@@ -3375,7 +3410,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.4.0</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.5.0</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -9064,13 +9099,33 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
         this.broadcastLobby();
       });
     }
+    kick(id) {
+      if (this.role !== "host" || id === this.localId) return;
+      const conn = this.conns.get(id);
+      if (conn) {
+        try {
+          conn.send({ t: "kicked" });
+        } catch {
+        }
+        window.setTimeout(() => {
+          try {
+            conn.close();
+          } catch {
+          }
+        }, 120);
+      }
+      this.conns.delete(id);
+      this.players = this.players.filter((p) => p.id !== id);
+      this.broadcastLobby();
+      this.cb.onStatus("\u5DF2\u79FB\u51FA\u73A9\u5BB6");
+    }
     setTeam(id, team) {
       if (this.role !== "host") return;
       const p = this.players.find((x) => x.id === id);
       if (!p) return;
       if (this.players.filter((x) => x.team === team).length >= 3 && p.team !== team) return;
       p.team = team;
-      p.picked = true;
+      p.picked = false;
       const used = new Set(this.players.filter((x) => x.team === team && x.id !== id).map((x) => x.hero));
       const pool = team === "student" ? ["messi", "laokao", "zhaoze", "dazhuang", "atai", "chaoran", "nianqingren", "huohua", "ming", "jiao"] : ["shitang", "wuhongchang", "liji", "xiangpiaopiao", "chengyaojin", "wangdi", "zhonggang", "dajiuma", "erjiu", "fan"];
       if (!pool.includes(p.hero) || used.has(p.hero)) p.hero = this.autoHero(team, used);
@@ -12790,14 +12845,27 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.4.0";
+  var CURRENT_VERSION = "1.5.0";
   var CHANGELOG = [
+    {
+      version: "1.5.0",
+      date: "2026.12.06",
+      title: "\u8054\u673A\u5927\u5385\u4E0E\u9080\u8BF7\u52A0\u5165",
+      tags: ["\u8054\u673A", "\u5927\u5385"],
+      latest: true,
+      items: [
+        "\u8054\u673A\u5927\u5385\u7EE7\u7EED\u4F7F\u7528\u72EC\u7ACB\u9875\u9762\uFF0C\u65B0\u589E\u590D\u5236\u9080\u8BF7\u548C\u7C98\u8D34\u9080\u8BF7\u81EA\u52A8\u52A0\u5165\u3002",
+        "3v3 \u623F\u4E3B\u53EF\u5C06\u5176\u4ED6\u73A9\u5BB6\u8E22\u51FA\u623F\u95F4\uFF0C\u88AB\u8E22\u73A9\u5BB6\u56DE\u5230\u8054\u673A\u5165\u53E3\u3002",
+        "3v3 \u9009\u9635\u8425\u540E\u8FDB\u5165\u72EC\u7ACB\u9009\u4EBA\u9875\uFF0C\u548C\u5355\u673A\u9009\u4EBA\u5171\u7528\u5E03\u5C40\u3002",
+        "1v1 \u4E5F\u6539\u4E3A\u5148\u9009\u9635\u8425\u3001\u518D\u53BB\u72EC\u7ACB\u9009\u4EBA\u9875\u786E\u8BA4\u82F1\u96C4\u3002",
+        "\u9080\u8BF7\u652F\u6301\u5B8C\u6574\u94FE\u63A5\u3001\u6574\u6BB5\u6587\u5B57\u6216 4 \u4F4D\u623F\u95F4\u7801\uFF0C\u7C98\u8D34\u540E\u81EA\u52A8\u8BC6\u522B\u5E76\u52A0\u5165\u3002"
+      ]
+    },
     {
       version: "1.4.0",
       date: "2026.12.06",
       title: "\u8BAD\u7EC3\u573A\u4E0E\u51FA\u88C5\u9884\u8BBE",
       tags: ["\u8BAD\u7EC3", "\u88C5\u5907"],
-      latest: true,
       items: [
         "\u65B0\u589E\u8BAD\u7EC3\u573A\uFF1A\u65E0\u9650\u84DD\u3001\u65E0\u51B7\u5374\u3001\u6EE1\u7EA7\u30019999 \u91D1\u5E01\u548C\u8BAD\u7EC3\u6728\u6869\u3002",
         "\u8BAD\u7EC3\u573A\u53EF\u4EE5\u91CD\u7F6E\u6728\u6869\u3001\u6362\u82F1\u96C4\u3001\u76F4\u63A5\u9000\u51FA\u3002",
@@ -14808,6 +14876,8 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
   var pendingDuel = false;
   var pendingTeamSize = 3;
   var pendingTraining = false;
+  var onlinePickMode = false;
+  var roomKicked = false;
   var trainingMode = false;
   var trainingDummyId = 0;
   var onlineSession = null;
@@ -15102,6 +15172,10 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       if (!ui.selectedHero) return;
       initAudio();
       sfx("click");
+      if (onlinePickMode) {
+        confirmOnlinePick();
+        return;
+      }
       if (pendingTraining) startTraining(ui.selectedHero);
       else if (pendingDuel) startDuel(ui.selectedHero);
       else if (pendingStory) startStory(pendingStory, ui.selectedHero);
@@ -15109,6 +15183,12 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     },
     onBack: (to) => {
       sfx("click");
+      if (onlinePickMode) {
+        onlinePickMode = false;
+        if (room) showRoomModal();
+        else showOnlineModal();
+        return;
+      }
       if (pendingStory && to === "side") {
         pendingStory = null;
         ui.showStory();
@@ -15221,6 +15301,15 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
   ui.setAutoAttack(autoAttackEnabled);
   ui.setTowerRanges(touchTowerRanges);
   bindTrainingPanel();
+  var inviteParam = (params.get("room") ?? "").toUpperCase().trim();
+  if (/^[A-Z0-9]{4}$/.test(inviteParam)) {
+    window.setTimeout(() => {
+      showRoomModal();
+      const input = document.getElementById("room3-code");
+      if (input) input.value = inviteParam;
+      document.getElementById("room3-join")?.click();
+    }, 350);
+  }
   function toggleShop(force) {
     if (!world || world.state !== "playing") return;
     const next = force ?? !shopOpen;
@@ -15247,6 +15336,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     pendingDuel = false;
     pendingTeamSize = 3;
     pendingTraining = false;
+    onlinePickMode = false;
     trainingMode = false;
     document.getElementById("training-panel")?.classList.add("hidden");
     shopOpen = false;
@@ -15294,6 +15384,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
   }
   function startTraining(heroId) {
     pendingTraining = false;
+    onlinePickMode = false;
     trainingMode = false;
     startMatch("student", heroId);
     if (!world) return;
@@ -16049,6 +16140,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
   }
   function startOnlineWorld(seed, hostHero = "messi", clientHero = "shitang") {
     if (!onlineSession) return;
+    onlinePickMode = false;
     hideOnlineScreen();
     onlineActive = true;
     onlineStarting = true;
@@ -16255,8 +16347,6 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     }
   }
   function onlineRenderPicks() {
-    const wrap = document.getElementById("online-picks");
-    if (!wrap) return;
     const team = onlineHost ? "student" : "teacher";
     const mine = onlineMyHero || (onlineHost ? onlineHostHero : onlineClientHero);
     const minePicked = onlineHost ? onlineHostPicked : onlineMyPicked;
@@ -16268,13 +16358,11 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       const def = HERO_LIST.find((h) => h.id === opp);
       op.textContent = `\u5BF9\u624B\uFF1A${def?.name ?? "--"}`;
     }
-    wrap.innerHTML = heroesOf(team).map((h) => `
-    <button type="button" class="online-pick ${h.id === mine && minePicked ? "active" : ""}" data-hero="${h.id}">
-      <b>${h.name}</b><span>${h.role ?? ""}</span>
-    </button>`).join("");
-    wrap.querySelectorAll("[data-hero]").forEach((btn) => {
-      btn.addEventListener("click", () => onlineChooseHero(btn.dataset.hero ?? ""));
-    });
+    const wrap = document.getElementById("online-pick-current");
+    if (wrap) {
+      const def = HERO_LIST.find((h) => h.id === mine);
+      wrap.innerHTML = minePicked ? `<div class="online-pick-current-card"><b>${def?.name ?? mine}</b><span>\u5DF2\u786E\u8BA4</span></div>` : '<div class="online-pick-current-card empty">\u8FD8\u6CA1\u9009\u82F1\u96C4</div>';
+    }
   }
   function onlineChooseHero(id) {
     const team = onlineHost ? "student" : "teacher";
@@ -16293,6 +16381,19 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     onlineRefreshBegin();
     const def = HERO_LIST.find((h) => h.id === id);
     onlineStatus(onlineHost ? `\u5DF2\u9009\u62E9 ${def?.name ?? id}\uFF0C\u7B49\u5F85\u5BF9\u624B` : `\u5DF2\u9009\u62E9 ${def?.name ?? id}\uFF0C\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB`);
+  }
+  function extractRoomCode(text) {
+    const t = text.toUpperCase();
+    const fromUrl = t.match(/[?&]ROOM=([A-Z0-9]{4})/)?.[1];
+    if (fromUrl) return fromUrl;
+    const tagged = t.match(/(?:房间码?|ROOM)[^A-Z0-9]{0,6}([A-Z0-9]{4})/)?.[1];
+    if (tagged) return tagged;
+    const exact = t.match(/\b([A-Z0-9]{4})\b/)?.[1];
+    return exact ?? "";
+  }
+  function roomInvite(code) {
+    return `\u3010\u94C3\u54CD\u4E4B\u524D\u3011\u8054\u673A\u623F\u95F4 ${code}
+${location.origin}${location.pathname}?room=${code}`;
   }
   function hideOnlineScreen() {
     const screen = document.getElementById("screen-online");
@@ -16316,14 +16417,15 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
         <button id="online-create" class="btn primary">\u521B\u5EFA\u623F\u95F4</button>
         <div class="online-or">\u6216</div>
         <div class="online-join-row">
-          <input id="online-code-input" maxlength="4" autocomplete="off" spellcheck="false" placeholder="4 \u4F4D\u623F\u95F4\u7801" />
+          <input id="online-code-input" maxlength="200" autocomplete="off" spellcheck="false" placeholder="\u7C98\u8D34\u9080\u8BF7 / 4 \u4F4D\u623F\u95F4\u7801" />
           <button id="online-join" class="btn ghost">\u52A0\u5165</button>
         </div>
       </div>
       <div id="online-room-view" class="hidden">
-        <div class="online-code-wrap"><span>\u623F\u95F4\u7801</span><b id="online-code-label">----</b></div>
+        <div class="online-code-wrap"><span>\u623F\u95F4\u7801</span><b id="online-code-label">----</b><button id="online-invite" class="btn ghost">\u590D\u5236\u9080\u8BF7</button></div>
         <div class="online-pick-head"><b id="online-team-label">\u4F60\u7684\u82F1\u96C4</b><span id="online-opponent">\u5BF9\u624B\uFF1A--</span></div>
-        <div id="online-picks" class="online-picks"></div>
+        <div id="online-pick-current" class="online-pick-current"></div>
+        <button id="online-pick-open" class="btn ghost">\u53BB\u9009\u82F1\u96C4 \u2192</button>
         <div id="online-status" class="online-status">\u6B63\u5728\u8FDE\u63A5\u2026</div>
         <button id="online-begin" class="btn primary hidden">\u5F00\u59CB\u5BF9\u5C40</button>
       </div>
@@ -16432,6 +16534,44 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     modal.querySelector("#online-code-input")?.addEventListener("keydown", (e) => {
       if (e.key === "Enter") modal.querySelector("#online-join")?.click();
     });
+    modal.querySelector("#online-invite")?.addEventListener("click", () => {
+      const code = onlineSession?.code ?? onlineCode;
+      if (!code) return;
+      const text = roomInvite(code);
+      navigator.clipboard?.writeText(text).then(() => ui.toast("\u9080\u8BF7\u5DF2\u590D\u5236")).catch(() => ui.toast(text));
+    });
+    const onlineJoinInput = document.getElementById("online-code-input");
+    onlineJoinInput?.addEventListener("paste", () => {
+      window.setTimeout(() => {
+        const c = extractRoomCode(onlineJoinInput.value);
+        if (!c) return;
+        onlineJoinInput.value = c;
+        document.getElementById("online-join")?.click();
+      }, 0);
+    });
+    modal.querySelector("#online-pick-open")?.addEventListener("click", () => {
+      if (!onlineSession) return;
+      onlinePickMode = true;
+      const team = onlineHost ? "student" : "teacher";
+      ui.showHeroSelect(team);
+      const title = document.getElementById("hero-screen-title");
+      const sub2 = document.getElementById("hero-screen-sub");
+      if (title) title.textContent = "\u9009\u82F1\u96C4";
+      if (sub2) sub2.textContent = "\u9009\u62E9\u672C\u5C40\u4F7F\u7528\u7684\u82F1\u96C4\uFF0C\u786E\u8BA4\u540E\u56DE\u623F\u95F4\u3002";
+      const back = document.getElementById("hero-back");
+      if (back) back.textContent = "\u2190 \u8FD4\u56DE\u623F\u95F4";
+      const fight = document.getElementById("btn-fight");
+      if (fight) fight.textContent = "\u786E\u8BA4\u82F1\u96C4";
+    });
+    if (onlineSession) {
+      document.getElementById("online-connect-view")?.classList.add("hidden");
+      document.getElementById("online-room-view")?.classList.remove("hidden");
+      const codeEl = document.getElementById("online-code-label");
+      if (codeEl) codeEl.textContent = onlineSession.code || onlineCode || "----";
+      onlineRenderPicks();
+      onlineRefreshBegin();
+      onlineStatus(onlineConnected ? onlineHost ? "\u7B49\u5F85\u5BF9\u624B\u9009\u62E9\u82F1\u96C4" : "\u8BF7\u9009\u62E9\u4F60\u7684\u82F1\u96C4" : "\u6B63\u5728\u8FDE\u63A5\u2026");
+    }
   }
   function roomStatus(text) {
     const el = document.getElementById("room3-status");
@@ -16472,12 +16612,15 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     const slots = [];
     for (const p of humans) slots.push(p);
     while (slots.length < 6) slots.push(null);
-    box.innerHTML = slots.map((p, i) => p ? `<div class="room-slot ${p.team} ${p.id === room?.localId ? "me" : ""}"><span>${i + 1}</span><b>${p.host ? "\u623F\u4E3B" : p.name}${p.connected ? "" : " \xB7 \u6389\u7EBF"}${p.id === room?.localId ? " \xB7 \u4F60" : ""}</b><em>${p.team === "student" ? "\u5B66\u751F" : "\u6559\u5E08"}</em><strong>${HERO_LIST.find((h) => h.id === p.hero)?.name ?? p.hero}</strong></div>` : `<div class="room-slot empty"><span>${i + 1}</span><b>AI \u8865\u4F4D</b><em>\u2014</em><strong>\u2014</strong></div>`).join("");
+    box.innerHTML = slots.map((p, i) => p ? `<div class="room-slot ${p.team} ${p.id === room?.localId ? "me" : ""}"><span>${i + 1}</span><b>${p.host ? "\u623F\u4E3B" : p.name}${p.connected ? "" : " \xB7 \u6389\u7EBF"}${p.id === room?.localId ? " \xB7 \u4F60" : ""}</b><em>${p.team === "student" ? "\u5B66\u751F" : "\u6559\u5E08"}</em><strong>${HERO_LIST.find((h) => h.id === p.hero)?.name ?? p.hero}</strong>${roomHost && !p.host ? `<button class="room-kick" data-kick="${p.id}">\u8E22\u51FA</button>` : ""}</div>` : `<div class="room-slot empty"><span>${i + 1}</span><b>AI \u8865\u4F4D</b><em>\u2014</em><strong>\u2014</strong></div>`).join("");
     const count = document.getElementById("room3-count");
     if (count) count.textContent = `${humans.length} / 6 \u771F\u4EBA \xB7 \u7A7A\u4F4D AI \u8865\u6EE1 3v3`;
     const allPicked = humans.every((p) => p.picked);
     const start = document.getElementById("room3-start");
-    if (start) start.disabled = humans.length < 2 || !allPicked;
+    if (start) {
+      start.disabled = humans.length < 2 || !allPicked;
+      start.classList.toggle("hidden", !roomHost);
+    }
     const me = humans.find((p) => p.id === room?.localId);
     if (me) {
       roomLocalTeam = me.team;
@@ -16508,6 +16651,14 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       roomRenderLobby();
       roomStatus("\u5DF2\u63D0\u4EA4\u9009\u62E9\uFF0C\u7B49\u5F85\u623F\u4E3B\u5F00\u59CB");
     }
+  }
+  function roomChooseTeam(team) {
+    if (!room) return;
+    roomLocalTeam = team;
+    if (roomHost) room.setTeam(room.localId, team);
+    else room.send({ t: "choose", team });
+    roomRenderLobby();
+    roomStatus("\u5DF2\u9009\u8FB9\uFF0C\u70B9\u300C\u53BB\u9009\u82F1\u96C4\u300D\u9009\u62E9\u672C\u547D");
   }
   function roomApplyHumans(list, localId) {
     if (!world) return;
@@ -16794,6 +16945,13 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       } else if (!onlineDesync) onlineNetState = "\u540C\u6B65";
       ui.updateHud(world);
       if (world.state !== "playing") roomFinish();
+    } else if (data.t === "kicked" && !roomHost) {
+      roomKicked = true;
+      roomReconnecting = false;
+      closeRoom();
+      hideOnlineScreen();
+      showRoomModal();
+      ui.toast("\u4F60\u5DF2\u88AB\u623F\u4E3B\u79FB\u51FA\u623F\u95F4");
     } else if (data.t === "end" && !roomHost && roomActive) {
       roomFinish();
     }
@@ -16817,7 +16975,7 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     };
   }
   function roomBeginReconnect(reason = "\u8FDE\u63A5\u65AD\u5F00") {
-    if (roomHost || !roomActive || roomReconnecting) return;
+    if (roomKicked || roomHost || !roomActive || roomReconnecting) return;
     if (roomInputTimer) {
       window.clearInterval(roomInputTimer);
       roomInputTimer = 0;
@@ -16873,6 +17031,33 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     };
     tryOnce();
   }
+  function openRoomPick(team) {
+    if (!room || roomActive) return;
+    roomLocalTeam = team ?? roomLocalTeam;
+    onlinePickMode = true;
+    ui.showHeroSelect(roomLocalTeam);
+    const title = document.getElementById("hero-screen-title");
+    const sub2 = document.getElementById("hero-screen-sub");
+    if (title) title.textContent = "\u9009\u82F1\u96C4";
+    if (sub2) sub2.textContent = "\u9635\u8425\u5DF2\u9501\u5B9A\uFF0C\u9009 1 \u540D\u82F1\u96C4\uFF0C\u786E\u8BA4\u540E\u56DE\u623F\u95F4\u3002";
+    const back = document.getElementById("hero-back");
+    if (back) back.textContent = "\u2190 \u8FD4\u56DE\u623F\u95F4";
+    const fight = document.getElementById("btn-fight");
+    if (fight) fight.textContent = "\u786E\u8BA4\u82F1\u96C4";
+  }
+  function confirmOnlinePick() {
+    if (!ui.selectedHero) return;
+    if (room) {
+      roomChoose(roomLocalTeam, ui.selectedHero);
+      onlinePickMode = false;
+      showRoomModal();
+    } else {
+      onlineChooseHero(ui.selectedHero);
+      onlinePickMode = false;
+      showOnlineModal();
+    }
+    ui.toast(`\u5DF2\u9009\u62E9 ${HERO_LIST.find((h) => h.id === ui.selectedHero)?.name ?? ""}`);
+  }
   function showRoomModal() {
     if (onlineActive || roomActive) return;
     const modal = document.getElementById("screen-online");
@@ -16887,15 +17072,15 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       <div id="room3-connect">
         <button id="room3-create" class="btn primary">\u521B\u5EFA\u623F\u95F4</button>
         <div class="online-or">\u6216</div>
-        <div class="online-join-row"><input id="room3-code" maxlength="4" placeholder="4 \u4F4D\u623F\u95F4\u7801" /><button id="room3-join" class="btn ghost">\u52A0\u5165</button></div>
+        <div class="online-join-row"><input id="room3-code" maxlength="200" placeholder="\u7C98\u8D34\u9080\u8BF7 / 4 \u4F4D\u623F\u95F4\u7801" /><button id="room3-join" class="btn ghost">\u52A0\u5165</button></div>
       </div>
       <div id="room3-room" class="hidden">
-        <div class="online-code-wrap"><span>\u623F\u95F4\u7801</span><b id="room3-code-label">----</b></div>
+        <div class="online-code-wrap"><span>\u623F\u95F4\u7801</span><b id="room3-code-label">----</b><button id="room3-invite" class="btn ghost">\u590D\u5236\u9080\u8BF7</button></div>
         <div id="room3-count" class="tiny">0 / 6 \u771F\u4EBA</div>
         <div id="room3-players" class="room-players"></div>
         <div class="room-choice">
           <div id="room3-team" class="room-team"><button data-team="student" class="active">\u5B66\u751F</button><button data-team="teacher">\u6559\u5E08</button></div>
-          <select id="room3-hero"></select>
+          <button id="room3-pick" class="btn ghost">\u53BB\u9009\u82F1\u96C4 \u2192</button>
         </div>
         <div id="room3-status" class="online-status">\u6B63\u5728\u8FDE\u63A5\u2026</div>
         <button id="room3-start" class="btn primary hidden">\u5F00\u59CB 3v3</button>
@@ -16905,10 +17090,42 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
     </div>`;
     modal.querySelector("#room3-back")?.addEventListener("click", roomCloseLobby);
     modal.querySelector("#room3-exit")?.addEventListener("click", roomCloseLobby);
+    if (room) {
+      document.getElementById("room3-connect")?.classList.add("hidden");
+      document.getElementById("room3-room")?.classList.remove("hidden");
+      const codeEl = document.getElementById("room3-code-label");
+      if (codeEl) codeEl.textContent = room.code;
+      roomRenderLobby();
+    }
+    const joinInput = document.getElementById("room3-code");
+    joinInput?.addEventListener("paste", () => {
+      window.setTimeout(() => {
+        const code = extractRoomCode(joinInput.value);
+        if (!code) return;
+        joinInput.value = code;
+        document.getElementById("room3-join")?.click();
+      }, 0);
+    });
+    modal.querySelector("#room3-invite")?.addEventListener("click", () => {
+      if (!room) return;
+      const text = roomInvite(room.code);
+      navigator.clipboard?.writeText(text).then(() => ui.toast("\u9080\u8BF7\u5DF2\u590D\u5236")).catch(() => ui.toast(text));
+    });
+    modal.querySelector("#room3-pick")?.addEventListener("click", () => openRoomPick(roomLocalTeam));
+    document.getElementById("room3-players")?.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-kick]");
+      if (!el || !room || !roomHost) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = el.dataset.kick ?? "";
+      if (!id || !window.confirm("\u786E\u5B9A\u628A\u8BE5\u73A9\u5BB6\u79FB\u51FA\u623F\u95F4\uFF1F")) return;
+      room.kick(id);
+    });
     modal.querySelector("#room3-create")?.addEventListener("click", () => {
       document.getElementById("room3-connect")?.classList.add("hidden");
       document.getElementById("room3-room")?.classList.remove("hidden");
       roomHost = true;
+      roomKicked = false;
       roomLocalId = "host";
       room = new OnlineRoom("host", {
         onStatus: roomStatus,
@@ -16933,14 +17150,16 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       });
     });
     modal.querySelector("#room3-join")?.addEventListener("click", () => {
-      const code = (document.getElementById("room3-code")?.value ?? "").toUpperCase().trim();
+      const raw = document.getElementById("room3-code")?.value ?? "";
+      const code = extractRoomCode(raw) || raw.toUpperCase().trim();
       if (code.length !== 4) {
-        roomStatus("\u8BF7\u8F93\u5165 4 \u4F4D\u623F\u95F4\u7801");
+        roomStatus("\u8BF7\u8F93\u5165 4 \u4F4D\u623F\u95F4\u7801\u6216\u7C98\u8D34\u9080\u8BF7");
         return;
       }
       document.getElementById("room3-connect")?.classList.add("hidden");
       document.getElementById("room3-room")?.classList.remove("hidden");
       roomHost = false;
+      roomKicked = false;
       roomLocalId = "";
       room = new OnlineRoom("client", roomClientCallbacks(), "\u73A9\u5BB6");
       roomLocalId = room.localId;
@@ -16969,9 +17188,8 @@ body.mobile .training-panel button { padding: 3px 6px; font-size: 9px; }
       startRoomWorld(cfg);
     });
     modal.querySelectorAll("#room3-team [data-team]").forEach((b) => {
-      b.addEventListener("click", () => roomChoose(b.dataset.team, roomLocalHero));
+      b.addEventListener("click", () => roomChooseTeam(b.dataset.team));
     });
-    modal.querySelector("#room3-hero")?.addEventListener("change", (e) => roomChoose(roomLocalTeam, e.target.value));
   }
   function roomQueue(cmd) {
     if (!roomActive) return false;
