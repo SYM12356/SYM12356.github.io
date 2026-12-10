@@ -3164,7 +3164,7 @@ body.mobile .recent-mates-head { font-size: 10px; }
             <button id="btn-history" class="title-tool">战绩</button>
             <button id="btn-ui-mode" class="title-tool icon-tool" aria-label="切换界面" title="切换移动端 / 桌面端界面"><span class="ui-mode-icon" aria-hidden="true"></span></button>
           </div>
-          <div class="title-ver">v1.7.0</div>
+          <div class="title-ver">v1.8.0</div>
         </div>
       </div>
     </div>
@@ -3496,7 +3496,7 @@ body.mobile .recent-mates-head { font-size: 10px; }
       <div class="changelog-head">
         <div>
           <h3>更新日志</h3>
-          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.7.0</p>
+          <p class="tiny">0.9.0 之前的条目按开发阶段补录 · 当前 v1.8.0</p>
         </div>
         <button id="btn-changelog-close" class="btn ghost">关闭</button>
       </div>
@@ -4090,9 +4090,11 @@ body.mobile .recent-mates-head { font-size: 10px; }
       short: "\u5957",
       price: 1e3,
       color: "#8b6fd8",
-      desc: "+35 \u62A4\u7532\u3001+220 \u751F\u547D\uFF1B\u8D85\u7136\u4E13\u5C5E\uFF1AR \u65A9\u6740\u7EBF 45%\uFF0C\u4F24\u5BB3 \xD71.8\uFF0C\u51FB\u6740\u8FD4\u8FD8 30% \u51B7\u5374",
+      desc: "+35 \u62A4\u7532\u3001+220 \u751F\u547D\uFF1B\u8D85\u7136\u4E13\u5C5E\uFF1AR \u65A9\u6740\u7EBF 45%\uFF0C\u4F24\u5BB3 \xD71.8\uFF0C\u51FB\u6740\u8FD4\u8FD8 30% \u51B7\u5374\uFF1B\u4E3B\u52A8\uFF1A\u6062\u590D 300 \u751F\u547D\uFF0C\u4E0B\u4E00\u6B21\u666E\u653B\u4F24\u5BB3 +100%\uFF0C\u4F7F\u7528\u540E\u6D88\u8017",
       stats: { armor: 35, hp: 220 },
-      heroId: "chaoran"
+      heroId: "chaoran",
+      unique: true,
+      active: { name: "\u5957\u4E0A", cd: 0, desc: "\u6062\u590D 300 \u751F\u547D\uFF0C\u4E0B\u4E00\u6B21\u666E\u653B\u4F24\u5BB3 +100%\uFF1B\u4F7F\u7528\u540E\u6D88\u8017\u88C5\u5907", kind: "suit" }
     },
     {
       id: "laokao_gate",
@@ -4133,10 +4135,11 @@ body.mobile .recent-mates-head { font-size: 10px; }
       short: "\u76C6",
       price: 1e3,
       color: "#c9a227",
-      desc: "+20 \u653B\u51FB\uFF1B\u963F\u592A\u4E13\u5C5E\uFF1A\u989D\u5916 +20 \u653B\u51FB\u3001+15% \u653B\u901F",
+      desc: "+20 \u653B\u51FB\uFF1B\u963F\u592A\u4E13\u5C5E\uFF1A\u989D\u5916 +20 \u653B\u51FB\u3001+15% \u653B\u901F\uFF1B\u4E3B\u52A8\uFF1A20 \u79D2\u5185\u79FB\u901F\u964D\u4E3A 40%\u3001\u653B\u901F +50%\u3001\u751F\u547D\u4E0A\u9650 +500\uFF0860 \u79D2\uFF09",
       stats: { ad: 20 },
       heroId: "atai",
-      heroStats: { ad: 20, atkSpeed: 0.15 }
+      heroStats: { ad: 20, atkSpeed: 0.15 },
+      active: { name: "\u5F00\u76C6", cd: 60, desc: "20 \u79D2\u5185\u79FB\u901F\u964D\u4E3A 40%\u3001\u653B\u901F +50%\u3001\u751F\u547D\u4E0A\u9650 +500", kind: "atai" }
     },
     {
       id: "huohua_yu",
@@ -4217,14 +4220,28 @@ body.mobile .recent-mates-head { font-size: 10px; }
     },
     {
       id: "zhonggang_ruler",
-      name: "\u4E2D\u521A\u7684\u65AD\u5C42\u6212\u5C3A",
+      name: "\u4E2D\u521A\u7684\u6212\u5C3A",
       short: "\u5C3A",
-      price: 1e3,
+      price: 2500,
       color: "#7a8fa6",
-      desc: "+25 \u62A4\u7532\u3001+150 \u751F\u547D\uFF1B\u4E2D\u521A\u4E13\u5C5E\uFF1A\u989D\u5916 +25 \u62A4\u7532\u3001+200 \u751F\u547D",
+      desc: "+25 \u62A4\u7532\u3001+150 \u751F\u547D\uFF1B\u4E2D\u521A\u4E13\u5C5E\uFF1A\u989D\u5916 +25 \u62A4\u7532\u3001+200 \u751F\u547D\uFF1B\u4E3B\u52A8\uFF1A\u4E0B\u4E00\u6B21\u666E\u653B\u628A\u654C\u4EBA\u5F53\u524D\u751F\u547D\u538B\u5230 30%\uFF0C\u4F7F\u7528\u540E\u53D8\u6210\u65AD\u6212\u5C3A",
       stats: { armor: 25, hp: 150 },
       heroId: "zhonggang",
-      heroStats: { armor: 25, hp: 200 }
+      heroStats: { armor: 25, hp: 200 },
+      active: { name: "\u65AD\u5C3A", cd: 0, desc: "\u4E0B\u4E00\u6B21\u666E\u653B\u628A\u654C\u4EBA\u5F53\u524D\u751F\u547D\u538B\u5230 30%\uFF1B\u4F7F\u7528\u540E\u53D8\u6210\u65AD\u6212\u5C3A", kind: "zhonggang" }
+    },
+    {
+      id: "zhonggang_broken",
+      name: "\u4E2D\u521A\u7684\u65AD\u6212\u5C3A",
+      short: "\u65AD",
+      price: 300,
+      color: "#7a8fa6",
+      desc: "\u65AD\u6389\u7684\u6212\u5C3A\uFF1A\u4ECD\u63D0\u4F9B +25 \u62A4\u7532\u3001+150 \u751F\u547D\uFF1B\u4E2D\u521A\u4E13\u5C5E\uFF1A\u989D\u5916 +25 \u62A4\u7532\u3001+200 \u751F\u547D",
+      stats: { armor: 25, hp: 150 },
+      heroId: "zhonggang",
+      heroStats: { armor: 25, hp: 200 },
+      hidden: true,
+      sellPrice: 300
     },
     {
       id: "wangdi_folder",
@@ -4252,12 +4269,13 @@ body.mobile .recent-mates-head { font-size: 10px; }
       id: "dajiuma_truth",
       name: "\u5927\u8205\u5988\u7684\u771F\u5FC3\u8BDD\u5927\u5192\u9669",
       short: "\u771F",
-      price: 1e3,
+      price: 3e3,
       color: "#8b6fd8",
-      desc: "+30 \u6CD5\u5F3A\u3001+120 \u751F\u547D\uFF1B\u5927\u8205\u5988\u4E13\u5C5E\uFF1A\u989D\u5916 +20 \u6CD5\u5F3A\u3001+200 \u751F\u547D\u3001+5 \u751F\u547D/\u79D2",
+      desc: "+30 \u6CD5\u5F3A\u3001+120 \u751F\u547D\uFF1B\u5927\u8205\u5988\u4E13\u5C5E\uFF1A\u989D\u5916 +20 \u6CD5\u5F3A\u3001+200 \u751F\u547D\u3001+5 \u751F\u547D/\u79D2\uFF1B\u4E3B\u52A8\uFF1A\u5168\u5C4F\u51B2\u51FB\u6CE2\uFF0C\u5BF9\u654C\u65B9\u82F1\u96C4\u548C\u5C0F\u5175\u9020\u6210 200 \u4F24\u5BB3\uFF0C\u4F7F\u7528\u540E\u6D88\u8017",
       stats: { ap: 30, hp: 120 },
       heroId: "dajiuma",
-      heroStats: { ap: 20, hp: 200, hpRegen: 5 }
+      heroStats: { ap: 20, hp: 200, hpRegen: 5 },
+      active: { name: "\u5927\u5192\u9669", cd: 0, desc: "\u5168\u5C4F\u51B2\u51FB\u6CE2\uFF0C\u5BF9\u654C\u65B9\u82F1\u96C4\u548C\u5C0F\u5175\u9020\u6210 200 \u4F24\u5BB3\uFF1B\u4F7F\u7528\u540E\u6D88\u8017\u88C5\u5907", kind: "dajiuma" }
     },
     {
       id: "erjiu_cup",
@@ -4811,10 +4829,12 @@ body.mobile .recent-mates-head { font-size: 10px; }
       case "speed": {
         const slow2 = hasBuff(u, "slowImmune") ? 0 : clamp(buffMax(u, "slow"), 0, 0.85);
         const haste = buffVal(u, "haste") + buffVal(u, "yugan") + buffVal(u, "carryHaste") + itemMods(u).speed;
-        return Math.max(40, base * (1 + haste - slow2));
+        const raw2 = Math.max(40, base * (1 + haste - slow2));
+        return hasBuff(u, "atai_basin") ? Math.max(40, raw2 * 0.4) : raw2;
       }
       case "atkSpeed":
-        return clamp(base * (1 + buffVal(u, "atkspeed") + itemMods(u).atkSpeed), 0.15, 3);
+        const raw = clamp(base * (1 + buffVal(u, "atkspeed") + itemMods(u).atkSpeed), 0.15, 3);
+        return hasBuff(u, "atai_basin") ? clamp(raw * 1.5, 0.15, 3) : raw;
       case "armor": {
         let a = base + buffVal(u, "armor") + itemMods(u).armor - buffVal(u, "shred");
         if (u.heroId === "laokao") a += 8 * Math.floor(clamp(1 - u.hp / u.maxHp, 0, 1) / 0.2);
@@ -5450,10 +5470,40 @@ body.mobile .recent-mates-head { font-size: 10px; }
   function cdrOf(u) {
     return clamp(buffVal(u, "cdr") + buffVal(u, "zhuanzhu") * 0.75 + itemMods(u).cdr, 0, 0.8);
   }
+  function itemHpOf(u, def) {
+    let hp = def.stats.hp ?? 0;
+    if (def.heroId && def.heroId === u.heroId) hp += def.heroStats?.hp ?? 0;
+    return hp;
+  }
+  function removeItemAt(u, index) {
+    if (!u.itemIds || index < 0 || index >= u.itemIds.length) return;
+    const [id] = u.itemIds.splice(index, 1);
+    const def = ITEM_MAP[id];
+    if (def) {
+      const hp = itemHpOf(u, def);
+      if (hp) {
+        u.maxHp = Math.max(1, u.maxHp - hp);
+        u.hp = Math.min(u.hp, u.maxHp);
+      }
+    }
+    if (u.itemCds) {
+      const next = {};
+      for (let i = 0; i < u.itemIds.length; i++) {
+        const oldKey = i < index ? i : i + 1;
+        const until = u.itemCds[oldKey];
+        if (until) next[i] = until;
+      }
+      u.itemCds = next;
+    }
+  }
   function buyItem(w, u, id) {
     const def = ITEM_MAP[id];
-    if (!def || u.kind !== "hero") return false;
+    if (!def || def.hidden || u.kind !== "hero") return false;
     u.itemIds = u.itemIds ?? [];
+    if (def.unique && u.itemIds.includes(id)) {
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 30 }, "\u8FD9\u4EF6\u53EA\u80FD\u5E26\u4E00\u4E2A", "#9c9484", 15);
+      return false;
+    }
     if (u.itemIds.length >= 6) {
       floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 30 }, "\u88C5\u5907\u680F\u6EE1\u4E86", "#9c9484", 15);
       return false;
@@ -5464,9 +5514,10 @@ body.mobile .recent-mates-head { font-size: 10px; }
     }
     u.gold -= def.price;
     u.itemIds.push(id);
-    if (def.stats.hp) {
-      u.maxHp += def.stats.hp;
-      u.hp += def.stats.hp;
+    const hp = itemHpOf(u, def);
+    if (hp) {
+      u.maxHp += hp;
+      u.hp += hp;
     }
     floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 34 }, `\u4E70\u5230\u4E86 ${def.name}`, "#c9a227", 16);
     burst(w, u.pos, def.color, 10, "star");
@@ -5477,26 +5528,13 @@ body.mobile .recent-mates-head { font-size: 10px; }
     const id = u.itemIds[index];
     const def = ITEM_MAP[id];
     if (!def) return false;
-    u.gold += Math.round(def.price * 0.6);
-    u.itemIds.splice(index, 1);
-    if (u.itemCds) {
-      const next = {};
-      for (let i = 0; i < u.itemIds.length; i++) {
-        const oldKey = i < index ? i : i + 1;
-        const until = u.itemCds[oldKey];
-        if (until) next[i] = until;
-      }
-      u.itemCds = next;
-    }
-    if (def.stats.hp) {
-      u.maxHp = Math.max(1, u.maxHp - def.stats.hp);
-      u.hp = Math.min(u.hp, u.maxHp);
-    }
+    u.gold += def.sellPrice ?? Math.round(def.price * 0.6);
+    removeItemAt(u, index);
     floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 30 }, `\u5356\u6389\u4E86 ${def.name}`, "#9c9484", 14);
     return true;
   }
   function useItem(w, u, slot) {
-    if (u.kind !== "hero" || !u.itemIds || u.carriedBy) return false;
+    if (u.kind !== "hero" || u.dead || !u.itemIds || u.carriedBy) return false;
     const id = u.itemIds[slot];
     if (!id) return false;
     const def = ITEM_MAP[id];
@@ -5511,6 +5549,59 @@ body.mobile .recent-mates-head { font-size: 10px; }
       floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 14 }, `+${Math.round(u.mp - before)} \u84DD`, "#6f9fd8", 15);
     } else if (def.active.kind === "haste") {
       addBuff(w, u, u, "haste", def.active.duration ?? 2, def.active.value ?? 0.3);
+    } else if (def.active.kind === "atai") {
+      if (u.heroId !== "atai") {
+        floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 20 }, "\u53EA\u6709\u963F\u592A\u80FD\u5F00\u76C6", "#9c9484", 14);
+        return false;
+      }
+      if (hasBuff(u, "atai_basin")) return false;
+      u.maxHp += 500;
+      u.hp += 500;
+      addBuff(w, u, u, "atai_basin", 20, 500);
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 30 }, "\u5F00\u76C6\uFF01\u653B\u901F\u2191 \u79FB\u901F\u2193", "#c9a227", 16);
+      after(w, 20, () => {
+        removeBuff(u, "atai_basin");
+        u.maxHp = Math.max(1, u.maxHp - 500);
+        u.hp = Math.min(u.hp, u.maxHp);
+        floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 24 }, "\u76C6\u6536\u8D77\u6765\u4E86", "#9c9484", 13);
+      });
+    } else if (def.active.kind === "suit") {
+      if (u.heroId !== "chaoran") {
+        floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 20 }, "\u53EA\u6709\u8D85\u7136\u80FD\u7A7F", "#9c9484", 14);
+        return false;
+      }
+      heal(w, u, u, 300);
+      u.nextAttack = { mult: (u.nextAttack?.mult ?? 1) * 2, until: Math.max(u.nextAttack?.until ?? 0, w.time + 10) };
+      removeItemAt(u, slot);
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 30 }, "\u5957\u4E0A\u4E86\uFF01\u4E0B\u4E00\u51FB +100%", "#8b6fd8", 16);
+      burst(w, u.pos, "#8b6fd8", 14, "star");
+      return true;
+    } else if (def.active.kind === "zhonggang") {
+      if (u.heroId !== "zhonggang") {
+        floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 20 }, "\u53EA\u6709\u4E2D\u521A\u80FD\u65AD\u5C3A", "#9c9484", 14);
+        return false;
+      }
+      u.nextAttack = { mult: 1, hpToPct: 0.3, until: w.time + 10 };
+      const broken = ITEM_MAP["zhonggang_broken"];
+      if (broken) {
+        u.maxHp = Math.max(1, u.maxHp + itemHpOf(u, broken) - itemHpOf(u, def));
+        u.hp = Math.min(u.hp, u.maxHp);
+        u.itemIds[slot] = "zhonggang_broken";
+      }
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 30 }, "\u6212\u5C3A\u65AD\u4E86\uFF01\u4E0B\u4E00\u51FB\u538B\u5230 30%", "#7a8fa6", 15);
+      burst(w, u.pos, "#7a8fa6", 16, "chalk");
+      return true;
+    } else if (def.active.kind === "dajiuma") {
+      if (u.heroId !== "dajiuma") {
+        floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 20 }, "\u53EA\u6709\u5927\u8205\u5988\u80FD\u5192\u9669", "#9c9484", 14);
+        return false;
+      }
+      const enemies = w.units.filter((t) => !t.dead && t.team !== u.team && (t.kind === "hero" || t.kind === "minion"));
+      for (const t of enemies) damage(w, u, t, 200, "true", { skill: true });
+      w.particles.push({ pos: { ...u.pos }, vel: { x: 0, y: 0 }, life: 0.7, maxLife: 0.7, color: "#8b6fd8", size: 340, kind: "ring" });
+      floatText(w, { x: u.pos.x, y: u.pos.y - u.radius - 34 }, "\u771F\u5FC3\u8BDD\u5927\u5192\u9669\uFF01\u5168\u5C4F 200", "#8b6fd8", 16);
+      removeItemAt(u, slot);
+      return true;
     }
     u.itemCds[slot] = w.time + def.active.cd;
     burst(w, u.pos, def.color, 10, "dot");
@@ -12681,12 +12772,15 @@ body.mobile .recent-mates-head { font-size: 10px; }
     }
     let dmg = eff(w, u, "ad");
     let kb = false;
+    const hpBefore = t.hp;
+    let hpToPct;
     const extraMagic = [];
     if (u.heroId === "atai") addStackBuff(w, u, u, "atkspeed", 4, 0.03, 5);
     if (u.heroId === "xiangpiaopiao") addStackBuff(w, u, t, "vuln", 4, 0.03, 5);
     if (u.nextAttack && w.time < u.nextAttack.until) {
       dmg *= u.nextAttack.mult;
       if (u.nextAttack.shred) addBuff(w, u, t, "shred", 3, u.nextAttack.shred);
+      hpToPct = u.nextAttack.hpToPct;
       u.nextAttack = null;
     }
     if (u.heroId === "liji" && hasBuff(u, "smoke")) extraMagic.push(25);
@@ -12705,6 +12799,10 @@ body.mobile .recent-mates-head { font-size: 10px; }
       }
     }
     damage(w, u, t, dmg, "physical", {});
+    if (hpToPct !== void 0 && !t.dead) {
+      t.hp = Math.min(t.hp, Math.max(1, hpBefore * hpToPct));
+      floatText(w, { x: t.pos.x, y: t.pos.y - t.radius - 24 }, "\u65AD\uFF0130%", "#7a8fa6", 16);
+    }
     if (u.heroId === "shitang" && !t.dead && w.rng.chance(0.15)) {
       damage(w, u, t, 15 + 0.15 * eff(w, u, "ad"), "true", { showText: true });
       if (!t.dead) slow(w, u, t, 0.12, 1);
@@ -13212,14 +13310,35 @@ body.mobile .recent-mates-head { font-size: 10px; }
   }
 
   // src/data/changelog.ts
-  var CURRENT_VERSION = "1.7.0";
+  var CURRENT_VERSION = "1.8.0";
   var CHANGELOG = [
+    {
+      version: "1.8.0",
+      date: "2026.12.10",
+      title: "\u4E09\u4EF6\u4E3B\u52A8\u88C5\u5907\u91CD\u505A",
+      tags: ["\u88C5\u5907", "\u5E73\u8861"],
+      items: [
+        "\u8D85\u7136\u7684\u5957\uFF1A\u552F\u4E00\u88C5\u5907\uFF1B\u4E3B\u52A8\u6062\u590D 300 \u751F\u547D\uFF0C\u4E0B\u4E00\u6B21\u666E\u653B\u4F24\u5BB3 +100%\uFF0C\u4F7F\u7528\u540E\u6D88\u8017\u3002",
+        "\u4E2D\u521A\u7684\u6212\u5C3A\uFF1A\u4EF7\u683C 2500\uFF1B\u4E3B\u52A8\u4E0B\u4E00\u6B21\u666E\u653B\u628A\u654C\u4EBA\u5F53\u524D\u751F\u547D\u538B\u5230 30%\uFF0C\u968F\u540E\u53D8\u6210\u65AD\u6212\u5C3A\uFF0C\u5356\u51FA 300\u3002",
+        "\u5927\u8205\u5988\u7684\u771F\u5FC3\u8BDD\u5927\u5192\u9669\uFF1A\u4EF7\u683C 3000\uFF1B\u4E3B\u52A8\u5168\u5C4F\u5BF9\u654C\u65B9\u82F1\u96C4\u548C\u5C0F\u5175\u9020\u6210 200 \u771F\u5B9E\u4F24\u5BB3\uFF0C\u4F7F\u7528\u540E\u6D88\u8017\u3002",
+        "\u88C5\u5907\u5356\u51FA\u65F6\u6B63\u786E\u6263\u9664\u82F1\u96C4\u4E13\u5C5E\u751F\u547D\u52A0\u6210\u3002"
+      ]
+    },
+    {
+      version: "1.7.1",
+      date: "2026.12.10",
+      title: "\u963F\u592A\u7684\u76C6\u4E3B\u52A8",
+      tags: ["\u88C5\u5907", "\u5E73\u8861"],
+      items: [
+        "\u963F\u592A\u7684\u76C6\u65B0\u589E\u4E3B\u52A8\u300C\u5F00\u76C6\u300D\uFF1A20 \u79D2\u5185\u79FB\u901F\u964D\u4E3A 40%\u3001\u653B\u901F +50%\u3001\u751F\u547D\u4E0A\u9650\u4E34\u65F6 +500\uFF0C\u51B7\u5374 60 \u79D2\u3002",
+        "\u4E3B\u52A8\u7ED3\u675F\u540E\u79FB\u9664\u4E34\u65F6\u751F\u547D\u4E0A\u9650\uFF0C\u5F53\u524D\u751F\u547D\u4E0D\u4F1A\u8D85\u8FC7\u4E0A\u9650\u3002"
+      ]
+    },
     {
       version: "1.7.0",
       date: "2026.12.06",
       title: "\u8D5B\u540E\u6218\u7EE9\u4E0E\u6700\u8FD1\u961F\u53CB",
       tags: ["\u793E\u4EA4", "\u6218\u7EE9"],
-      latest: true,
       items: [
         "\u7ED3\u7B97\u9875\u65B0\u589E\u5B8C\u6574\u6218\u7EE9\u8868\uFF1AKDA\u3001\u4F24\u5BB3\u3001\u627F\u4F24\u3001\u63A8\u5854\u3001\u91D1\u5E01\u3002",
         "\u65B0\u589E\u4FDD\u5B58\u6218\u7EE9\u56FE\u3001\u590D\u5236\u6218\u7EE9\u6587\u5B57\u548C\u7CFB\u7EDF\u5206\u4EAB\u3002",
@@ -14866,19 +14985,20 @@ body.mobile .recent-mates-head { font-size: 10px; }
         <span class="si-desc">${def.desc}</span>
       </button>`;
       };
+      const shopItems = ITEMS.filter((def) => !def.hidden);
       let html = "";
       if (this.shopCategory === "all") {
-        const generic = ITEMS.filter((def) => !def.heroId);
-        const mine = ITEMS.filter((def) => def.heroId === p.heroId);
-        const other = ITEMS.filter((def) => def.heroId && def.heroId !== p.heroId);
+        const generic = shopItems.filter((def) => !def.heroId);
+        const mine = shopItems.filter((def) => def.heroId === p.heroId);
+        const other = shopItems.filter((def) => def.heroId && def.heroId !== p.heroId);
         html += `<div class="shop-section-head">\u901A\u7528\u88C5\u5907 <em>${generic.length}</em></div>${generic.map(card).join("")}`;
         if (mine.length) html += `<div class="shop-section-head hero">\u672C\u547D\u4E13\u5C5E <em>${mine.length}</em></div>${mine.map(card).join("")}`;
         if (other.length) html += `<div class="shop-section-head">\u5176\u4ED6\u82F1\u96C4\u4E13\u5C5E <em>${other.length}</em></div>${other.map(card).join("")}`;
       } else if (this.shopCategory === "hero") {
-        const mine = ITEMS.filter((def) => def.heroId === p.heroId);
+        const mine = shopItems.filter((def) => def.heroId === p.heroId);
         html = mine.length ? `<div class="shop-section-head hero">${HEROES[p.heroId ?? ""]?.name ?? "\u672C\u547D"}\u7684\u4E13\u5C5E\u88C5\u5907 <em>${mine.length}</em></div>${mine.map(card).join("")}` : '<div class="shop-empty">\u8FD9\u540D\u82F1\u96C4\u6682\u65F6\u6CA1\u6709\u4E13\u5C5E\u88C5\u5907</div>';
       } else {
-        const list = ITEMS.filter((def) => !def.heroId && itemCategory(def) === this.shopCategory);
+        const list = shopItems.filter((def) => !def.heroId && itemCategory(def) === this.shopCategory);
         html = list.length ? list.map(card).join("") : '<div class="shop-empty">\u8FD9\u4E2A\u5206\u7C7B\u6682\u65F6\u6CA1\u6709\u88C5\u5907</div>';
       }
       $("shop-grid").innerHTML = html;
